@@ -1,12 +1,12 @@
 # Joins the parts in src/ into one index.html
 import os
 d=os.path.dirname(os.path.abspath(__file__));r=lambda f:open(f'{d}/src/{f}',encoding='utf8').read()
-js=''.join(r(f+'.js') for f in ['2','3','4','5','6','7','8','arc','9','10','11'])
+js=''.join(r(f+'.js') for f in ['2','3','4','5','6','7','8','arc','9','10','12','11'])
 open(f'{d}/index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Angels Bud World</title>
-<meta name="claude:search" content="Angels Bud World is a Roblox-style 3D learning game in the browser. Students run and jump across floating islands and play the answer: climb a sky tower, race through answer gates, blast a giant robot boss, hatch pets and grow a garden, with Math, English, Bahasa Malaysia and Sejarah/Science questions. Teachers can open a class room code. Bright cartoon look.">
+<meta name="claude:search" content="Angels Bud World is a Roblox-style 3D learning game in the browser. Students run and jump across floating islands and play the answer: climb a sky tower, race through answer gates, blast a giant robot boss, hatch pets and explore a trap-filled temple, find hidden chests, grow a garden, with Math, English, Bahasa Malaysia and Sejarah/Science questions. Teachers can open a class room code. Bright cartoon look.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 '''+r('0.css')+'</style></head><body>\n'+r('1.html')+'''<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

@@ -5,6 +5,8 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 
 **Play:** https://angelsbudkjginstructor-pixel.github.io/angelsbudworld/
 
+**In the game:** Lost Temple, Sky Tower, Brain Run, Boss Raid, Egg Island, Garden, Arcade, rides, hidden chests and surprise events.
+
 ## For teachers
 1. Open the link and tap **Teacher: open a room**.
 2. Give students the 4-letter code. They type it and tap **Join**.

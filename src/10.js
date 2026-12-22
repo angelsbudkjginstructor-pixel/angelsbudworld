@@ -9,7 +9,7 @@ let run=null;const LANE=4.1,GAP=84,runLen=CFG.runGates*GAP+70;
  for(let i=0;i<46;i++){const s=i%2?1:-1;hl.push([s*(34+Math.random()*50),-16,40-i*L/46,[16+Math.random()*12,18+Math.random()*16,20],pick([0x3b2fa8,0x5a3fd6,0x7a45d8])]);}
  [[G('octa',()=>new THREE.OctahedronGeometry(1)),M(0xffffff,{glow:.12}),cr],[sph(1,18),M(0xffffff),hl]].forEach(q=>{const m=inst(q[0],q[1],q[2]);world.remove(m);runG.add(m);});
  for(let i=0;i<Math.floor(runLen/42);i++){const a=mesh(tor(9.5,.28,Math.PI),M([0x30e0ff,0xff4f8a,0xffc21a][i%3],{glow:.8}),0,0,-20-i*42,runG,false);a.scale.y=1.05;}}
-function startRun(){if(run||S.paused)return;clearOrbs();towerReset();world.visible=false;runG.visible=true;S.zone='run';
+function startRun(){if(run||dun||S.paused)return;rideOff();clearOrbs();towerReset();world.visible=false;runG.visible=true;S.zone='run';
  skyU.top.value.set(0x1a1160);skyU.mid.value.set(0xff7ac0);skyU.low.value.set(0x5a2fa8);skyU.star.value=1;scene.fog.color.copy(lin(0xc06ad0));scene.fog.near=60;scene.fog.far=230;
  const R=run={d:0,lane:1,x:0,y:0,vy:0,slow:0,i:0,ok:0,co:0,items:[],gates:[],end:0,wait:false,g:new THREE.Group(),cnt:3.2,go:false};runG.add(R.g);
  for(let n=0;n<CFG.runGates;n++){const q=newQ(),z=(n+1)*GAP,gs=[];q.opts.forEach((o,i)=>{const g=new THREE.Group();g.position.set((i-1)*LANE,0,-z);[-1,1].forEach(s=>mesh(rbox(.42,4.6,.5,.18),M(ABC3[i],{glow:.35}),s*1.72,2.3,0,g));mesh(rbox(3.9,.6,.6,.2),M(ABC3[i],{glow:.35}),0,4.7,0,g);const f=new THREE.Mesh(G('gp',()=>new THREE.PlaneGeometry(3.1,4.4)),glowM(ABC3[i],.32));f.position.y=2.3;g.add(f);const l=label(o.t,ABC[i],4,'ABC'[i]);l.position.y=6;g.add(l);R.g.add(g);gs.push(g);});R.gates.push({q,z,gs});
@@ -30,7 +30,7 @@ function stepRun(dt,t){const R=run;if(R.end){R.end+=dt;}else if(!R.go){const o=M
  $('act').classList.toggle('hide',!R.wait);if(R.wait)$('act').innerHTML='<kbd>Space</kbd>Pick your lane, then GO!';
  if(R.end>1.9&&!R.fin){R.fin=true;const st=R.ok>=CFG.runGates*.85?3:R.ok>=CFG.runGates*.5?2:1,b=st*15;endRun();addCoins(b);qAdd('run',1);SND.win();
   openModal('Brain Run finished','#c2410c');$('mBody').innerHTML=`<div class="q" style="font-size:54px;margin:0">${'⭐'.repeat(st)}</div><div class="q">${R.ok} of ${CFG.runGates} gates correct<br>🪙 ${R.co} coins on the road, +${b} bonus</div><div class="row" style="flex-wrap:nowrap"><button class="big green" id="ag">Run again</button><button class="big plain" id="ok">Back to town</button></div>`;$('ok').onclick=closeModal;$('ag').onclick=()=>{closeModal();startRun();};}}
-function endRun(){if(!run)return;drop(run.g);run=null;world.visible=true;runG.visible=false;S.zone='hub';hideQ();$('act').classList.add('hide');skyU.top.value.set(0x2f8dff);skyU.mid.value.set(0xbfe6ff);skyU.low.value.set(0xeef8ff);skyU.star.value=0;scene.fog.color.copy(lin(0xbfe6ff));scene.fog.near=110;scene.fog.far=380;me.position.set(-10,.1,-8);P.vy=0;C.snap=true;}
+function endRun(){if(!run)return;drop(run.g);run=null;world.visible=true;runG.visible=false;S.zone='hub';hideQ();$('act').classList.add('hide');skyU.top.value.set(0x2f8dff);skyU.mid.value.set(0xbfe6ff);skyU.low.value.set(0xeef8ff);skyU.star.value=0;scene.fog.color.copy(lin(0xbfe6ff));scene.fog.near=110;scene.fog.far=380;me.position.set(-7,.1,-13.5);P.vy=0;C.snap=true;}
 
 /* ---------- 15. BOSS RAID (each right answer fires at the boss) ---------- */
 const BB=PLACES.boss;let raid=null;const bossM=makeBoss();bossM.position.set(BB.x,-5.6,BB.z);world.add(bossM);
@@ -63,4 +63,4 @@ function killBoss(){if(!raid||!raid.on)return;cleanRaid();SND.win();toast('Mega 
 function winRaid(){const r=raid;raid=null;if(!r.hits&&r.online){toast('The class beat the boss!');return;}S.bossWins++;addScore(80,true);qAdd('boss',1);let k='';if(!S.pets.muddle||Math.random()<.25){k=giveFx('muddle');}save();
  openModal('Victory!','#7048e8');$('mBody').innerHTML=`<div class="q">You beat Mega Muddle!<br>Your hits: ${r.hits}</div>${k?`<div style="text-align:center"><img alt="" src="${picture('pet','muddle')}" style="width:170px"><div class="q">Mini Muddle<br><small>${k}</small></div></div>`:''}<button class="big green" id="ok">Great!</button>`;$('ok').onclick=closeModal;freePics();}
 function stopRaid(){if(!raid)return;cleanRaid();raid=null;bossM.rotation.z=0;$('boss').classList.add('hide');}
-function leaveAll(){if(run)endRun();clearOrbs();towerReset();stopRaid();hideQ();P.fly=null;}
+function leaveAll(){if(run)endRun();endDun();rideOff();clearOrbs();towerReset();stopRaid();hideQ();P.fly=null;}

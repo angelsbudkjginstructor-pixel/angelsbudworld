@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v3.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v4.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -9,10 +9,13 @@
          - Sky Tower (obby), Brain Run (runner), Boss Raid (whole class),
            Garden (plants), Egg Island (12 pets + 1 boss pet), Arcade
          - quests with a guide arrow, combo bonus, calm mode
+   v4.0  Adventure update: Lost Temple (5 rooms, 8 treasures to collect),
+         4 rides, 6 hidden chests a day, surprise events.
    HANDOVER NOTES
    - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
      6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
      11 ARCADE, 12 EGGS + GARDEN, 13 SKY TOWER, 14 BRAIN RUN, 15 BOSS RAID,
+     15B LOST TEMPLE, 15C RIDES + CHESTS + EVENTS,
      16 ONLINE ROOM, 17 PLAYER + CAMERA, 18 MAIN LOOP + MENU
    - Add questions in section 2. The correct answer is ALWAYS written first;
      the game shuffles. Teachers can also paste questions in the panel.
@@ -26,7 +29,8 @@
 const CFG={speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,soloBossHits:10,bossHitsPerStudent:7,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
- eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}};
+ eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
+const CHESTS=[['hub',21,-9],['garden',14,8],['eggs',4,-15],['tower',11,-14],['boss',-17,-12],['temple',4,-16]]; // hidden chests: island, x, z
 const SUBJ=['math','english','bm','sej'];
 const SUBJ_NAME={math:'Math',english:'English',bm:'Bahasa Malaysia',sej:'Sejarah / Science'};
 const SUBJ_CSS={math:'#e5294b',english:'#0b74cc',bm:'#0f9d58',sej:'#8e3fd1'};

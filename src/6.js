@@ -27,8 +27,8 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
  owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
- combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','quests','qn','subj','calm','mute','music','big','read'];
+ combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
 function load(){try{
  let j=JSON.parse(localStorage.getItem('abw3')||'null');
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -40,6 +40,7 @@ function load(){try{
  S.trails=S.trails.filter(x=>TRAILS.some(h=>h[0]===x));if(!S.trails.includes('none'))S.trails.push('none');if(!S.trails.includes(S.trail))S.trail='none';
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
  S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2)}:null;});
+ S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
 }catch(e){}}
@@ -47,11 +48,11 @@ let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
 function saveNow(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('abw3',JSON.stringify(o));}catch(e){}}
 // quests: [text, goal, reward, where the arrow points]
 const QUESTS={ans:['Answer 6 questions correctly',6,60,'tower'],tower:['Clear 3 Sky Tower levels',3,80,'tower'],run:['Finish a Brain Run',1,60,'run'],hatch:['Hatch a pet egg',1,40,'eggs'],
- plant:['Plant 2 seeds',2,30,'garden'],harvest:['Harvest 2 plants',2,70,'garden'],boss:['Beat the boss',1,120,'boss'],coin:['Collect 15 gold coins',15,40,'hub'],combo:['Get a 4 combo',4,70,'run'],arcade:['Play 1 arcade game',1,40,'arcade']};
-const QORDER=['hatch','run','tower','plant','boss','coin','harvest','combo','arcade','ans'];
+ plant:['Plant 2 seeds',2,30,'garden'],harvest:['Harvest 2 plants',2,70,'garden'],boss:['Beat the boss',1,120,'boss'],temple:['Finish the Lost Temple',1,120,'temple'],chest:['Find 2 hidden chests',2,60,null],coin:['Collect 15 gold coins',15,40,'hub'],combo:['Get a 4 combo',4,70,'run'],arcade:['Play 1 arcade game',1,40,'arcade']};
+const QORDER=['hatch','temple','run','tower','chest','plant','boss','coin','harvest','combo','arcade','ans'];
 const effGrade=()=>S.tGrade||S.grade, calm=()=>S.calm||S.tCalm, levelOf=xp=>1+Math.floor(Math.sqrt(xp/40));
-const petBonus=()=>S.eq.reduce((t,k)=>t+PETS[k].b*(1+.25*(S.pets[k]-1)),0);
-load();
+const petBonus=()=>S.eq.reduce((t,k)=>t+PETS[k].b*(1+.25*(S.pets[k]-1)),0)+.05*S.relics.length;
+
 
 /* ---------- 4. GRAPHICS KIT ---------- */
 const canvas=$('c'),TAU=Math.PI*2;
@@ -152,7 +153,7 @@ function makeAvatar(o){ // o = {color,skin,hair,hairc,hat,name}
 function animAvatar(g,t,dt,sp,air,vy){const u=g.userData,k=clamp(sp/CFG.speed,0,1.3),w=t*13;
  if(air){u.legs[0].rotation.x=-.7;u.legs[1].rotation.x=.5;u.arms.forEach((a,i)=>{a.rotation.x=0;a.rotation.z=(i?1:-1)*(vy>0?2.5:1.9);});}
  else{const s=Math.sin(w)*.95*k;u.legs[0].rotation.x=s;u.legs[1].rotation.x=-s;u.arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*s*.9;a.rotation.z=(i?1:-1)*(.1+(k<.1?Math.sin(t*2.2)*.04:0));});}
- u.b.position.y=air?0:Math.abs(Math.sin(w))*.13*k+(k<.1?Math.sin(t*2.2)*.02:0);u.b.rotation.x=air?0:k*.13;
+ u.b.position.y=(u.lift||0)+(air?0:Math.abs(Math.sin(w))*.13*k+(k<.1?Math.sin(t*2.2)*.02:0));u.b.rotation.x=air?0:k*.13;
  u.sq+=(0-u.sq)*Math.min(1,dt*10);u.b.scale.set(1+u.sq*.35,1-u.sq*.35,1+u.sq*.35);
  u.head.rotation.z=k<.1?Math.sin(t*1.3)*.05:0;
  u.blink-=dt;if(u.blink<0)u.blink=2+Math.random()*3;const f=u.happy>0?'happy':u.blink<.12?'blink':'smile';if(u.happy>0)u.happy-=dt;if(u.fk!==f){u.fk=f;u.face.material.map=faceTex(f);}

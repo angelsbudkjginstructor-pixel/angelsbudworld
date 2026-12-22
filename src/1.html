@@ -1,6 +1,6 @@
 <canvas id="c"></canvas><div id="flash"></div>
 <div id="hud" class="hide"><span class="pill" id="pCoins">🪙 0</span><span class="pill" id="pXp"><i></i><b>Lv 1</b></span><span class="pill hide" id="pCombo"></span><span class="pill hide" id="pScore"></span><span class="pill hide" id="pTime"></span></div>
-<div id="tools" class="hide"><button id="bMap">🗺 Map</button><button id="bPets">🐾 Pets</button><button id="bSet" class="plain" aria-label="Settings">⚙</button></div>
+<div id="tools" class="hide"><button id="bRide" class="hide">🛹 Ride</button><button id="bMap">🗺 Map</button><button id="bPets">🐾 Pets</button><button id="bSet" class="plain" aria-label="Settings">⚙</button></div>
 <div id="side" class="hide"></div><div id="lb" class="hide"></div>
 <div id="ban" class="hide"></div><div id="pops"></div><div id="toast" class="hide"></div>
 <div id="boss" class="hide"><div id="bossT"></div><div class="bar"><i></i></div><div id="hearts"></div></div>
@@ -16,7 +16,7 @@
     <label>Round length (minutes)</label><input id="tmin" type="number" min="1" max="30" value="5">
     <div class="row" style="margin-top:9px"><button id="tstart" class="green">▶ Start round</button><button id="tstop">■ Stop</button><button id="tpause" class="red">⏸ Pause class</button><button id="tgather" class="blue">Gather everyone</button><button id="tboss" style="flex:1 0 100%">🤖 Start class boss raid</button></div>
     <label><input type="checkbox" id="tcalm">Calm mode for everyone (slower, no rush)</label>
-    <label>Watch</label><select id="twatch"><option value="hub">Town</option><option value="boss">Boss arena</option><option value="garden">Garden</option><option value="eggs">Egg island</option><option value="tower">Sky Tower</option></select>
+    <label>Watch</label><select id="twatch"><option value="hub">Town</option><option value="boss">Boss arena</option><option value="garden">Garden</option><option value="eggs">Egg island</option><option value="tower">Sky Tower</option><option value="temple">Lost Temple</option></select>
   </details>
   <details><summary>Announce</summary><select id="tmsg"><option>Time to stop and look at the teacher.</option><option>Great job, everyone!</option><option>Please come back to the town.</option><option>Two more minutes left!</option><option>Be kind and play fair.</option><option>Time to pack up.</option></select><button id="tsend" class="blue" style="margin-top:8px">Send to students</button></details>
   <details><summary>My own questions</summary><small>One per line: <b>subject|question|correct|wrong1|wrong2</b><br>Subjects: math, english, bm, sej</small><textarea id="tq" placeholder="english|Plural of mouse?|mice|mouses|mices"></textarea><div class="row"><button id="tqadd" class="green">Add</button><button id="tqclear" class="plain">Clear all</button></div><small id="tqinfo"></small></details>
