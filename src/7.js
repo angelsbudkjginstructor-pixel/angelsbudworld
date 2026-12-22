@@ -82,7 +82,7 @@ const SND={ok:()=>seq([523,659,784,1047].map(f=>f*Math.pow(1.06,Math.min(S.combo
 const SONG={hub:[104,[[60,64,67,71],[57,60,64,67],[65,69,72,76],[67,71,74,77]]],run:[138,[[62,65,69,72],[58,62,65,69],[65,69,72,76],[60,64,67,72]]],temple:[118,[[57,60,64,69],[55,59,62,67],[53,57,60,65],[52,56,59,64]]],boss:[146,[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,56,59,62]]]};
 let mNext=0,mStep=0;const mf=n=>440*Math.pow(2,(n-69)/12);
 setInterval(()=>{if(!AC||S.mute||!S.music||AC.state!=='running'||document.hidden||S.mode==='teacher'||S.paused)return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
- while(mNext<AC.currentTime+.4){const s=SONG[run?'run':dun?'temple':raid&&raid.on?'boss':'hub'],ch=s[1][Math.floor(mStep/16)%4],k=mStep%16,b=60/s[0]/4;
+ while(mNext<AC.currentTime+.4){const s=SONG[run?'run':dun?'temple':raid&&raid.on?'boss':'hub'],ch=s[1][Math.floor(mStep/16)%4],k=mStep%16,b=60/(s[0]+(raid&&raid.on?raid.k*7:0))/4;
   if(k%4===0)tone(mf(ch[0]-24+(k===12?7:0)),mNext,b*3.4,'triangle',.075);if([0,3,6,8,11,14].includes(k))tone(mf(ch[(k*3+Math.floor(mStep/16))%4]+12),mNext,b*2.4,'sine',.036);if(s!==SONG.hub&&k%4===2)tone(5200,mNext,.03,'square',.008);
   mStep++;mNext+=b;}},120);
 function speak(text,subj){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/_+/g,' blank '));u.lang=subj==='bm'?'ms-MY':'en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}

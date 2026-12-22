@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v4.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v5.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -11,6 +11,8 @@
          - quests with a guide arrow, combo bonus, calm mode
    v4.0  Adventure update: Lost Temple (5 rooms, 8 treasures to collect),
          4 rides, 6 hidden chests a day, surprise events.
+   v5.0  Boss ladder: 5 bosses that unlock one by one, new attacks, shields,
+         power-ups, 4 new boss pets. The teacher picks the class boss.
    HANDOVER NOTES
    - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
      6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
@@ -26,7 +28,7 @@
 (function(){
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
-const CFG={speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,soloBossHits:10,bossHitsPerStudent:7,startCoins:60};
+const CFG={speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -54,7 +56,11 @@ const PETS={
  blob:{n:'Blobby',r:1,b:.40,c:0x7dea5a,c2:0xd8ffb8,ear:'ant'},
  comet:{n:'Comet Cat',r:2,b:.70,c:0x5a3fd6,c2:0xffb8f0,ear:'tri',tail:'big'},
  phoenix:{n:'Star Phoenix',r:3,b:1.5,c:0xff4a2a,c2:0xffd23f,wing:2,beak:1,ear:'tuft',tail:'big',glow:0xff8a2a},
- muddle:{n:'Mini Muddle',r:3,b:.8,c:0x4a4f86,c2:0xff4f8a,ear:'ant',box:1,glow:0xff4f8a}};
+ muddle:{n:'Mini Muddle',r:3,b:.8,c:0x4a4f86,c2:0xff4f8a,ear:'ant',box:1,glow:0xff4f8a,boss:1},
+ magmini:{n:'Mini Magma',r:3,b:.9,c:0x5a3038,c2:0xff7a1a,ear:'tri',glow:0xff6a1a,boss:1},
+ yeti:{n:'Baby Yeti',r:3,b:1,c:0xf4faff,c2:0x8fd8ff,horn:'two',tail:'puff',glow:0x8fd8ff,boss:1},
+ krakling:{n:'Krakling',r:3,b:1.2,c:0x8b45e8,c2:0xd9b8ff,claw:1,tail:'fin',glow:0xa855f7,boss:1},
+ voidling:{n:'Void Dragon',r:3,b:1.6,c:0x3a2468,c2:0xff6ae0,horn:'two',wing:2,tail:'big',glow:0xff4fd8,boss:1}};
 const EGGS=[
  {n:'Forest Egg',cost:50,c:0x7bd66a,c2:0xfff3b0,pets:['bunny','fox','owl','deer']},
  {n:'Ocean Egg',cost:150,c:0x39b5ff,c2:0xd8f6ff,pets:['crab','penguin','narwhal','pearl']},

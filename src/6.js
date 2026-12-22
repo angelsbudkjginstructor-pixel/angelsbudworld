@@ -26,9 +26,9 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 /* ---------- 3. SAVE (progress stays on this computer) ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
- owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
+ owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
  combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
 function load(){try{
  let j=JSON.parse(localStorage.getItem('abw3')||'null');
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -40,7 +40,7 @@ function load(){try{
  S.trails=S.trails.filter(x=>TRAILS.some(h=>h[0]===x));if(!S.trails.includes('none'))S.trails.push('none');if(!S.trails.includes(S.trail))S.trail='none';
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
  S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2)}:null;});
- S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
+ S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,5);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
 }catch(e){}}
@@ -176,10 +176,3 @@ function makePet(id){const p=PETS[id],g=new THREE.Group(),b=new THREE.Group();g.
  if(p.tail==='fin'){const t=mesh(sph(.24,12),c,0,.5,-.62,b);t.scale.set(1.7,.25,.8);}
  if(p.glow){const h=halo(p.glow,2.4,.4);h.position.y=.6;b.add(h);}return g;}
 function animPet(g,t,mv){const u=g.userData;u.b.position.y=Math.abs(Math.sin(t*(mv?9:3)))*(mv?.32:.08);u.b.rotation.z=mv?Math.sin(t*9)*.1:0;u.wings.forEach(w=>w.rotation.z=w.userData.s*Math.sin(t*(mv?16:5))*.45);}
-function makeBoss(){const g=new THREE.Group(),h=new THREE.Group();g.add(h);const u=g.userData={h,hands:[],eyes:[]};const A=M(0x4a4f86),B=M(0x343867),P=M(0xff4f8a,{glow:.5});
- mesh(rbox(6.4,5.2,5,1.2),A,0,7,0,h);mesh(rbox(5.4,3.6,.6,.3),M(0x191b3a),0,7.1,2.45,h);[-1,1].forEach(s=>{const e=mesh(rbox(1.2,1.5,.2,.1),M(0xffd23f,{glow:.9}),s*1.2,7.5,2.8,h,false);u.eyes.push(e);
-  mesh(cyl(.9,.9,.8),B,s*3.4,7,0,h).rotation.z=Math.PI/2;const c=mesh(cone(.6,1.8,8),P,s*2,10.2,0,h);c.rotation.z=-s*.35;
-  const f=new THREE.Group();f.position.set(s*6.2,4,1.5);mesh(rbox(2.6,2.4,2.6,.7),A,0,0,0,f);for(let i=0;i<3;i++)mesh(rbox(.75,1,.8,.25),B,(i-1)*.8,-.6,1.3,f);g.add(f);u.hands.push(f);});
- for(let i=0;i<6;i++)mesh(rbox(.5,.45,.2,.08),0xffffff,(i-2.5)*.6,6.15,2.8,h,false);
- mesh(cone(2.2,3,16),B,0,3.2,0,h).rotation.x=Math.PI;const j=halo(0x5fe0ff,6,.7);j.position.y=1.8;h.add(j);
- const s=label('?',"#ff4f8a",2.4);s.position.set(0,12.2,0);h.add(s);return g;}

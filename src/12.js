@@ -2,7 +2,7 @@
 /* ---------- 15B. LOST TEMPLE (adventure with 5 rooms, traps and treasure) ---------- */
 let dun=null;const DX=600,dunG=new THREE.Group();scene.add(dunG);dunG.visible=false;
 const dg={stones:[],doors:[],ham:[],lava:null,gate:null,chest:null,lid:null};
-function skyMode(k){const m={day:[0x2f8dff,0xbfe6ff,0xeef8ff,0,0xbfe6ff,110,380],Jungle:[0x06262e,0x1f7a6a,0x0a3038,1,0x1c6a5e,26,130],Fire:[0x1d0820,0xc2452e,0x3a0d18,1,0x93321f,26,130],Ice:[0x0b1647,0x6aa8f0,0x16306b,1,0x5b93d8,26,130]}[k];skyU.top.value.set(m[0]);skyU.mid.value.set(m[1]);skyU.low.value.set(m[2]);skyU.star.value=m[3];scene.fog.color.copy(lin(m[4]));scene.fog.near=m[5];scene.fog.far=m[6];}
+function skyMode(k){const m={day:[0x2f8dff,0xbfe6ff,0xeef8ff,0,0xbfe6ff,110,380],Jungle:[0x06262e,0x1f7a6a,0x0a3038,1,0x1c6a5e,26,130],Fire:[0x1d0820,0xc2452e,0x3a0d18,1,0x93321f,26,130],BFire:[0x2a0710,0xd4522a,0x4a1010,1,0x8a2f1c,50,190],BIce:[0x0b1f57,0x9fd4ff,0x2f63b0,1,0x86bdf0,50,190],BStorm:[0x0d0b2a,0x6a4fc0,0x1a1440,1,0x4a3a94,50,190],BVoid:[0x05020f,0x8a1f8f,0x14062a,1,0x4a1458,50,190],Ice:[0x0b1647,0x6aa8f0,0x16306b,1,0x5b93d8,26,130]}[k];skyU.top.value.set(m[0]);skyU.mid.value.set(m[1]);skyU.low.value.set(m[2]);skyU.star.value=m[3];scene.fog.color.copy(lin(m[4]));scene.fog.near=m[5];scene.fog.far=m[6];}
 { // build the temple once. It runs in a straight line, away from the camera
  const st=0x8f9bb8,st2=0x74809f,gd=M(0xffc21a,{glow:.35}),add=(g,m,x,y,z,c)=>mesh(g,m,DX+x,y,z,dunG,c);
  const floor=(z1,z2,hw)=>{const len=z1-z2,n=Math.round(len/4);for(let i=0;i<n;i++)for(let j=0;j<(hw>4?4:1);j++){const w=hw*2/(hw>4?4:1),b=add(rbox(w-.08,1,len/n-.08,.12),(i+j)%2?st:st2,hw>4?-hw+w*(j+.5):0,-.5,z1-(i+.5)*len/n,false);b.receiveShadow=true;}slab(DX,0,(z1+z2)/2,hw,len/2);};
