@@ -1,1 +1,20 @@
-# angelsbudworld
+# Angels Bud World
+
+A free 3D learning game for Angels Bud students. Students run, jump and battle to answer
+Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
+
+**Play:** https://angelsbudkjginstructor-pixel.github.io/angelsbudworld/
+
+## For teachers
+1. Open the link and tap **Teacher: open a room**.
+2. Give students the 4-letter code. They type it and tap **Join**.
+3. Keep your tab open. Closing it closes the room.
+
+## Handover notes
+- `index.html` is the whole game. This is the file students play.
+- `src/` holds the same game in smaller parts. After changing a part, run `python3 build.py` to make a new `index.html`.
+- Questions are in `src/2.js`. The correct answer is always written first; the game shuffles.
+- The change log is at the top of the script in `index.html`.
+- Progress is saved on each student's own computer. No student data is stored online.
+
+Prepared by Hafifi-115 KJG, Angels Bud Academy

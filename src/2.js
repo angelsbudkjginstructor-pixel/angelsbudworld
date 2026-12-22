@@ -1,0 +1,202 @@
+/* =====================================================================
+   ANGELS BUD WORLD  v3.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ---------------------------------------------------------------------
+   CHANGE LOG
+   v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
+   v2.0  Bigger world, 5 mini-games, 3 grade bands, teacher tools.
+   v3.0  Rebuilt. Students now PLAY the answer (run, jump, battle):
+         - new graphics: floating islands, shadows, new avatars, particles, music
+         - Sky Tower (obby), Brain Run (runner), Boss Raid (whole class),
+           Garden (plants), Egg Island (12 pets + 1 boss pet), Arcade
+         - quests with a guide arrow, combo bonus, calm mode
+   HANDOVER NOTES
+   - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
+     6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
+     11 ARCADE, 12 EGGS + GARDEN, 13 SKY TOWER, 14 BRAIN RUN, 15 BOSS RAID,
+     16 ONLINE ROOM, 17 PLAYER + CAMERA, 18 MAIN LOOP + MENU
+   - Add questions in section 2. The correct answer is ALWAYS written first;
+     the game shuffles. Teachers can also paste questions in the panel.
+   - Safety checks: saved data and online data are checked before use, names
+     are cleaned, there is NO free chat, and eggs only use coins earned by
+     playing (no real money). The odds are shown to students.
+   ===================================================================== */
+(function(){
+'use strict';
+/* ---------- 1. CONFIG (easy numbers to change) ---------- */
+const CFG={speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,soloBossHits:10,bossHitsPerStudent:7,startCoins:60};
+const PLACES={ // name, position and size of every island
+ hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
+ eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}};
+const SUBJ=['math','english','bm','sej'];
+const SUBJ_NAME={math:'Math',english:'English',bm:'Bahasa Malaysia',sej:'Sejarah / Science'};
+const SUBJ_CSS={math:'#e5294b',english:'#0b74cc',bm:'#0f9d58',sej:'#8e3fd1'};
+const COLORS=[0xff4f6d,0x1e9bff,0x1fc97a,0xffb300,0xa855f7,0xff7a1a,0x18c5d9,0x39406b];
+const SKINS=[0xffdfc4,0xf0c08a,0xc98a55,0x8a5530];
+const HAIRS=['Short','Spiky','Long','Bun','Tudung'],HAIRC=[0x2a1d18,0x6b3a1f,0xe0a53a,0xd94f8a,0x3f7be0,0x2f9e7a];
+const HATS=[['none','No hat',0],['cap','Cap',40],['ears','Cat ears',60],['headset','Headset',90],['wizard','Wizard hat',140],['halo','Halo',180],['tophat','Top hat',220],['crown','Crown',400]];
+const TRAILS=[['none','No trail',0,[]],['spark','Sparkle',80,[0xfff176,0xffffff]],['leaf','Leaves',120,[0x5fd35f,0xa6e34b]],['fire','Fire',250,[0xff5a1f,0xffc21a]],['rainbow','Rainbow',450,[0xff4f6d,0xffb300,0x1fc97a,0x1e9bff,0xa855f7]]];
+const RARITY=['Common','Uncommon','Rare','Legendary'];
+// pets: id, name, rarity, coin bonus, look
+const PETS={
+ bunny:{n:'Bunny',r:0,b:.10,c:0xffffff,c2:0xffc4d6,ear:'long',tail:'puff'},
+ fox:{n:'Fox',r:1,b:.15,c:0xff8a3c,c2:0xfff3e2,ear:'tri',tail:'big'},
+ owl:{n:'Wise Owl',r:2,b:.25,c:0x9a6a45,c2:0xf4dfc0,ear:'tuft',wing:1,beak:1},
+ deer:{n:'Golden Deer',r:3,b:.60,c:0xffc933,c2:0xfff3b8,ear:'tri',horn:'antler',glow:0xffd54a},
+ crab:{n:'Crabby',r:0,b:.20,c:0xff5a4a,c2:0xffb09a,claw:1},
+ penguin:{n:'Penguin',r:1,b:.25,c:0x2f3f6b,c2:0xffffff,wing:1,beak:1},
+ narwhal:{n:'Narwhal',r:2,b:.45,c:0x5fb8ff,c2:0xe4f6ff,horn:'uni',tail:'fin'},
+ pearl:{n:'Pearl Dragon',r:3,b:1,c:0xf2e6ff,c2:0xb8f3ff,horn:'two',wing:2,tail:'big',glow:0xd9b8ff},
+ bolt:{n:'Bolt Bot',r:0,b:.35,c:0xb8c4dd,c2:0x30e0ff,ear:'ant',box:1},
+ blob:{n:'Blobby',r:1,b:.40,c:0x7dea5a,c2:0xd8ffb8,ear:'ant'},
+ comet:{n:'Comet Cat',r:2,b:.70,c:0x5a3fd6,c2:0xffb8f0,ear:'tri',tail:'big'},
+ phoenix:{n:'Star Phoenix',r:3,b:1.5,c:0xff4a2a,c2:0xffd23f,wing:2,beak:1,ear:'tuft',tail:'big',glow:0xff8a2a},
+ muddle:{n:'Mini Muddle',r:3,b:.8,c:0x4a4f86,c2:0xff4f8a,ear:'ant',box:1,glow:0xff4f8a}};
+const EGGS=[
+ {n:'Forest Egg',cost:50,c:0x7bd66a,c2:0xfff3b0,pets:['bunny','fox','owl','deer']},
+ {n:'Ocean Egg',cost:150,c:0x39b5ff,c2:0xd8f6ff,pets:['crab','penguin','narwhal','pearl']},
+ {n:'Galaxy Egg',cost:400,c:0x5b34c9,c2:0xff9df0,pets:['bolt','blob','comet','phoenix']}];
+const ODDS=[50,32,15,3],LUCKY=[38,32,24,6]; // percent chance; LUCKY when the first try is correct
+const SEEDS=[ // name, icon, price, sells for, seconds to grow, look
+ {n:'Strawberry',e:'🍓',cost:10,sell:26,t:40,c:0xff3b55,k:'bush'},{n:'Sunflower',e:'🌻',cost:30,sell:75,t:70,c:0xffc21a,k:'flower'},
+ {n:'Rambutan',e:'🌳',cost:80,sell:195,t:110,c:0xe5294b,k:'tree'},{n:'Durian',e:'👑',cost:200,sell:480,t:160,c:0xa8c23a,k:'spike'},
+ {n:'Moon Melon',e:'🌙',cost:500,sell:1250,t:240,c:0x8fd8ff,k:'glow'}];
+const EMOTES=['👋','😀','👍','🎉','❤️'];
+const ABC=['#d92546','#0b74cc','#a85f00'],ABC3=[0xff4f6d,0x1e9bff,0xffab00];
+const PREFIX='angelsbud-world3-',PEER_OPTS=window.ABW_PEER_OPTS||{}; // empty = free public PeerJS server
+
+/* ---------- 2. QUESTIONS (correct answer FIRST) ---------- */
+// Three grade bands: [0]=Grades 1-2, [1]=Grades 3-4, [2]=Grades 5-7.
+const F=s=>s.trim().split('\n').map(l=>{const p=l.split('|');return {q:p[0],o:p.slice(1)};});
+const BANK={
+english:[F(`I ___ a student.|am|is|are
+She ___ my friend.|is|am|are
+They ___ happy.|are|is|am
+Which one is a fruit?|apple|chair|shoe
+Which one can fly?|bird|fish|table
+Which word starts with "b"?|ball|cat|sun
+Which word rhymes with "cat"?|hat|dog|cup
+Which word rhymes with "sun"?|run|sit|pen
+What do we use to write?|pencil|spoon|pillow
+Which one is an animal?|tiger|window|bread
+We sleep at ___.|night|noon|lunch
+A baby cat is a…|kitten|puppy|chick
+This is ___ apple.|an|a|two
+I ___ see a bird.|can|cans|am`),
+F(`She ___ to school every day.|goes|go|going
+He ___ football yesterday.|played|plays|playing
+Which word is a noun?|teacher|quickly|blue
+Which word is a verb?|jump|table|green
+Which word is an adjective?|tall|run|teacher
+There ___ five books on the desk.|are|is|am
+Which sentence is correct?|The dog is big.|Dog the big is.|The is dog big.
+A question ends with a…|question mark|comma|full stop
+The cat is ___ the box. (inside)|in|on|under
+Which is a proper noun?|Malaysia|city|river
+My brother is taller ___ me.|than|then|that
+This bag belongs to Ali. It is ___.|his|her|their
+We ___ TV last night.|watched|watch|watching
+Which word means "more than one child"?|children|childs|childes`),
+F(`They ___ playing football now.|are|is|was
+Choose the correct spelling.|receive|recieve|receeve
+Choose the correct spelling.|beautiful|beutiful|beautifull
+Choose the correct spelling.|because|becuase|becouse
+An adjective describes a…|noun|verb|comma
+Which word is an adverb?|quickly|quick|quicker
+I have ___ finished my homework.|already|yesterday|tomorrow
+If it rains, we ___ stay inside.|will|did|was
+"As brave as a lion" is a…|simile|noun|verb
+Neither Ali nor Abu ___ here.|is|are|were
+Which is a conjunction?|because|slowly|happy
+"Its" or "It's"? ___ raining.|It's|Its|Its'
+The book was ___ by Aina.|written|wrote|write
+Which word is a pronoun?|they|school|run`)],
+bm:[F(`Warna langit pada waktu siang ialah…|biru|hijau|hitam
+Nombor "tiga" ialah…|3|2|5
+Buah yang berwarna kuning ialah…|pisang|tembikai|anggur
+Saya makan ___.|nasi|meja|kasut
+Kucing suka makan ___.|ikan|batu|buku
+Kita tidur pada waktu…|malam|pagi|tengah hari
+Kita melihat dengan…|mata|telinga|hidung
+Kita mendengar dengan…|telinga|mata|tangan
+Ibu memasak di…|dapur|tandas|garaj
+Haiwan yang boleh terbang ialah…|burung|kucing|ikan
+"Selamat pagi" bermaksud…|good morning|good night|thank you
+Suku kata pertama "buku" ialah…|bu|ku|uk`),
+F(`Hari selepas Isnin ialah…|Selasa|Rabu|Ahad
+"Mereka" bermaksud…|they|he|I
+Sekolah ialah tempat untuk…|belajar|berenang|membeli-belah
+Ucapan apabila menerima hadiah:|Terima kasih|Selamat jalan|Selamat tidur
+Yang manakah kata kerja?|makan|meja|cantik
+Yang manakah kata nama?|kerusi|lari|besar
+Yang manakah kata adjektif?|tinggi|tidur|pokok
+Bulan pertama dalam setahun ialah…|Januari|Mac|Disember
+Ayah kepada ayah saya ialah…|datuk|pak cik|abang
+Adik ___ susu.|minum|makan|tidur
+Orang yang mengajar di sekolah ialah…|guru|doktor|nelayan
+Orang yang menangkap ikan ialah…|nelayan|petani|posmen
+Ayat tanya berakhir dengan tanda…|soal (?)|seru (!)|noktah (.)`),
+F(`Bersatu teguh, ___ runtuh.|bercerai|berjalan|bermain
+Sedikit-sedikit, lama-lama jadi…|bukit|sungai|batu
+"Kaki ayam" bermaksud…|tidak berkasut|suka makan|berlari laju
+"Buah tangan" bermaksud…|hadiah|jari|epal
+"Ringan tulang" bermaksud…|rajin|sakit|kurus
+"Kaki buku" bermaksud…|suka membaca|suka tidur|suka berlari
+Imbuhan yang betul: Ali ___ bola.|menendang|ditendang|tendangan
+Imbuhan yang betul: Surat itu ___ oleh Siti.|ditulis|menulis|tulisan
+Yang manakah kata hubung?|dan|lari|cantik
+Yang manakah kata sendi nama?|di|makan|besar
+Kata nama khas ialah…|Kuala Lumpur|bandar|sungai
+Kata ganti nama diri ketiga ialah…|dia|saya|awak
+Ibu negara Malaysia ialah…|Kuala Lumpur|Ipoh|Kuching`)],
+sej:[F(`We live on planet… / Kita tinggal di planet…|Earth / Bumi|Mars / Marikh|Venus / Zuhrah
+Plants need ___ to grow. / Tumbuhan perlukan…|sunlight / cahaya matahari|plastic / plastik|smoke / asap
+Malaysia's National Day / Hari Kebangsaan|31 August / 31 Ogos|1 January / 1 Januari|1 May / 1 Mei
+How many legs does an insect have? / Berapa kaki serangga?|6|4|8
+Name of our flag / Nama bendera kita|Jalur Gemilang|Bunga Raya|Negaraku
+Name of our national anthem / Lagu kebangsaan kita|Negaraku|Jalur Gemilang|Bunga Raya
+Malaysia's national flower / Bunga kebangsaan|Bunga Raya|rose / ros|orchid / orkid
+The sun rises in the… / Matahari terbit di…|east / timur|west / barat|north / utara
+Which lives in water? / Yang mana hidup di air?|fish / ikan|cat / kucing|goat / kambing
+We smell with our… / Kita menghidu dengan…|nose / hidung|eyes / mata|ears / telinga
+Which is hot? / Yang mana panas?|fire / api|ice / ais|snow / salji
+A young frog is a… / Anak katak ialah…|tadpole / berudu|chick / anak ayam|kitten / anak kucing`),
+F(`Capital of Malaysia / Ibu negara Malaysia|Kuala Lumpur|Johor Bahru|Ipoh
+How many states in Malaysia? / Berapa negeri di Malaysia?|13|10|15
+Planet closest to the Sun / Planet paling dekat Matahari|Mercury / Utarid|Earth / Bumi|Mars / Marikh
+The heart pumps… / Jantung mengepam…|blood / darah|air / udara|food / makanan
+Ice melts into… / Ais cair menjadi…|water / air|rock / batu|oil / minyak
+Which is a mammal? / Yang mana mamalia?|whale / ikan paus|shark / jerung|frog / katak
+Highest mountain in Malaysia / Gunung tertinggi di Malaysia|Kinabalu|Ledang|Tahan
+We breathe with our… / Kita bernafas dengan…|lungs / paru-paru|stomach / perut|bones / tulang
+Malaysia Day / Hari Malaysia|16 September|31 August / 31 Ogos|1 May / 1 Mei
+A magnet pulls… / Magnet menarik…|iron / besi|wood / kayu|plastic / plastik
+Father of Independence / Bapa Kemerdekaan|Tunku Abdul Rahman|Tun Abdul Razak|Tun Hussein Onn
+Largest state in Malaysia / Negeri terbesar|Sarawak|Perlis|Melaka
+Earth goes around the… / Bumi mengelilingi…|Sun / Matahari|Moon / Bulan|Mars / Marikh`),
+F(`Malaya became independent in… / Malaya merdeka pada tahun…|1957|1963|1945
+Malaysia was formed in… / Malaysia dibentuk pada tahun…|1963|1957|1971
+Plants take in which gas? / Tumbuhan menyerap gas…|carbon dioxide / karbon dioksida|oxygen / oksigen|helium
+Founder of the Melaka Sultanate / Pengasas Kesultanan Melaka|Parameswara|Hang Tuah|Tun Perak
+The Portuguese captured Melaka in… / Portugis menawan Melaka pada…|1511|1641|1786
+The Dutch captured Melaka in… / Belanda menawan Melaka pada…|1641|1511|1824
+Francis Light came to Penang in… / Francis Light tiba di Pulau Pinang pada…|1786|1511|1957
+Water boils at ___ °C. / Air mendidih pada ___ °C.|100|50|0
+Chemical formula of water / Formula kimia air|H2O|CO2|O2
+Smallest unit of life / Unit asas hidupan|cell / sel|atom|bone / tulang
+Force that pulls us down / Daya yang menarik kita ke bawah|gravity / graviti|friction / geseran|magnetism / kemagnetan
+Animals that eat only plants / Haiwan yang makan tumbuhan sahaja|herbivore / herbivor|carnivore / karnivor|omnivore / omnivor
+Plants make food by… / Tumbuhan membuat makanan melalui…|photosynthesis / fotosintesis|digestion / pencernaan|evaporation / penyejatan
+Solid to liquid is called… / Pepejal menjadi cecair dipanggil…|melting / peleburan|freezing / pembekuan|boiling / pendidihan`)]
+};
+// Word lists: the game builds many extra questions from these pairs.
+const W2=s=>s.split(',').map(p=>p.split('='));
+const GEN={
+ opp:[W2('big=small,hot=cold,up=down,day=night,happy=sad,fast=slow,open=closed,in=out'),W2('early=late,strong=weak,full=empty,clean=dirty,heavy=light,loud=quiet,near=far,thick=thin'),W2('ancient=modern,brave=afraid,arrive=depart,victory=defeat,increase=decrease,include=exclude,generous=selfish,polite=rude')],
+ plural:[W2('dog=dogs,cup=cups,box=boxes,bus=buses,pen=pens'),W2('baby=babies,leaf=leaves,tooth=teeth,foot=feet,man=men,story=stories,knife=knives'),W2('mouse=mice,goose=geese,person=people,wolf=wolves,sheep=sheep,shelf=shelves,city=cities')],
+ past:[W2('play=played,jump=jumped,walk=walked,look=looked'),W2('go=went,eat=ate,run=ran,see=saw,sit=sat,come=came,drink=drank'),W2('write=wrote,teach=taught,catch=caught,think=thought,buy=bought,fly=flew,begin=began,choose=chose')],
+ syn:[null,W2('large=big,begin=start,glad=happy,quick=fast,angry=mad,shut=close'),W2('huge=enormous,brave=courageous,clever=intelligent,silent=quiet,tired=exhausted,rich=wealthy,difficult=hard')],
+ enbm:[W2('cat=kucing,water=air,book=buku,house=rumah,fish=ikan,sun=matahari,red=merah,big=besar,rice=nasi,milk=susu'),W2('school=sekolah,teacher=guru,friend=kawan,family=keluarga,market=pasar,river=sungai,mountain=gunung,window=tingkap,road=jalan'),W2('library=perpustakaan,government=kerajaan,neighbour=jiran,holiday=cuti,health=kesihatan,history=sejarah,science=sains,island=pulau,weather=cuaca')],
+ lawan:[W2('besar=kecil,tinggi=rendah,panas=sejuk,siang=malam,buka=tutup,naik=turun'),W2('panjang=pendek,kaya=miskin,rajin=malas,cepat=lambat,bersih=kotor,berat=ringan,jauh=dekat'),W2('jujur=bohong,berani=takut,maju=mundur,menang=kalah,ramai=sedikit,sempit=luas')],
+ seerti:[null,W2('cantik=indah,pandai=cerdik,laju=pantas,sayang=kasih'),W2('gembira=riang,letih=penat,marah=murka,hajat=niat,mustahak=penting')],
+ bil:[null,W2('kucing=seekor,rumah=sebuah,pensel=sebatang,baju=sehelai,guru=seorang,telur=sebiji'),W2('bunga=sekuntum,kasut=sepasang,pisau=sebilah,surat=sepucuk,payung=sekaki,cincin=sebentuk,gambar=sekeping')]};
+const PLWRONG={sheep:['sheeps','sheepes'],person:['persones','peoples']};
