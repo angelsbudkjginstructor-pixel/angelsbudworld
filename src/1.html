@@ -27,6 +27,7 @@
 </div>
 <div id="logo">Angels Bud<br><span>World</span></div>
 <div id="menu"><div class="card">
+  <div id="stuOnly">
   <label for="iName">Your first name</label><input id="iName" maxlength="14" placeholder="First name only" autocomplete="off">
   <label>Shirt</label><div class="row" id="swatches"></div>
   <label>Skin</label><div class="row" id="skins"></div>
@@ -34,5 +35,6 @@
   <label for="iGrade">Your grade</label><select id="iGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
   <button class="big green" id="bSolo">▶ Play</button>
   <label for="iCode">Join your class</label><div class="row" style="flex-wrap:nowrap"><input id="iCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase" autocomplete="off"><button class="blue" id="bJoin">Join</button></div>
-  <button class="big plain" id="bTeacher" style="font-size:17px">Teacher: open a room</button><p id="menuMsg"></p>
+  </div>
+  <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><p id="menuMsg"></p>
 </div></div>

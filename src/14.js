@@ -68,4 +68,4 @@ function greet(){if(S.mode==='menu'||S.mode==='teacher'||raid||run||dun||modalOp
 // every few minutes the game looks for a newer version and shows a button to refresh
 let newV=0;function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&num(j.version)>CFG.version){newV=num(j.version);$('upd').classList.remove('hide');}}).catch(()=>{});}
 if(/^http/.test(location.protocol)){setTimeout(checkUpdate,4000);setInterval(checkUpdate,240000);}
-$('upd').onclick=()=>{saveNow();location.replace(location.pathname+'?v='+newV);};
+$('upd').onclick=()=>{saveNow();location.replace(location.pathname+'?v='+newV+(TEACH?'&teacher':''));};

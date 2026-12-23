@@ -150,6 +150,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 </div>
 <div id="logo">Angels Bud<br><span>World</span></div>
 <div id="menu"><div class="card">
+  <div id="stuOnly">
   <label for="iName">Your first name</label><input id="iName" maxlength="14" placeholder="First name only" autocomplete="off">
   <label>Shirt</label><div class="row" id="swatches"></div>
   <label>Skin</label><div class="row" id="skins"></div>
@@ -157,13 +158,14 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
   <label for="iGrade">Your grade</label><select id="iGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
   <button class="big green" id="bSolo">▶ Play</button>
   <label for="iCode">Join your class</label><div class="row" style="flex-wrap:nowrap"><input id="iCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase" autocomplete="off"><button class="blue" id="bJoin">Join</button></div>
-  <button class="big plain" id="bTeacher" style="font-size:17px">Teacher: open a room</button><p id="menuMsg"></p>
+  </div>
+  <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><p id="menuMsg"></p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =====================================================================
-   ANGELS BUD WORLD  v10.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v10.1   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -191,7 +193,11 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
    v9.0  Christmas: 2 hats, Snow Buddy pet, tree for My Home, snow in town.
    v10.0 Play together: class race, visiting homes, dances, football,
          snowballs, hide and seek. The teacher can switch play tools off.
+   v10.1 Two links: the student link has no teacher button. The teacher
+         link ends with ?teacher and asks for a PIN.
    HANDOVER NOTES
+   - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
+     CFG.pinHash. Never write the real PIN in these files (they are public).
    - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
      6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
      11 ARCADE, 12 EGGS + GARDEN, 13 SKY TOWER, 14 BRAIN RUN, 15 BOSS RAID,
@@ -206,7 +212,8 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 (function(){
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
-const CFG={version:10,petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const TEACH=new URLSearchParams(location.search).has('teacher'); // true on the teacher link
+const CFG={version:10.1,pinHash:'15f0498a4aded7ac6dc8da08ff1523d3372767f2a190fe4be418bee3f9e3f8f6',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -1201,7 +1208,7 @@ function greet(){if(S.mode==='menu'||S.mode==='teacher'||raid||run||dun||modalOp
 // every few minutes the game looks for a newer version and shows a button to refresh
 let newV=0;function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&num(j.version)>CFG.version){newV=num(j.version);$('upd').classList.remove('hide');}}).catch(()=>{});}
 if(/^http/.test(location.protocol)){setTimeout(checkUpdate,4000);setInterval(checkUpdate,240000);}
-$('upd').onclick=()=>{saveNow();location.replace(location.pathname+'?v='+newV);};
+$('upd').onclick=()=>{saveNow();location.replace(location.pathname+'?v='+newV+(TEACH?'&teacher':''));};
 
 /* ---------- 15F. FINAL POWERS (cutscene + quick question) AND SPECIAL TRAITS (v7) ---------- */
 // n = name of the power, ch = seconds to charge, c = colour, k = shape of the attack
@@ -1765,7 +1772,14 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
  sw(COLORS,'swatches','color');sw(SKINS,'skins','skin');sw(HAIRC,'hairc','hairc');HAIRS.forEach((h,i)=>{const b=document.createElement('button');b.className='ch '+(S.hair===i?'on':'plain');b.textContent=h;b.onclick=()=>{S.hair=i;[...$('hairs').children].forEach(x=>x.className='ch '+(x===b?'on':'plain'));remake();};$('hairs').appendChild(b);});
  EMOTES.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label','Emote '+(i+1));b.onclick=()=>emote(i);$('emotes').appendChild(b);});
  const read=()=>{S.name=clean($('iName').value.trim(),14)||'Player';S.grade=+$('iGrade').value;save();};
- $('bSolo').onclick=()=>{read();if(peer)try{peer.destroy();}catch(e){}S.mode='solo';enter();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};$('bTeacher').onclick=()=>{read();startTeacher();};
+ $('bSolo').onclick=()=>{read();if(peer)try{peer.destroy();}catch(e){}S.mode='solo';enter();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};
+ // teacher link (?teacher): hide the student card and ask for the PIN. Only the scrambled PIN (hash) is in this public code.
+ if(TEACH){$('stuOnly').classList.add('hide');$('teachOnly').classList.remove('hide');}
+ let bad=0,waitTo=0;$('teachOnly').onsubmit=async e=>{e.preventDefault();if(!TEACH||S.mode!=='menu')return;const now=Date.now(),say=t=>$('menuMsg').textContent=t;if(now<waitTo){say('Too many tries. Please wait '+Math.ceil((waitTo-now)/1000)+' seconds.');return;}
+  if(!window.crypto||!crypto.subtle){say('Please open the normal https website link.');return;}
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('abw-teacher-'+$('iPin').value.trim())))].map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(h!==CFG.pinHash){$('iPin').value='';if(++bad>=5){bad=0;waitTo=Date.now()+30000;}say('Wrong PIN. Try again.');return;}
+  if(S.mode!=='menu')return;$('iPin').value='';say('');read();startTeacher();};
  const ok=f=>()=>{if(hs&&hs.on){toast('Finish hide and seek first!');return;}if(!modalOpen&&!S.paused&&!cine&&!run)f();else if(run)toast('Finish your run first!');};$('bMap').onclick=ok(openMap);$('bPets').onclick=ok(openPets);$('bSet').onclick=ok(openSettings);$('act').onclick=useAct;$('bRide').onclick=toggleRide;addEventListener('pagehide',saveNow);}
 load();setQ(2);menuInit();
 if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,seasonsNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,startRace,danceNow,throwNow,hsKey,ball:fball,HS:()=>hs,snow,info:()=>renderer.info.render,world,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests

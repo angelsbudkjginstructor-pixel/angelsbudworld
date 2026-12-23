@@ -160,7 +160,14 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
  sw(COLORS,'swatches','color');sw(SKINS,'skins','skin');sw(HAIRC,'hairc','hairc');HAIRS.forEach((h,i)=>{const b=document.createElement('button');b.className='ch '+(S.hair===i?'on':'plain');b.textContent=h;b.onclick=()=>{S.hair=i;[...$('hairs').children].forEach(x=>x.className='ch '+(x===b?'on':'plain'));remake();};$('hairs').appendChild(b);});
  EMOTES.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label','Emote '+(i+1));b.onclick=()=>emote(i);$('emotes').appendChild(b);});
  const read=()=>{S.name=clean($('iName').value.trim(),14)||'Player';S.grade=+$('iGrade').value;save();};
- $('bSolo').onclick=()=>{read();if(peer)try{peer.destroy();}catch(e){}S.mode='solo';enter();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};$('bTeacher').onclick=()=>{read();startTeacher();};
+ $('bSolo').onclick=()=>{read();if(peer)try{peer.destroy();}catch(e){}S.mode='solo';enter();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};
+ // teacher link (?teacher): hide the student card and ask for the PIN. Only the scrambled PIN (hash) is in this public code.
+ if(TEACH){$('stuOnly').classList.add('hide');$('teachOnly').classList.remove('hide');}
+ let bad=0,waitTo=0;$('teachOnly').onsubmit=async e=>{e.preventDefault();if(!TEACH||S.mode!=='menu')return;const now=Date.now(),say=t=>$('menuMsg').textContent=t;if(now<waitTo){say('Too many tries. Please wait '+Math.ceil((waitTo-now)/1000)+' seconds.');return;}
+  if(!window.crypto||!crypto.subtle){say('Please open the normal https website link.');return;}
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('abw-teacher-'+$('iPin').value.trim())))].map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(h!==CFG.pinHash){$('iPin').value='';if(++bad>=5){bad=0;waitTo=Date.now()+30000;}say('Wrong PIN. Try again.');return;}
+  if(S.mode!=='menu')return;$('iPin').value='';say('');read();startTeacher();};
  const ok=f=>()=>{if(hs&&hs.on){toast('Finish hide and seek first!');return;}if(!modalOpen&&!S.paused&&!cine&&!run)f();else if(run)toast('Finish your run first!');};$('bMap').onclick=ok(openMap);$('bPets').onclick=ok(openPets);$('bSet').onclick=ok(openSettings);$('act').onclick=useAct;$('bRide').onclick=toggleRide;addEventListener('pagehide',saveNow);}
 load();setQ(2);menuInit();
 if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,seasonsNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,startRace,danceNow,throwNow,hsKey,ball:fball,HS:()=>hs,snow,info:()=>renderer.info.render,world,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests
