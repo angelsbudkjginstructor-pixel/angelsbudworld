@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v9.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v10.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -25,11 +25,13 @@
          holiday items sold by date (New Year, CNY, Raya, Merdeka, Deepavali).
          EVERY YEAR: update the dates in SEASONS (section 15H).
    v9.0  Christmas: 2 hats, Snow Buddy pet, tree for My Home, snow in town.
+   v10.0 Play together: class race, visiting homes, dances, football,
+         snowballs, hide and seek. The teacher can switch play tools off.
    HANDOVER NOTES
    - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
      6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
      11 ARCADE, 12 EGGS + GARDEN, 13 SKY TOWER, 14 BRAIN RUN, 15 BOSS RAID,
-     15B LOST TEMPLE, 15C RIDES + CHESTS + EVENTS, 15D MORE BOSSES, 15E GIFTS + UPDATES, 15F FINAL POWERS, 15G POTIONS, 15H HOLIDAY ITEMS, 15I MY HOME,
+     15B LOST TEMPLE, 15C RIDES + CHESTS + EVENTS, 15D MORE BOSSES, 15E GIFTS + UPDATES, 15F FINAL POWERS, 15G POTIONS, 15H HOLIDAY ITEMS, 15I MY HOME, 15J PLAY TOGETHER,
      16 ONLINE ROOM, 17 PLAYER + CAMERA, 18 MAIN LOOP + MENU
    - Add questions in section 2. The correct answer is ALWAYS written first;
      the game shuffles. Teachers can also paste questions in the panel.
@@ -40,7 +42,7 @@
 (function(){
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
-const CFG={version:9,petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:10,petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};

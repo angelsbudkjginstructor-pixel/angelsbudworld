@@ -75,7 +75,7 @@ function makeRide(id){const g=new THREE.Group();g.userData={w:[]};
 function setRide(g,id){const u=g.userData;if(u.rid===id)return;if(u.ride)drop(u.ride);u.ride=null;u.rid=id;u.lift=0;if(id&&id!=='none'){u.ride=makeRide(id);g.add(u.ride);u.lift={scooter:.42,hover:.6,cloud:.85,dragon:1,car:.35,ufo:.55,phoenixr:1}[id]||0;}}
 function animRide(g,t){const r=g.userData.ride;if(!r)return;if(g.userData.rid!=='scooter')r.position.y=Math.sin(t*3)*.08;r.userData.w.forEach(w=>w.rotation.z=w.userData.s*(.15+Math.sin(t*9)*.5));}
 let riding=false;function rideOff(){riding=false;if(me)setRide(me,'none');}
-function toggleRide(){if(!me||run||modalOpen||S.paused||(home&&home.edit))return;if(riding){rideOff();return;}if(S.ride==='none'){toast('Buy a ride in the shop first!');return;}if(dun||raid||tw.cp){toast('No rides in here!');return;}riding=true;setRide(me,S.ride);SND.jump2();burst(me.position.x,.6,me.position.z,PARTY,20,6);}
+function toggleRide(){if(!me||run||modalOpen||S.paused||(hs&&hs.on)||(home&&home.edit))return;if(riding){rideOff();return;}if(S.ride==='none'){toast('Buy a ride in the shop first!');return;}if(dun||raid||tw.cp){toast('No rides in here!');return;}riding=true;setRide(me,S.ride);SND.jump2();burst(me.position.x,.6,me.position.z,PARTY,20,6);}
 const rideMul=()=>riding?RIDES.find(r=>r[0]===S.ride)[3]:1;
 // chests: the same places every day, full again every morning
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -84,7 +84,7 @@ const chests=CHESTS.map((q,i)=>{const Q=PLACES[q[0]],x=Q.x+q[1],z=Q.z+q[2],g=new
 ticks.push(dt=>{if(S.chest.d!==today())S.chest={d:today(),got:[]};chests.forEach(c=>{const o=S.chest.got.includes(c.i);c.l.rotation.x+=((o?-1.8:0)-c.l.rotation.x)*Math.min(1,dt*6);c.h.visible=!o;});});
 // surprise events while students explore
 let ev=null,evT=70;const drops=[];
-const busy=()=>modalOpen||run||dun||home||raid||orbC||tw.cp||cine||P.fly||S.mode==='menu'||S.mode==='teacher';
+const busy=()=>modalOpen||(hs&&hs.on)||run||dun||home||raid||orbC||tw.cp||cine||P.fly||S.mode==='menu'||S.mode==='teacher';
 function stepEvents(dt,t){const p=me.position;if(!ev){if(!busy())evT-=dt;if(evT<=0){evT=130;const k=pick(['rain','slime','moon']);ev={k,t:k==='slime'?35:22};SND.lvl();
    if(k==='rain')toast('Coin rain! Catch them all!',3000);if(k==='moon')toast('Moon jump party! Jump super high!',3000);
    if(k==='slime'){ev.g=makeSlime(0xffc21a);const h=halo(0xffe27a,5,.6);h.position.y=1;ev.g.add(h);const a=Math.random()*TAU;ev.g.position.set(p.x+Math.cos(a)*7,0,p.z+Math.sin(a)*7);if(!groundAt(ev.g.position.x,ev.g.position.z,1))ev.g.position.set(0,0,9);world.add(ev.g);toast('A golden slime! Catch it!',3000);}}}

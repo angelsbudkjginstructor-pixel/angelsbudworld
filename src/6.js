@@ -26,9 +26,9 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 /* ---------- 3. SAVE (progress stays on this computer) ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
- owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:0,it:[]},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
+ owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:0,it:[]},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
  combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','likes','goals','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
 function load(){try{
  let j=JSON.parse(localStorage.getItem('abw3')||'null');
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -41,7 +41,7 @@ function load(){try{
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
  S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2),w:num(p.w)}:null;});
  S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,BOSSES.length);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.med=BOSSES.map((b,i)=>Math.max(clamp(num(S.med[i])|0,0,3),i<S.beat?1:0));
- [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home={lv:clamp(num(S.home.lv)|0,0,3),it:(Array.isArray(S.home.it)?S.home.it:[]).filter(q=>Array.isArray(q)&&left[q[0]]-->0).map(q=>[q[0],clamp(num(q[1]),-16,16),clamp(num(q[2]),-16,16),clamp(num(q[3])|0,0,7)]).slice(0,80)};}
+ [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.likes=[num(S.likes[0]),num(S.likes[1])];S.goals={d:String(S.goals.d),n:num(S.goals.n)};{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home={lv:clamp(num(S.home.lv)|0,0,3),it:(Array.isArray(S.home.it)?S.home.it:[]).filter(q=>Array.isArray(q)&&left[q[0]]-->0).map(q=>[q[0],clamp(num(q[1]),-16,16),clamp(num(q[2]),-16,16),clamp(num(q[3])|0,0,7)]).slice(0,80)};}
  S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
@@ -169,7 +169,7 @@ function animAvatar(g,t,dt,sp,air,vy){const u=g.userData,k=clamp(sp/CFG.speed,0,
  else{const s=Math.sin(w)*.95*k;u.legs[0].rotation.x=s;u.legs[1].rotation.x=-s;u.arms.forEach((a,i)=>{a.rotation.x=(i?1:-1)*s*.9;a.rotation.z=(i?1:-1)*(.1+(k<.1?Math.sin(t*2.2)*.04:0));});}
  u.b.position.y=(u.lift||0)+(air?0:Math.abs(Math.sin(w))*.13*k+(k<.1?Math.sin(t*2.2)*.02:0));u.b.rotation.x=air?0:k*.13;
  u.sq+=(0-u.sq)*Math.min(1,dt*10);u.b.scale.set(1+u.sq*.35,1-u.sq*.35,1+u.sq*.35);
- u.head.rotation.z=k<.1?Math.sin(t*1.3)*.05:0;
+ u.head.rotation.z=k<.1?Math.sin(t*1.3)*.05:0;if(u.dance)animDance(g,dt,sp);
  u.blink-=dt;if(u.blink<0)u.blink=2+Math.random()*3;const f=u.happy>0?'happy':u.blink<.12?'blink':'smile';if(u.happy>0)u.happy-=dt;if(u.fk!==f){u.fk=f;u.face.material.map=faceTex(f);}
 }
 function makePet(id){const p=PETS[id],g=new THREE.Group(),b=new THREE.Group();g.add(b);g.userData={b,wings:[]};const c=p.glow?M(p.c,{glow:.22}):M(p.c),c2=M(p.c2);
