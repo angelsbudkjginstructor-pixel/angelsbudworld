@@ -39,7 +39,7 @@ function load(){try{
  S.owned=S.owned.filter(x=>HATS.some(h=>h[0]===x));if(!S.owned.includes('none'))S.owned.push('none');if(!S.owned.includes(S.hat))S.hat='none';
  S.trails=S.trails.filter(x=>TRAILS.some(h=>h[0]===x));if(!S.trails.includes('none'))S.trails.push('none');if(!S.trails.includes(S.trail))S.trail='none';
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
- S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2)}:null;});
+ S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2),w:num(p.w)}:null;});
  S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,BOSSES.length);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.med=BOSSES.map((b,i)=>Math.max(clamp(num(S.med[i])|0,0,3),i<S.beat?1:0));
  [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
@@ -53,7 +53,7 @@ const QUESTS={ans:['Answer 6 questions correctly',6,60,'tower'],tower:['Clear 3 
 const QORDER=['hatch','temple','run','tower','chest','plant','boss','coin','harvest','boss3','combo','arcade','hard','ans'];
 const qPrize=Q=>Math.round(Q[2]*Math.min(5,1+.25*Math.floor(S.qn/QORDER.length)));
 const effGrade=()=>S.tGrade||S.grade, calm=()=>S.calm||S.tCalm, levelOf=xp=>1+Math.floor(Math.sqrt(xp/40));
-const petBonus=()=>S.eq.reduce((t,k)=>t+PETS[k].b*(1+.25*(S.pets[k]-1)),0)+.05*S.relics.length;
+const petBonus=()=>Math.min(CFG.petCap,S.eq.reduce((t,k)=>t+PETS[k].b*(1+.15*(S.pets[k]-1)),0)+.05*S.relics.length);
 
 
 /* ---------- 4. GRAPHICS KIT ---------- */

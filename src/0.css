@@ -43,6 +43,17 @@ body.win #toast{bottom:22px}
 #knob{position:absolute;left:32px;top:32px;width:60px;height:60px;border-radius:50%;background:#fff}
 #bJump{position:fixed;right:22px;bottom:34px;width:104px;height:104px;border-radius:50%;z-index:4;display:none;font-size:20px;padding:0;touch-action:none}
 @media (pointer:coarse){#boss{bottom:auto;top:200px;width:46vw}body.play #joy,body.play #bJump{display:block}#toast{bottom:205px;font-size:18px}#emotes button{padding:4px 7px;font-size:20px}#act{bottom:150px}}
+#boss #bossC{height:12px;margin-top:3px;border-width:2px}#boss #bossC i{background:linear-gradient(90deg,#ffc21a,#ff6a00)}
+/* final power cutscene */
+#sig{position:fixed;inset:0;z-index:8;pointer-events:none;color:#fff;text-align:center}#sig .bar1,#sig .bar2{position:absolute;left:0;right:0;height:9vh;background:#000;animation:bi .3s}#sig .bar1{top:0}#sig .bar2{bottom:0}@keyframes bi{from{height:0}}
+#sig .ttl{position:absolute;left:0;right:0;bottom:13vh;animation:sl .5s}#sig .ttl small{display:block;font-size:24px;font-weight:600;text-shadow:0 2px 0 #000}#sig .ttl b{font-size:clamp(38px,8vw,92px);line-height:1;-webkit-text-stroke:12px #0b0820;paint-order:stroke fill}@keyframes sl{from{transform:translateX(-60vw) skewX(-20deg);opacity:0}}
+#sig .pan{z-index:3;position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);width:min(760px,95vw);background:#fff;color:var(--ink);border-radius:24px;padding:12px 16px 16px;pointer-events:auto;border:5px solid #ff3d5e;transition:opacity .3s}#sig .pan.low{opacity:.0;pointer-events:none}
+#sig .h{font-weight:700;font-size:22px;color:#c01f3a}#sig .tm{height:14px;border-radius:9px;background:#e3e8fb;overflow:hidden;margin:6px 0}#sig .tm i{display:block;height:100%;background:#3ddc84}#sig .q{margin:4px 0 10px;font-size:25px}
+#sig .ob{display:flex;gap:10px}#sig .ob button{flex:1;color:#fff;font-size:21px;padding:14px 6px;box-shadow:0 4px 0 #0004;opacity:1}#sig .ob button.x{opacity:.35}#sig .ob button.y{outline:6px solid var(--ok)}
+body.cut #hud,body.cut #tools,body.cut #side,body.cut #lb,body.cut #emotes,body.cut #boss,body.cut #ban,body.cut #act,body.cut #joy,body.cut #bJump{display:none!important}
+#ink{position:fixed;inset:0;z-index:2;pointer-events:none}#ink i{position:absolute;background:#1c0b33ee;border-radius:46% 54% 60% 40%/55% 45% 58% 42%;animation:drop2 .3s}@keyframes drop2{from{transform:scale(0)}}
+#banT{height:9px;border-radius:9px;background:#e3e8fb;margin-top:8px;overflow:hidden}#banT i{display:block;height:100%;background:#ff6a00}
+@media (max-height:500px){#sig .bar1,#sig .bar2{height:4vh}#sig .pan{bottom:2vh;padding:6px 12px}#sig .q{font-size:19px;margin:2px 0 6px}#sig .ob button{padding:8px 4px;font-size:17px}#sig .h{font-size:17px}}
 #upd{position:fixed;right:10px;bottom:14px;z-index:22;background:#ff6a00;color:#fff;box-shadow:0 4px 0 #a84300}
 #pause{position:fixed;inset:0;background:#1b2350d9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;text-align:center;z-index:25;padding:20px}
 #flash{position:fixed;inset:0;background:#ff2d4f;opacity:0;pointer-events:none;z-index:2;transition:opacity .35s}
