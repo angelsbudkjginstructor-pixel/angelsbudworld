@@ -1,7 +1,7 @@
 # Joins the parts in src/ into one index.html
 import os
 d=os.path.dirname(os.path.abspath(__file__));r=lambda f:open(f'{d}/src/{f}',encoding='utf8').read()
-js=''.join(r(f+'.js') for f in ['2','3','4','5','6','7','8','arc','9','10','13','12','11'])
+js=''.join(r(f+'.js') for f in ['2','3','4','5','6','7','8','arc','9','10','13','14','12','11'])
 open(f'{d}/index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -13,4 +13,6 @@ open(f'{d}/index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 '''+js+'</script>\n</body></html>\n')
+import re
+open(f'{d}/version.json','w').write('{"version": '+re.search(r'version:([\d.]+)',js).group(1)+'}\n')
 print(os.path.getsize(f'{d}/index.html'))

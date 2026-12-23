@@ -26,9 +26,9 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 /* ---------- 3. SAVE (progress stays on this computer) ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
- owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
+ owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
  combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
 function load(){try{
  let j=JSON.parse(localStorage.getItem('abw3')||'null');
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -40,7 +40,8 @@ function load(){try{
  S.trails=S.trails.filter(x=>TRAILS.some(h=>h[0]===x));if(!S.trails.includes('none'))S.trails.push('none');if(!S.trails.includes(S.trail))S.trail='none';
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
  S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2)}:null;});
- S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,5);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
+ S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,BOSSES.length);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.med=BOSSES.map((b,i)=>Math.max(clamp(num(S.med[i])|0,0,3),i<S.beat?1:0));
+ [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
 }catch(e){}}
@@ -48,8 +49,9 @@ let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
 function saveNow(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('abw3',JSON.stringify(o));}catch(e){}}
 // quests: [text, goal, reward, where the arrow points]
 const QUESTS={ans:['Answer 6 questions correctly',6,60,'tower'],tower:['Clear 3 Sky Tower levels',3,80,'tower'],run:['Finish a Brain Run',1,60,'run'],hatch:['Hatch a pet egg',1,40,'eggs'],
- plant:['Plant 2 seeds',2,30,'garden'],harvest:['Harvest 2 plants',2,70,'garden'],boss:['Beat the boss',1,120,'boss'],temple:['Finish the Lost Temple',1,120,'temple'],chest:['Find 2 hidden chests',2,60,null],coin:['Collect 15 gold coins',15,40,'hub'],combo:['Get a 4 combo',4,70,'run'],arcade:['Play 1 arcade game',1,40,'arcade']};
-const QORDER=['hatch','temple','run','tower','chest','plant','boss','coin','harvest','combo','arcade','ans'];
+ plant:['Plant 2 seeds',2,30,'garden'],harvest:['Harvest 2 plants',2,70,'garden'],boss:['Beat the boss',1,120,'boss'],temple:['Finish the Lost Temple',1,120,'temple'],hard:['Beat a boss on Hard',1,400,'boss'],boss3:['Beat 3 bosses',3,300,'boss'],chest:['Find 2 hidden chests',2,60,null],coin:['Collect 15 gold coins',15,40,'hub'],combo:['Get a 4 combo',4,70,'run'],arcade:['Play 1 arcade game',1,40,'arcade']};
+const QORDER=['hatch','temple','run','tower','chest','plant','boss','coin','harvest','boss3','combo','arcade','hard','ans'];
+const qPrize=Q=>Math.round(Q[2]*Math.min(5,1+.25*Math.floor(S.qn/QORDER.length)));
 const effGrade=()=>S.tGrade||S.grade, calm=()=>S.calm||S.tCalm, levelOf=xp=>1+Math.floor(Math.sqrt(xp/40));
 const petBonus=()=>S.eq.reduce((t,k)=>t+PETS[k].b*(1+.25*(S.pets[k]-1)),0)+.05*S.relics.length;
 
@@ -129,7 +131,17 @@ function makeHat(id){const h=new THREE.Group();
  else if(id==='halo'){mesh(tor(.44,.07),M(0xfff07a,{glow:.9}),0,.42,0,h,false).rotation.x=Math.PI/2;}
  else if(id==='tophat'){mesh(cyl(.74,.74,.07),0x23233a,0,0,0,h);mesh(cyl(.5,.44,.72),0x23233a,0,.38,0,h);mesh(cyl(.46,.455,.16),0xe5294b,0,.13,0,h);}
  else if(id==='crown'){const g=M(0xffc21a,{glow:.25});mesh(cyl(.5,.46,.3,24),g,0,.12,0,h);for(let i=0;i<6;i++){const a=i/6*TAU;mesh(cone(.13,.32,4),g,Math.cos(a)*.42,.38,Math.sin(a)*.42,h);mesh(sph(.07,8),[0xff4f6d,0x1e9bff][i%2],Math.cos(a)*.42,.56,Math.sin(a)*.42,h);}}
+ else if(id==='chef'){mesh(cyl(.5,.48,.4),0xffffff,0,.12,0,h);[[0,.55,0,.45],[.32,.45,.1,.32],[-.32,.45,.1,.32],[0,.45,-.3,.32]].forEach(q=>mesh(sph(q[3],14),0xffffff,q[0],q[1],q[2],h));}
+ else if(id==='pirate'){mesh(rbox(1.5,.5,.35,.15),0x23233a,0,.25,.3,h);mesh(rbox(1.2,.62,.8,.25),0x23233a,0,.2,-.05,h);mesh(rbox(1.55,.09,.38,.04),0xffc21a,0,.5,.3,h);mesh(sph(.15,10),0xffffff,0,.27,.5,h,false);}
+ else if(id==='ninja'){mesh(rbox(1.14,.26,1.04,.1),0xb3142f,0,-.22,0,h);[-1,1].forEach(s=>{const r=mesh(rbox(.16,.75,.07,.03),0xb3142f,s*.12,-.45,-.68,h);r.rotation.z=s*.35;r.rotation.x=.4;});mesh(rbox(.4,.2,.08,.04),0xdfe5f5,0,-.22,.53,h,false);}
+ else if(id==='shark'){mesh(rbox(1.25,.75,1.2,.35),0x5f86a8,0,.12,-.02,h);mesh(cone(.3,.75,4),0x5f86a8,0,.75,-.15,h).rotation.x=-.3;for(let i=0;i<6;i++)mesh(cone(.09,.2,4),0xffffff,(i-2.5)*.18,-.26,.56,h,false).rotation.x=Math.PI;[-1,1].forEach(s=>mesh(sph(.1,8),0x17162a,s*.5,.2,.42,h,false));}
+ else if(id==='astro'){mesh(sph(.95,24),M(0xbfeaff,{a:.32}),0,-.45,0,h,false);mesh(tor(.78,.13),0xffffff,0,-1,0,h).rotation.x=Math.PI/2;mesh(cyl(.04,.04,.4,6),0xdfe5f5,.4,.55,0,h);mesh(sph(.11,8),M(0xff4f6d,{glow:.8}),.4,.78,0,h,false);}
+ else if(id==='flower')for(let i=0;i<9;i++){const a=i/9*TAU,c=[0xff4f6d,0xffb300,0xa855f7][i%3],x=Math.cos(a)*.54,z=Math.sin(a)*.5;for(let k=0;k<5;k++){const b=k/5*TAU;mesh(sph(.085,8),c,x+Math.cos(b)*.1,.1+Math.sin(b)*.1,z,h,false);}mesh(sph(.07,8),0xfff3a8,x*1.08,.1,z*1.08,h,false);}
+ else if(id==='dragonh')[-1,1].forEach(s=>{const c=new THREE.Group();c.position.set(s*.36,.1,-.05);c.rotation.z=-s*.5;const m=M(0xe5294b,{glow:.25});mesh(cone(.2,.7,10),m,0,.3,0,c);const e=mesh(cone(.12,.55,10),M(0xffc21a,{glow:.4}),s*.07,.75,-.08,c);e.rotation.z=s*.35;h.add(c);});
+ else if(id==='galaxy'){const m=M(0xb06bff,{glow:.6});mesh(cyl(.56,.48,.32,24),m,0,.12,0,h);for(let i=0;i<8;i++){const a=i/8*TAU;mesh(cone(.12,i%2?.35:.6,4),M(0x7df9ff,{glow:.8}),Math.cos(a)*.48,i%2?.42:.52,Math.sin(a)*.48,h,false);}const r=mesh(tor(.85,.04),M(0xffe27a,{glow:.8}),0,.3,0,h,false);r.rotation.x=1.3;h.add(halo(0xb06bff,2.6,.5));}
  return h;}
+function makeBlaster(id){const q=BLASTERS.find(b=>b[0]===id)||BLASTERS[0],i=BLASTERS.indexOf(q),g=new THREE.Group(),m=M(q[4],{glow:.6});mesh(rbox(.26,.32,.9+i*.06,.09),0x39406b,0,0,.1,g);mesh(cyl(.13+i*.018,.17+i*.018,.5,14),m,0,.03,.7,g).rotation.x=Math.PI/2;mesh(rbox(.18,.4,.2,.06),0x2b2b45,0,-.3,-.1,g);mesh(sph(.15+i*.02,12),m,0,.25,0,g,false);if(i>2)[-1,1].forEach(s=>mesh(cone(.1,.5,5),m,s*.22,.05,.3,g).rotation.x=Math.PI/2);if(i>3)g.add(halo(q[4],1.6,.5));return g;}
+function makeArmor(id){const q=ARMORS.find(b=>b[0]===id),g=new THREE.Group();if(!q||!q[3])return g;const m=q[3]>2?M(q[4],{glow:.3}):M(q[4]),e=q[3]>4?M(0xffc21a,{glow:.4}):0xffffff;mesh(rbox(1.1,.86,.74,.22),m,0,0,0,g);mesh(G('star',()=>new THREE.OctahedronGeometry(.14)),e,0,.08,.39,g,false).scale.set(1.5,1.5,.5);[-1,1].forEach(s=>{mesh(sph(.29,14),m,s*.64,.36,0,g).scale.y=.8;if(q[3]>2)mesh(cone(.12,.4,6),e,s*.72,.66,0,g).rotation.z=-s*.4;});return g;}
 function makeHair(style,c){const h=new THREE.Group();
  if(style===4){const m=mesh(rbox(1.24,1.16,1.14,.42),c,0,.0,-.1,h);mesh(cone(.82,.8,20),c,0,-.62,-.02,h).scale.z=.75;return h;} // tudung
  mesh(rbox(1.16,.5,1.08,.22),c,0,.34,-.03,h);mesh(rbox(1.14,.85,.35,.15),c,0,.05,-.42,h);
@@ -149,6 +161,7 @@ function makeAvatar(o){ // o = {color,skin,hair,hairc,hat,name}
  const h=new THREE.Group();h.position.y=2.32;b.add(h);u.head=h;mesh(rbox(1.08,1,.98,.3),o.skin,0,0,0,h);
  u.face=new THREE.Mesh(G('face',()=>new THREE.PlaneGeometry(.86,.86)),new THREE.MeshBasicMaterial({map:faceTex('smile'),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));u.face.position.set(0,-.02,.497);h.add(u.face);
  h.add(makeHair(o.hair,o.hairc));const hat=makeHat(o.hat);hat.position.y=o.hair===1?.62:.56;if(o.hat==='headset')hat.position.y=.5;h.add(hat);
+ if(o.armor&&o.armor!=='none'){const a=makeArmor(o.armor);a.position.y=1.33;b.add(a);}if(o.blaster&&o.blaster!=='none'){const w=makeBlaster(o.blaster);w.position.set(0,-.78,.25);u.arms[1].add(w);}
  if(o.name)g.add(nameTag(o.name));return g;}
 function animAvatar(g,t,dt,sp,air,vy){const u=g.userData,k=clamp(sp/CFG.speed,0,1.3),w=t*13;
  if(air){u.legs[0].rotation.x=-.7;u.legs[1].rotation.x=.5;u.arms.forEach((a,i)=>{a.rotation.x=0;a.rotation.z=(i?1:-1)*(vy>0?2.5:1.9);});}

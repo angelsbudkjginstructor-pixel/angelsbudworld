@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v5.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v6.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -13,11 +13,15 @@
          4 rides, 6 hidden chests a day, surprise events.
    v5.0  Boss ladder: 5 bosses that unlock one by one, new attacks, shields,
          power-ups, 4 new boss pets. The teacher picks the class boss.
+   v6.0  Big update: 10 bosses, Normal/Hard/Nightmare, Gear shop (blasters,
+         armour), 2 new eggs, more hats, trails and rides, bigger prizes,
+         daily gift, "What's new" window and automatic update button.
+         For the next update: change CFG.version, NEWS and version.json.
    HANDOVER NOTES
    - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
      6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
      11 ARCADE, 12 EGGS + GARDEN, 13 SKY TOWER, 14 BRAIN RUN, 15 BOSS RAID,
-     15B LOST TEMPLE, 15C RIDES + CHESTS + EVENTS,
+     15B LOST TEMPLE, 15C RIDES + CHESTS + EVENTS, 15D MORE BOSSES, 15E GIFTS + UPDATES,
      16 ONLINE ROOM, 17 PLAYER + CAMERA, 18 MAIN LOOP + MENU
    - Add questions in section 2. The correct answer is ALWAYS written first;
      the game shuffles. Teachers can also paste questions in the panel.
@@ -28,7 +32,7 @@
 (function(){
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
-const CFG={speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:6,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -39,8 +43,8 @@ const SUBJ_CSS={math:'#e5294b',english:'#0b74cc',bm:'#0f9d58',sej:'#8e3fd1'};
 const COLORS=[0xff4f6d,0x1e9bff,0x1fc97a,0xffb300,0xa855f7,0xff7a1a,0x18c5d9,0x39406b];
 const SKINS=[0xffdfc4,0xf0c08a,0xc98a55,0x8a5530];
 const HAIRS=['Short','Spiky','Long','Bun','Tudung'],HAIRC=[0x2a1d18,0x6b3a1f,0xe0a53a,0xd94f8a,0x3f7be0,0x2f9e7a];
-const HATS=[['none','No hat',0],['cap','Cap',40],['ears','Cat ears',60],['headset','Headset',90],['wizard','Wizard hat',140],['halo','Halo',180],['tophat','Top hat',220],['crown','Crown',400]];
-const TRAILS=[['none','No trail',0,[]],['spark','Sparkle',80,[0xfff176,0xffffff]],['leaf','Leaves',120,[0x5fd35f,0xa6e34b]],['fire','Fire',250,[0xff5a1f,0xffc21a]],['rainbow','Rainbow',450,[0xff4f6d,0xffb300,0x1fc97a,0x1e9bff,0xa855f7]]];
+const HATS=[['none','No hat',0],['cap','Cap',40],['ears','Cat ears',60],['headset','Headset',90],['wizard','Wizard hat',140],['halo','Halo',180],['tophat','Top hat',220],['crown','Crown',400],['chef','Chef hat',300],['pirate','Pirate hat',700],['ninja','Ninja band',900],['shark','Shark hat',1500],['astro','Space helmet',2500],['flower','Flower crown',1200],['dragonh','Dragon horns',6000],['galaxy','Galaxy crown',20000]];
+const TRAILS=[['none','No trail',0,[]],['spark','Sparkle',80,[0xfff176,0xffffff]],['leaf','Leaves',120,[0x5fd35f,0xa6e34b]],['fire','Fire',250,[0xff5a1f,0xffc21a]],['rainbow','Rainbow',450,[0xff4f6d,0xffb300,0x1fc97a,0x1e9bff,0xa855f7]],['ice','Snow',800,[0xffffff,0x9be7ff]],['toxic','Slime',1200,[0x9dff3a,0x3fae4b]],['gold','Gold dust',3000,[0xffd23f,0xfff3b8]],['galaxy','Galaxy',12000,[0x7df9ff,0xb06bff,0xff7ac0,0xffffff]]];
 const RARITY=['Common','Uncommon','Rare','Legendary'];
 // pets: id, name, rarity, coin bonus, look
 const PETS={
@@ -52,6 +56,14 @@ const PETS={
  penguin:{n:'Penguin',r:1,b:.25,c:0x2f3f6b,c2:0xffffff,wing:1,beak:1},
  narwhal:{n:'Narwhal',r:2,b:.45,c:0x5fb8ff,c2:0xe4f6ff,horn:'uni',tail:'fin'},
  pearl:{n:'Pearl Dragon',r:3,b:1,c:0xf2e6ff,c2:0xb8f3ff,horn:'two',wing:2,tail:'big',glow:0xd9b8ff},
+ gummy:{n:'Gummy Bear',r:0,b:.6,c:0xff5a7a,c2:0xffc4d0,ear:'tuft',tail:'puff'},
+ cuppy:{n:'Cuppy Cake',r:1,b:.7,c:0xffd9a8,c2:0xff8fc0,ear:'ant',tail:'puff'},
+ candyuni:{n:'Candy Unicorn',r:2,b:1.1,c:0xffe3f4,c2:0x9be7ff,horn:'uni',tail:'big',ear:'tri'},
+ sugar:{n:'Sugar Dragon',r:3,b:2,c:0xff8fd0,c2:0xfff3a8,horn:'two',wing:2,tail:'big',glow:0xff8fd0},
+ kancil:{n:'Sang Kancil',r:0,b:1,c:0xa8683a,c2:0xffe6c4,ear:'tri',tail:'puff'},
+ enggang:{n:'Hornbill',r:1,b:1.2,c:0x25253d,c2:0xffc21a,wing:1,beak:1,horn:'uni',tail:'big'},
+ harimau:{n:'Malayan Tiger',r:2,b:1.8,c:0xff8a1f,c2:0xfff3e2,ear:'tri',tail:'big'},
+ naga:{n:'Golden Naga',r:3,b:3.5,c:0xffc21a,c2:0xe5294b,horn:'two',wing:2,tail:'big',glow:0xffc21a},
  bolt:{n:'Bolt Bot',r:0,b:.35,c:0xb8c4dd,c2:0x30e0ff,ear:'ant',box:1},
  blob:{n:'Blobby',r:1,b:.40,c:0x7dea5a,c2:0xd8ffb8,ear:'ant'},
  comet:{n:'Comet Cat',r:2,b:.70,c:0x5a3fd6,c2:0xffb8f0,ear:'tri',tail:'big'},
@@ -60,11 +72,21 @@ const PETS={
  magmini:{n:'Mini Magma',r:3,b:.9,c:0x5a3038,c2:0xff7a1a,ear:'tri',glow:0xff6a1a,boss:1},
  yeti:{n:'Baby Yeti',r:3,b:1,c:0xf4faff,c2:0x8fd8ff,horn:'two',tail:'puff',glow:0x8fd8ff,boss:1},
  krakling:{n:'Krakling',r:3,b:1.2,c:0x8b45e8,c2:0xd9b8ff,claw:1,tail:'fin',glow:0xa855f7,boss:1},
- voidling:{n:'Void Dragon',r:3,b:1.6,c:0x3a2468,c2:0xff6ae0,horn:'two',wing:2,tail:'big',glow:0xff4fd8,boss:1}};
+ voidling:{n:'Void Dragon',r:3,b:1.6,c:0x3a2468,c2:0xff6ae0,horn:'two',wing:2,tail:'big',glow:0xff4fd8,boss:1},
+ eaglet:{n:'Thunder Chick',r:3,b:1.9,c:0x3a5cb0,c2:0xffd23f,wing:2,beak:1,ear:'tuft',glow:0xffd23f,boss:1},
+ spidey:{n:'Baby Spider',r:3,b:2.2,c:0x4a2c66,c2:0x9dff3a,claw:1,ear:'ant',glow:0x9dff3a,boss:1},
+ ticktock:{n:'Tick-Tock',r:3,b:2.6,c:0xc98a4b,c2:0x5fe0ff,box:1,ear:'ant',glow:0xffa63d,boss:1},
+ mummy:{n:'Mummy Cat',r:3,b:3,c:0xe9dcbc,c2:0x2fd6c3,ear:'tri',tail:'big',glow:0x2fd6c3,boss:1},
+ cosmo:{n:'Cosmo',r:3,b:5,c:0x2a1470,c2:0x7df9ff,horn:'two',wing:2,tail:'big',glow:0x7df9ff,boss:1}};
+// blasters: id, name, price, power against bosses, colour. armour: id, name, price, extra hearts, colour
+const BLASTERS=[['none','Starter blaster',0,1,0x5fe0ff],['bubble','Bubble blaster',800,1.3,0x9be7ff],['fire','Fire blaster',2500,1.7,0xff6a1a],['ice','Ice blaster',6000,2.2,0x8fd8ff],['thunder','Thunder blaster',15000,3,0xffe45c],['galaxy','Galaxy blaster',40000,4,0xb06bff]];
+const ARMORS=[['none','No armour',0,0,0],['leather','Leather armour',500,1,0xa8683a],['iron','Iron armour',2000,2,0xb8c4dd],['crystal','Crystal armour',8000,3,0x5fe0ff],['dragon','Dragon armour',25000,5,0xff4f6d]];
 const EGGS=[
  {n:'Forest Egg',cost:50,c:0x7bd66a,c2:0xfff3b0,pets:['bunny','fox','owl','deer']},
  {n:'Ocean Egg',cost:150,c:0x39b5ff,c2:0xd8f6ff,pets:['crab','penguin','narwhal','pearl']},
- {n:'Galaxy Egg',cost:400,c:0x5b34c9,c2:0xff9df0,pets:['bolt','blob','comet','phoenix']}];
+ {n:'Galaxy Egg',cost:400,c:0x5b34c9,c2:0xff9df0,pets:['bolt','blob','comet','phoenix']},
+ {n:'Candy Egg',cost:1000,c:0xff8fc8,c2:0xfff3a8,pets:['gummy','cuppy','candyuni','sugar']},
+ {n:'Malaysia Egg',cost:3000,c:0xffc21a,c2:0xe5294b,pets:['kancil','enggang','harimau','naga']}];
 const ODDS=[50,32,15,3],LUCKY=[38,32,24,6]; // percent chance; LUCKY when the first try is correct
 const SEEDS=[ // name, icon, price, sells for, seconds to grow, look
  {n:'Strawberry',e:'🍓',cost:10,sell:26,t:40,c:0xff3b55,k:'bush'},{n:'Sunflower',e:'🌻',cost:30,sell:75,t:70,c:0xffc21a,k:'flower'},

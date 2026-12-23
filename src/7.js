@@ -35,7 +35,7 @@ ticks.push((dt,t)=>{if(Math.random()<dt*34&&me&&Math.hypot(me.position.x,me.posi
 // trees, bushes, flowers, grass
 const trunks=[],leaves=[],tufts=[],blooms=[];
 function tree(x,z,s,cols){trunks.push([x,1.2*s,z,s]);walls.push({x,z,r:.55*s,y:3*s});[[0,3.1,0,1.55],[.85,2.6,.35,1.05],[-.75,2.75,-.4,1.1],[.1,4.1,-.1,1.05]].forEach(q=>leaves.push([x+q[0]*s,q[1]*s,z+q[2]*s,q[3]*s,pick(cols)]));}
-const free=(x,z,k)=>{const P=PLACES[k],gx=x-P.x,gz=z-P.z;if(CHESTS.some(q=>q[0]===k&&Math.hypot(gx-q[1],gz-q[2])<3.5))return false;if(k==='hub'){for(const q in PLACES){if(q==='hub')continue;const T=PLACES[q],L=Math.hypot(T.x,T.z),al=(x*T.x+z*T.z)/L,off=Math.abs(x*T.z-z*T.x)/L;if(al>0&&off<4)return false;}return [[-9.5,-19],[15,13],[-16,12],[0,15],[0,24]].every((q,i)=>Math.hypot(x-q[0],z-q[1])>(i>3?9:6));}
+const free=(x,z,k)=>{const P=PLACES[k],gx=x-P.x,gz=z-P.z;if(k==='eggs'&&Math.hypot(gx+4,Math.abs(gz)-14)<4.5)return false;if(CHESTS.some(q=>q[0]===k&&Math.hypot(gx-q[1],gz-q[2])<3.5))return false;if(k==='hub'){for(const q in PLACES){if(q==='hub')continue;const T=PLACES[q],L=Math.hypot(T.x,T.z),al=(x*T.x+z*T.z)/L,off=Math.abs(x*T.z-z*T.x)/L;if(al>0&&off<4)return false;}return [[-9.5,-19],[15,13],[-16,12],[0,15],[0,24]].every((q,i)=>Math.hypot(x-q[0],z-q[1])>(i>3?9:6));}
  const L=Math.hypot(P.x,P.z),al=-(gx*P.x+gz*P.z)/L,off=Math.abs(gx*P.z-gz*P.x)/L;return !(al>0&&off<4);};
 function scatter(k,n,a,b,f){const P=PLACES[k];for(let i=0,t=0;i<n&&t<n*20;t++){const an=Math.random()*TAU,r=a+Math.sqrt(Math.random())*(b-a),x=P.x+Math.cos(an)*r,z=P.z+Math.sin(an)*r;if(!free(x,z,k))continue;f(x,z);i++;}}
 const GR=[0x49b84c,0x5ccc55,0x3fa84a,0x74d65a],PK=[0xff8fc0,0xffa9d0,0xf76fae],TL=[0x23b8a6,0x3fd6c0,0x159a94];
@@ -101,9 +101,9 @@ function answered(subj,ok){const i=SUBJ.indexOf(subj);if(i>=0)S.st[i*2+(ok?0:1)]
 function reward(subj,first){if(first){S.combo++;if(S.combo>=4)qAdd('combo',4,true);}answered(subj,true);addScore(10+Math.min(S.combo,10)*2);if(S.combo>=3)pop(S.combo+' combo!','#ff9f5a');if(me)me.userData.happy=1.4;}
 // quests
 function fillQuests(){while(S.quests.length<3){let k,t=0;do{k=QORDER[S.qn%QORDER.length];S.qn++;}while(S.quests.some(q=>q.k===k)&&++t<20);S.quests.push({k,n:0});}}
-function drawQuests(){$('side').innerHTML=S.quests.map((q,i)=>{const Q=QUESTS[q.k];return `<div class="qst${i?'':' first'}">${Q[0]} <b>${Math.min(q.n,Q[1])}/${Q[1]}</b> · 🪙${Q[2]}<u><i style="width:${100*Math.min(1,q.n/Q[1])}%"></i></u></div>`;}).join('');}
+function drawQuests(){$('side').innerHTML=S.quests.map((q,i)=>{const Q=QUESTS[q.k];return `<div class="qst${i?'':' first'}">${Q[0]} <b>${Math.min(q.n,Q[1])}/${Q[1]}</b> · 🪙${qPrize(Q)}<u><i style="width:${100*Math.min(1,q.n/Q[1])}%"></i></u></div>`;}).join('');}
 function qAdd(k,n,set){let hit=false;S.quests.forEach(q=>{if(q.k!==k)return;q.n=set?Math.max(q.n,n):q.n+n;hit=true;});if(!hit)return;
- const done=S.quests.filter(q=>q.n>=QUESTS[q.k][1]);S.quests=S.quests.filter(q=>q.n<QUESTS[q.k][1]);done.forEach(q=>{const Q=QUESTS[q.k];addCoins(Q[2]);setTimeout(()=>{toast('Quest done: '+Q[0]+'. +'+Q[2]+' coins',3000);SND.win();},700);});fillQuests();drawQuests();save();}
+ const done=S.quests.filter(q=>q.n>=QUESTS[q.k][1]);S.quests=S.quests.filter(q=>q.n<QUESTS[q.k][1]);done.forEach(q=>{const Q=QUESTS[q.k];const pz=qPrize(Q);addCoins(pz);setTimeout(()=>{toast('Quest done: '+Q[0]+'. +'+pz+' coins',3000);SND.win();},700);});fillQuests();drawQuests();save();}
 
 /* ---------- 9. QUESTION SYSTEM (banner + answer orbs) ---------- */
 let Qn=null,orbs=[],orbC=null;
