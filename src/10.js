@@ -32,4 +32,4 @@ function stepRun(dt,t){const R=run;if(R.end){R.end+=dt;}else if(!R.go){const o=M
   openModal('Brain Run finished','#c2410c');$('mBody').innerHTML=`<div class="q" style="font-size:54px;margin:0">${'⭐'.repeat(st)}</div><div class="q">${R.ok} of ${CFG.runGates} gates correct<br>🪙 ${R.co} coins on the road, +${b} bonus</div><div class="row" style="flex-wrap:nowrap"><button class="big green" id="ag">Run again</button><button class="big plain" id="ok">Back to town</button></div>`;$('ok').onclick=closeModal;$('ag').onclick=()=>{closeModal();startRun();};}}
 function endRun(){if(!run)return;drop(run.g);run=null;world.visible=true;runG.visible=false;S.zone='hub';hideQ();$('act').classList.add('hide');skyU.top.value.set(0x2f8dff);skyU.mid.value.set(0xbfe6ff);skyU.low.value.set(0xeef8ff);skyU.star.value=0;scene.fog.color.copy(lin(0xbfe6ff));scene.fog.near=110;scene.fog.far=380;me.position.set(-7,.1,-13.5);P.vy=0;C.snap=true;}
 
-function leaveAll(){if(run)endRun();endDun();rideOff();clearOrbs();towerReset();stopRaid();hideQ();P.fly=null;}
+function leaveAll(){if(run)endRun();endDun();endHome();rideOff();clearOrbs();towerReset();stopRaid();hideQ();P.fly=null;}

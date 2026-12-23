@@ -26,9 +26,9 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 /* ---------- 3. SAVE (progress stays on this computer) ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
- owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
+ owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:0,it:[]},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
  combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
 function load(){try{
  let j=JSON.parse(localStorage.getItem('abw3')||'null');
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -41,7 +41,8 @@ function load(){try{
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
  S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2),w:num(p.w)}:null;});
  S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,BOSSES.length);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.med=BOSSES.map((b,i)=>Math.max(clamp(num(S.med[i])|0,0,3),i<S.beat?1:0));
- [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
+ [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home={lv:clamp(num(S.home.lv)|0,0,3),it:(Array.isArray(S.home.it)?S.home.it:[]).filter(q=>Array.isArray(q)&&left[q[0]]-->0).map(q=>[q[0],clamp(num(q[1]),-16,16),clamp(num(q[2]),-16,16),clamp(num(q[3])|0,0,7)]).slice(0,80)};}
+ S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
 }catch(e){}}
@@ -123,7 +124,7 @@ function faceTex(k){return faces[k]||(faces[k]=tex(256,256,x=>{x.fillStyle='#1d1
  [76,180].forEach(a=>{if(k==='blink'){x.fillRect(a-22,118,44,10);}else{x.beginPath();x.ellipse(a,116,19,30,0,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(a+6,102,8,0,TAU);x.fill();x.fillStyle='#1d1a2b';}});
  x.fillStyle='rgba(255,110,120,.45)';[42,214].forEach(a=>{x.beginPath();x.ellipse(a,160,20,12,0,0,TAU);x.fill();});
  x.beginPath();if(k==='happy'){x.fillStyle='#7a1f33';x.arc(128,158,28,0,Math.PI);x.fill();}else{x.lineWidth=9;x.lineCap='round';x.strokeStyle='#1d1a2b';x.arc(128,150,24,.25,Math.PI-.25);x.stroke();}}));}
-function makeHat(id){const h=new THREE.Group();
+function makeHat(id){const h=new THREE.Group();if(HATX[id]){HATX[id](h);return h;}
  if(id==='cap'){mesh(sph(.56),0xe5294b,0,-.02,0,h).scale.y=.62;mesh(rbox(.7,.09,.5,.04),0xb3142f,0,.02,.6,h);mesh(sph(.08,8),0xffffff,0,.35,0,h);}
  else if(id==='ears')[-1,1].forEach(s=>{const e=mesh(cone(.24,.46,4),0x2b2b45,s*.32,.18,0,h);e.rotation.z=-s*.2;mesh(cone(.13,.28,4),0xff8fb0,s*.31,.15,.09,h).rotation.z=-s*.2;});
  else if(id==='headset'){const t=mesh(tor(.58,.07,Math.PI),0x2b2b45,0,-.38,0,h);[-1,1].forEach(s=>{const c=mesh(cyl(.21,.21,.17),0x30e0ff,s*.6,-.42,0,h);c.rotation.z=Math.PI/2;});}
@@ -187,5 +188,5 @@ function makePet(id){const p=PETS[id],g=new THREE.Group(),b=new THREE.Group();g.
  if(p.beak)mesh(cone(.1,.24,8),0xffab00,0,.56,.55,b).rotation.x=Math.PI/2;
  if(p.tail==='puff')mesh(sph(.17,10),c2,0,.4,-.5,b);if(p.tail==='big'){const t=mesh(sph(.24,12),c,0,.62,-.62,b);t.scale.set(.8,.8,1.5);t.rotation.x=.6;mesh(sph(.15,10),c2,0,.86,-.88,b);}
  if(p.tail==='fin'){const t=mesh(sph(.24,12),c,0,.5,-.62,b);t.scale.set(1.7,.25,.8);}
- if(p.glow){const h=halo(p.glow,2.4,.4);h.position.y=.6;b.add(h);}return g;}
+ if(p.glow){const h=halo(p.glow,2.4,.4);h.position.y=.6;b.add(h);}if(PETX[id])PETX[id](b);return g;}
 function animPet(g,t,mv){const u=g.userData;u.b.position.y=Math.abs(Math.sin(t*(mv?9:3)))*(mv?.32:.08);u.b.rotation.z=mv?Math.sin(t*9)*.1:0;u.wings.forEach(w=>w.rotation.z=w.userData.s*Math.sin(t*(mv?16:5))*.45);}

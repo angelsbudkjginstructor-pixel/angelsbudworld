@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v7.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v8.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -21,11 +21,14 @@
          special trait. Class bosses get stronger with more students.
          Coins rebalanced: pet bonus max +300% (CFG.petCap), plants must be
          watered (answered) once, repeat boss prizes are 40%.
+   v8.0  Boss potions, My Home (own island with 4 houses and 30 items) and
+         holiday items sold by date (New Year, CNY, Raya, Merdeka, Deepavali).
+         EVERY YEAR: update the dates in SEASONS (section 15H).
    HANDOVER NOTES
    - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
      6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
      11 ARCADE, 12 EGGS + GARDEN, 13 SKY TOWER, 14 BRAIN RUN, 15 BOSS RAID,
-     15B LOST TEMPLE, 15C RIDES + CHESTS + EVENTS, 15D MORE BOSSES, 15E GIFTS + UPDATES, 15F FINAL POWERS,
+     15B LOST TEMPLE, 15C RIDES + CHESTS + EVENTS, 15D MORE BOSSES, 15E GIFTS + UPDATES, 15F FINAL POWERS, 15G POTIONS, 15H HOLIDAY ITEMS, 15I MY HOME,
      16 ONLINE ROOM, 17 PLAYER + CAMERA, 18 MAIN LOOP + MENU
    - Add questions in section 2. The correct answer is ALWAYS written first;
      the game shuffles. Teachers can also paste questions in the panel.
@@ -36,7 +39,7 @@
 (function(){
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
-const CFG={version:7,petCap:3,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:8,petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -49,6 +52,7 @@ const SKINS=[0xffdfc4,0xf0c08a,0xc98a55,0x8a5530];
 const HAIRS=['Short','Spiky','Long','Bun','Tudung'],HAIRC=[0x2a1d18,0x6b3a1f,0xe0a53a,0xd94f8a,0x3f7be0,0x2f9e7a];
 const HATS=[['none','No hat',0],['cap','Cap',40],['ears','Cat ears',60],['headset','Headset',90],['wizard','Wizard hat',140],['halo','Halo',180],['tophat','Top hat',220],['crown','Crown',400],['chef','Chef hat',300],['pirate','Pirate hat',700],['ninja','Ninja band',900],['shark','Shark hat',1500],['astro','Space helmet',2500],['flower','Flower crown',1200],['dragonh','Dragon horns',6000],['galaxy','Galaxy crown',20000]];
 const TRAILS=[['none','No trail',0,[]],['spark','Sparkle',80,[0xfff176,0xffffff]],['leaf','Leaves',120,[0x5fd35f,0xa6e34b]],['fire','Fire',250,[0xff5a1f,0xffc21a]],['rainbow','Rainbow',450,[0xff4f6d,0xffb300,0x1fc97a,0x1e9bff,0xa855f7]],['ice','Snow',800,[0xffffff,0x9be7ff]],['toxic','Slime',1200,[0x9dff3a,0x3fae4b]],['gold','Gold dust',3000,[0xffd23f,0xfff3b8]],['galaxy','Galaxy',12000,[0x7df9ff,0xb06bff,0xff7ac0,0xffffff]]];
+const HATX={},PETX={}; // holiday hats and pets are added in section 15H
 const RARITY=['Common','Uncommon','Rare','Legendary'];
 // pets: id, name, rarity, coin bonus, look
 const PETS={
@@ -72,6 +76,11 @@ const PETS={
  blob:{n:'Blobby',r:1,b:0.25,c:0x7dea5a,c2:0xd8ffb8,ear:'ant'},
  comet:{n:'Comet Cat',r:2,b:0.4,c:0x5a3fd6,c2:0xffb8f0,ear:'tri',tail:'big'},
  phoenix:{n:'Star Phoenix',r:3,b:0.6,c:0xff4a2a,c2:0xffd23f,wing:2,beak:1,ear:'tuft',tail:'big',glow:0xff8a2a},
+ sparkle:{n:'Sparkle Fox',r:2,b:.5,c:0xffb3d9,c2:0xfff3a8,ear:'tri',tail:'big',glow:0xffd23f,s:1},
+ barong:{n:'Little Lion',r:2,b:.5,c:0xe5294b,c2:0xffe9a0,ear:'tuft',tail:'puff',s:1},
+ ketu:{n:'Ketupat Buddy',r:2,b:.5,c:0x7ac943,c2:0xe8f5a0,box:1,s:1},
+ beruang:{n:'Sun Bear',r:2,b:.5,c:0x3a2a26,c2:0xd9b38c,ear:'tuft',tail:'puff',s:1},
+ merak:{n:'Peacock',r:2,b:.5,c:0x1c5fd0,c2:0x5fe0c8,beak:1,ear:'tuft',s:1},
  muddle:{n:'Mini Muddle',r:3,b:0.3,c:0x4a4f86,c2:0xff4f8a,ear:'ant',box:1,glow:0xff4f8a,boss:1},
  magmini:{n:'Mini Magma',r:3,b:0.35,c:0x5a3038,c2:0xff7a1a,ear:'tri',glow:0xff6a1a,boss:1},
  yeti:{n:'Baby Yeti',r:3,b:0.4,c:0xf4faff,c2:0x8fd8ff,horn:'two',tail:'puff',glow:0x8fd8ff,boss:1},

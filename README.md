@@ -5,7 +5,7 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 
 **Play:** https://angelsbudkjginstructor-pixel.github.io/angelsbudworld/
 
-**In the game:** Lost Temple, Sky Tower, Brain Run, Boss Raid (10 bosses, 3 levels), Egg Island, Garden, Arcade, rides, hidden chests and surprise events.
+**In the game:** Lost Temple, Sky Tower, Brain Run, Boss Raid (10 bosses, 3 levels), Egg Island, Garden, Arcade, My Home, rides, boss potions, holiday items, hidden chests and surprise events.
 
 ## For teachers
 1. Open the link and tap **Teacher: open a room**.
@@ -16,6 +16,7 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 - `index.html` is the whole game. This is the file students play.
 - `src/` holds the same game in smaller parts. After changing a part, run `python3 build.py` to make a new `index.html`.
 - Questions are in `src/2.js`. The correct answer is always written first; the game shuffles.
+- Every year: update the holiday dates in `SEASONS` (`src/16.js`). Raya and Deepavali dates can move.
 - For a new update: change `CFG.version` and `NEWS`, then run `build.py`. It also writes `version.json`, and open games show a "New update" button by themselves.
 - The change log is at the top of the script in `index.html`.
 - Progress is saved on each student's own computer. No student data is stored online.
