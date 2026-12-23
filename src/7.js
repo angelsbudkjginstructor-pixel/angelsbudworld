@@ -71,21 +71,21 @@ const coins=[];{const m=M(0xffc21a,{glow:.35});const add=(x,y,z)=>{const g=new T
  [[9,9],[-9,9],[9,-9],[-10,-8]].forEach(q=>['garden','eggs'].forEach(k=>{const p=at(k,q[0],q[1]);add(p[0],1.1,p[1]);}));}
 
 /* ---------- 7. SOUND (made by code, no sound files needed) ---------- */
-let AC=null,master=null;
-function audio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createDynamicsCompressor();master.connect(AC.destination);}catch(e){}return AC;}
+let AC=null,master=null,volG=null;
+function audio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createDynamicsCompressor();volG=AC.createGain();master.connect(volG);volG.connect(AC.destination);setVol();}catch(e){}return AC;}
 function tone(f,t,d,type,v,f2){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);}
-const seq=(fs,d,type,v)=>{if(S.mute||!audio())return;fs.forEach((f,i)=>tone(f,AC.currentTime+i*d,d*1.7,type,v));};
-const sweep=(a,b,d,type,v)=>{if(S.mute||!audio())return;tone(a,AC.currentTime,d,type,v,b);};
+const seq=(fs,d,type,v)=>{if(muted()||!audio())return;fs.forEach((f,i)=>tone(f,AC.currentTime+i*d,d*1.7,type,v));};
+const sweep=(a,b,d,type,v)=>{if(muted()||!audio())return;tone(a,AC.currentTime,d,type,v,b);};
 const SND={ok:()=>seq([523,659,784,1047].map(f=>f*Math.pow(1.06,Math.min(S.combo,8))),.07,'triangle',.16),no:()=>sweep(260,130,.28,'triangle',.14),coin:()=>seq([988,1319],.06,'square',.045),lvl:()=>seq([523,659,784,1047,1319],.1,'triangle',.16),pop:()=>sweep(400,800,.09,'sine',.12),
  jump:()=>sweep(300,620,.15,'sine',.1),jump2:()=>sweep(480,980,.16,'sine',.1),land:()=>sweep(170,80,.09,'sine',.12),laser:()=>sweep(1400,180,.35,'sawtooth',.07),boom:()=>sweep(150,38,.6,'triangle',.3),hurt:()=>sweep(420,110,.25,'square',.06),win:()=>seq([523,523,523,659,784,1047],.13,'triangle',.18),shake:()=>seq([330,350,330],.05,'triangle',.07)};
 // background music: a small loop of notes, faster in the run and in boss fights
 const SONG={hub:[104,[[60,64,67,71],[57,60,64,67],[65,69,72,76],[67,71,74,77]]],run:[138,[[62,65,69,72],[58,62,65,69],[65,69,72,76],[60,64,67,72]]],temple:[118,[[57,60,64,69],[55,59,62,67],[53,57,60,65],[52,56,59,64]]],boss:[146,[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,56,59,62]]]};
 let mNext=0,mStep=0;const mf=n=>440*Math.pow(2,(n-69)/12);
-setInterval(()=>{if(!AC||S.mute||!S.music||AC.state!=='running'||document.hidden||S.mode==='teacher'||S.paused)return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
+setInterval(()=>{if(!AC||muted()||S.tSnd||!S.music||AC.state!=='running'||document.hidden||S.mode==='teacher'||S.paused)return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
  while(mNext<AC.currentTime+.4){const s=SONG[run?'run':dun?'temple':raid&&raid.on?'boss':'hub'],ch=s[1][Math.floor(mStep/16)%4],k=mStep%16,b=60/(s[0]+(raid&&raid.on?raid.k*7:0))/4;
   if(k%4===0)tone(mf(ch[0]-24+(k===12?7:0)),mNext,b*3.4,'triangle',.075);if([0,3,6,8,11,14].includes(k))tone(mf(ch[(k*3+Math.floor(mStep/16))%4]+12),mNext,b*2.4,'sine',.036);if(s!==SONG.hub&&k%4===2)tone(5200,mNext,.03,'square',.008);
   mStep++;mNext+=b;}},120);
-function speak(text,subj){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/_+/g,' blank '));u.lang=subj==='bm'?'ms-MY':'en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function speak(text,subj){try{if(muted()||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/_+/g,' blank '));u.lang=subj==='bm'?'ms-MY':'en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
 
 /* ---------- 8. SCREEN + SCORE ---------- */
 let toastT=0;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms||2200);}

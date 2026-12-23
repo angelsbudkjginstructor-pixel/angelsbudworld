@@ -27,7 +27,7 @@ function visitHome(d){if(raid||run||(hs&&hs.on))return;const n=clean(d.n,14);clo
 // ----- DANCES -----
 const DANCES=['Spin','Disco','Robot','Star jump'];let danceK=0;
 function startDance(g,k){g.userData.dance={k:k%DANCES.length,t:5};}
-function danceNow(){if(!me||S.paused||run||raid||modalOpen||(hs&&hs.on))return;const k=danceK++%DANCES.length;S.em={i:5+k,s:S.em.s+1};startDance(me,k);me.userData.happy=5;toast('💃 '+DANCES[k],1000);if(!S.mute&&audio())[0,4,7,12,7,4,0,4].forEach((n,i)=>tone(mf(60+n+k*2),AC.currentTime+i*.16,.2,'square',.05));}
+function danceNow(){if(!me||S.paused||run||raid||modalOpen||(hs&&hs.on))return;const k=danceK++%DANCES.length;S.em={i:5+k,s:S.em.s+1};startDance(me,k);me.userData.happy=5;toast('💃 '+DANCES[k],1000);if(!muted()&&audio())[0,4,7,12,7,4,0,4].forEach((n,i)=>tone(mf(60+n+k*2),AC.currentTime+i*.16,.2,'square',.05));}
 function animDance(g,dt,sp){const u=g.userData,d=u.dance;if(!d)return;d.t-=dt;const t=d.t;if(t<=0||sp>2){u.dance=null;u.b.rotation.set(0,0,0);return;}const A=u.arms,L=u.legs,B=u.b,s=Math.sin(t*9),c=Math.floor(t*4)%2?1:-1;
  if(d.k===0){B.rotation.y=t*9;A.forEach((a,i)=>{a.rotation.x=0;a.rotation.z=(i?1:-1)*1.6;});B.position.y+=Math.abs(s)*.2;}
  else if(d.k===1){B.rotation.y=s*.3;A[1].rotation.z=c>0?2.7:.5;A[0].rotation.z=c>0?-.5:-2.7;A.forEach(a=>a.rotation.x=0);L[0].rotation.x=s*.3;L[1].rotation.x=-s*.3;B.position.y+=Math.abs(s)*.12;u.head.rotation.z=s*.2;}
