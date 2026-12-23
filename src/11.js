@@ -131,7 +131,7 @@ function stepArrow(t){const q=S.quests[0];let show=S.mode!=='menu'&&S.mode!=='te
 let clock=0,last=0,fpsT=0,fpsN=0;
 function step(dt){clock+=dt;const t=clock;swayU.value=t;
  if(!S.paused){if(run)stepRun(dt,t);else{if(world.visible)ticks.forEach(f=>f(dt,t));stepTower(dt,t);
-   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
+   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepLook(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
    if(S.mode==='teacher'){bossM.position.y+=((round.boss&&round.boss.on?0:-5.6)-bossM.position.y)*dt*2;if(bossM.userData.anim)bossM.userData.anim(t);}
    coins.forEach(o=>{if(o.t>0){o.t-=dt;if(o.t<=0)o.g.visible=true;}else{o.g.rotation.y+=dt*2.6;o.g.position.y=o.y+Math.sin(t*2.5+o.x)*.14;}});}
   follow(petG,me.position,me.rotation.y,dt,t);stepParts(dt);}
@@ -146,8 +146,15 @@ addEventListener('keydown',e=>{const T=e.target.tagName;if(T==='INPUT'||T==='TEX
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;keys[k]=true;audio();if(run){if(k==='arrowleft'||k==='a')runKey('l');if(k==='arrowright'||k==='d')runKey('r');if(k===' '||k==='arrowup'||k==='w')runKey('j');return;}if(k===' ')jump();if(k==='e'||k==='enter')useAct();if(raid&&raid.sig){if(k>='1'&&k<='3')sigAnswer(+k-1);if(k==='4')usePotion('time');if(k==='5')usePotion('hint');return;}if(raid&&raid.on&&k>='1'&&k<='5'){usePotion(POTS[+k-1][0]);return;}if(home&&home.edit&&['e','r','f','z','x'].includes(k)){decoKey({z:'p',x:'n'}[k]||k);return;}if(k>='1'&&k<='5')emote(+k-1);if(k==='m')openMap();if(k==='r')toggleRide();if(k==='q')throwNow();if(k==='g')danceNow();if(k==='f')hsKey();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 document.addEventListener('click',e=>{audio();if(AC&&AC.state==='suspended')AC.resume();const b=e.target.closest&&e.target.closest('button');if(b&&!modalOpen&&S.mode!=='menu'&&S.mode!=='teacher')b.blur();});
-{let dr=null;canvas.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false};try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
- canvas.addEventListener('pointermove',e=>{if(!dr)return;if(run){const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(!dr.done&&(Math.abs(dx)>36||dy<-36)){dr.done=true;runKey(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):'j');}return;}C.yaw-=(e.clientX-dr.x)*.0062;C.pitch=clamp(C.pitch+(e.clientY-dr.y)*.004,.08,1.25);C.hold=1.6;dr.x=e.clientX;dr.y=e.clientY;});
+// EASY LOOK: move the mouse to look around, no click needed. At the left or right side the view keeps turning (4 seconds at most).
+const look={x:null,y:0,edge:0,t:0};
+const lookOk=()=>S.look&&me&&S.mode!=='teacher'&&S.mode!=='menu'&&!modalOpen&&!S.paused&&!cine&&!run&&!(raid&&raid.on)&&!(home&&home.edit)&&!hsFreeze();
+function lookMove(e){if(e.pointerType!=='mouse'||!lookOk()){look.x=null;look.edge=0;return;}
+ if(look.x!==null){const dx=clamp(e.clientX-look.x,-60,60),dy=clamp(e.clientY-look.y,-60,60);C.yaw-=dx*.0045;C.pitch=clamp(C.pitch+dy*.0018,.08,1.25);if(dx||dy)C.hold=Math.max(C.hold,.7);}
+ look.x=e.clientX;look.y=e.clientY;const k=e.clientX/innerWidth;look.edge=k<.08?-1:k>.92?1:0;look.t=0;}
+function stepLook(dt){if(!look.edge)return;look.t+=dt;if(look.t>4||!lookOk()){look.edge=0;return;}C.yaw-=look.edge*dt*1.6;C.hold=Math.max(C.hold,.3);}
+{let dr=null;canvas.addEventListener('pointerleave',()=>{look.x=null;look.edge=0;});canvas.addEventListener('pointerdown',e=>{look.x=null;look.edge=0;dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false};try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
+ canvas.addEventListener('pointermove',e=>{if(!dr){lookMove(e);return;}if(run){const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(!dr.done&&(Math.abs(dx)>36||dy<-36)){dr.done=true;runKey(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):'j');}return;}C.yaw-=(e.clientX-dr.x)*.0062;C.pitch=clamp(C.pitch+(e.clientY-dr.y)*.004,.08,1.25);C.hold=1.6;dr.x=e.clientX;dr.y=e.clientY;});
  const up=()=>{if(dr&&run&&!dr.done)runKey('j');dr=null;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>dr=null);canvas.addEventListener('wheel',e=>{C.dist=clamp(C.dist+e.deltaY*.012,6,S.mode==='teacher'?90:20);},{passive:true});
  const j=$('joy'),k=$('knob');let on=false;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-65)/48,y=(e.clientY-r.top-65)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}joy={x,y};k.style.transform=`translate(${x*34}px,${y*34}px)`;};
  j.addEventListener('pointerdown',e=>{on=true;j.setPointerCapture(e.pointerId);mv(e);if(run)runKey(joy.x<-.3?'l':joy.x>.3?'r':'');});j.addEventListener('pointermove',e=>on&&mv(e));const end=()=>{on=false;joy={x:0,y:0};k.style.transform='';};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);

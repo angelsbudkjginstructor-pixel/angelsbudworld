@@ -166,7 +166,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =====================================================================
-   ANGELS BUD WORLD  v10.2   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v10.3   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -198,6 +198,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
          link ends with ?teacher and asks for a PIN.
    v10.2 Boss fight sounds: a voice for every boss, a sound for every attack.
          The teacher can set student sound to all, quiet or silent.
+   v10.3 Easy look: move the mouse to look around (can be switched off).
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).
@@ -216,7 +217,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
 const TEACH=new URLSearchParams(location.search).has('teacher'); // true on the teacher link
-const CFG={version:10.2,pinHash:'15f0498a4aded7ac6dc8da08ff1523d3372767f2a190fe4be418bee3f9e3f8f6',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:10.3,pinHash:'15f0498a4aded7ac6dc8da08ff1523d3372767f2a190fe4be418bee3f9e3f8f6',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -497,9 +498,9 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 /* ---------- 3. SAVE (progress stays on this computer) ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
- owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:0,it:[]},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,big:false,read:false,
+ owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:0,it:[]},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,look:true,big:false,read:false,
  combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','likes','goals','quests','qn','subj','calm','mute','music','big','read','ride','rides','relics','temple','chest'];
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','likes','goals','quests','qn','subj','calm','mute','music','big','read','look','ride','rides','relics','temple','chest'];
 function load(){try{
  let j=JSON.parse(localStorage.getItem('abw3')||'null');
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -870,8 +871,8 @@ const SPOT={hub:[0,14],boss:[0,-65],garden:[66,0],eggs:[-66,0],tower:[52,-52],te
 function goTo(k){if(k==='home'){startHome();return;}const p=SPOT[k];leaveAll();me.position.set(p[0]+(Math.random()-.5)*2,.1,p[1]+(Math.random()-.5)*2);P.vy=0;C.yaw=k==='hub'?0:Math.atan2(-(PLACES[k]||{x:-1,z:-1}).x,-(PLACES[k]||{x:-1,z:-1}).z);C.snap=true;if(k==='arcade')C.yaw=2.2+Math.PI;burst(me.position.x,1,me.position.z,PARTY,30,8);SND.jump2();}
 function openMap(){openModal('Where do you want to go?','#0b74cc');const L=[['home','🏠','My Home','Decorate your own island'],['race','🏁','Race','Race 3 robots. Be fast and right!'],['friends','🏘️','Friends\' homes','Visit your class friends'],['temple','🏛️','Lost Temple','Traps, slimes and treasure'],['tower','🗼','Sky Tower','Jump on the right answers'],['run','🏃','Brain Run','Run through the right gate'],['boss','🤖','Boss Arena','Battle with your brain'],['eggs','🥚','Egg Island','Hatch pets'],['garden','🌱','Garden','Grow and sell plants'],['hub','⛲','Town','Shop and arcade']];
  $('mBody').innerHTML='<div class="grid"></div>';L.forEach(q=>{const b=document.createElement('button');b.className='it';b.style.boxShadow='none';b.style.color='var(--ink)';b.innerHTML=`<div class="e">${q[1]}</div><div>${q[2]}</div><small>${q[3]}</small>`;b.onclick=()=>{closeModal();if(q[0]==='race')startRace(false);else if(q[0]==='friends')openFriends();else goTo(q[0]);};$('mBody').firstChild.appendChild(b);});}
-function openSettings(){openModal('Settings','#39406b');const T=[['calm','Calm mode','Slower. The run waits for you.'],['read','Read questions aloud','Reads every new question'],['big','Bigger text',''],['music','Music',''],['mute','Mute all sound','']];
- $('mBody').innerHTML='<label>Subject I want to practise</label><select id="sSub"><option value="all">All subjects</option>'+SUBJ.map(k=>`<option value="${k}">${SUBJ_NAME[k]}</option>`).join('')+'</select><div id="sT" style="margin-top:12px"></div><p style="font-weight:500">Move: arrow keys or WASD. Jump: Space (press twice to jump higher). Use things: E. Look around: drag the mouse.</p>'+(S.mode==='solo'?'<button class="plain" id="sMenu">Change my look or join a class</button>':'');
+function openSettings(){openModal('Settings','#39406b');const T=[['calm','Calm mode','Slower. The run waits for you.'],['read','Read questions aloud','Reads every new question'],['look','Easy look','Move the mouse to look around. No click needed.'],['big','Bigger text',''],['music','Music',''],['mute','Mute all sound','']];
+ $('mBody').innerHTML='<label>Subject I want to practise</label><select id="sSub"><option value="all">All subjects</option>'+SUBJ.map(k=>`<option value="${k}">${SUBJ_NAME[k]}</option>`).join('')+'</select><div id="sT" style="margin-top:12px"></div><p style="font-weight:500">Move: arrow keys or WASD. Jump: Space (press twice to jump higher). Use things: E. Look around: move the mouse (or hold click and drag if Easy look is off).</p>'+(S.mode==='solo'?'<button class="plain" id="sMenu">Change my look or join a class</button>':'');
  $('sSub').value=S.subj;$('sSub').disabled=S.focus!=='all';$('sSub').onchange=e=>{S.subj=e.target.value;save();};
  T.forEach(q=>{const b=document.createElement('button');b.className='big '+(S[q[0]]?'green':'plain');b.style.fontSize='18px';const t=()=>{b.className='big '+(S[q[0]]?'green':'plain');b.innerHTML=`${q[1]}: ${S[q[0]]?'ON':'OFF'}${q[2]?'<br><small style="font-weight:500">'+q[2]+'</small>':''}`;};t();b.onclick=()=>{S[q[0]]=!S[q[0]];document.body.classList.toggle('bigtext',S.big);if(S.mute)try{speechSynthesis.cancel();}catch(e){}t();save();};$('sT').appendChild(b);});
  if($('sMenu'))$('sMenu').onclick=()=>{saveNow();location.reload();};}
@@ -1253,7 +1254,7 @@ function stepMore(r,dt){const p=me.position,dx=p.x-BB.x,dz=p.z-BB.z,d=Math.hypot
  if(r.pull>0){r.pull-=dt;p.x-=dx/d*dt*5.6;p.z-=dz/d*dt*5.6;for(let i=0;i<2;i++){const a=Math.random()*TAU,q=10+Math.random()*12;puff(BB.x+Math.cos(a)*q,.6+Math.random()*2,BB.z+Math.sin(a)*q,r.B.col,{vx:-Math.cos(a)*12,vz:-Math.sin(a)*12,g:0,life:.8,s:.28});}if(d<6.6)hurt('Too close!');}}
 
 /* ---------- 15E. DAILY GIFT + "NEW UPDATE" MESSAGES ---------- */
-const NEWS=['🔊 Every boss has its own voice, and every attack has its own sound','🏁 Race your class! Right answers give a speed boost','🏘️ Visit your friends and give their home a ❤️ or ⭐','🙈 Hide and seek: turn into a bush, a lamp or a chair','⚽ Football in town. Can you score?','🕺 Press G to dance, press Q to throw a snowball'];
+const NEWS=['👀 Easy look: just move the mouse to look around. No click needed','🔊 Every boss has its own voice, and every attack has its own sound','🏁 Race your class! Right answers give a speed boost','🏘️ Visit your friends and give their home a ❤️ or ⭐','🙈 Hide and seek: turn into a bush, a lamp or a chair','⚽ Football in town. Can you score?','🕺 Press G to dance, press Q to throw a snowball'];
 const DAILY=[60,100,150,200,300,400,800];
 function showNews(after){openModal('🎉 New update! Version '+CFG.version,'#c2410c');$('mBody').innerHTML='<div style="font-size:20px;font-weight:500;line-height:1.7">'+NEWS.map(n=>'⭐ '+n).join('<br>')+'</div><button class="big green" id="ok">Get my update gift: 🪙 300</button>';$('ok').onclick=()=>{S.seen=CFG.version;addCoins(300);SND.win();burst(me.position.x,me.position.y+3,me.position.z,PARTY,60,10);closeModal();if(after)after();};$('mClose').onclick=()=>$('ok')&&$('ok').click();}
 function dailyGift(){if(S.day.d===today())return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=S.day.d===ys?S.day.n%7+1:1;
@@ -1798,7 +1799,7 @@ function stepArrow(t){const q=S.quests[0];let show=S.mode!=='menu'&&S.mode!=='te
 let clock=0,last=0,fpsT=0,fpsN=0;
 function step(dt){clock+=dt;const t=clock;swayU.value=t;
  if(!S.paused){if(run)stepRun(dt,t);else{if(world.visible)ticks.forEach(f=>f(dt,t));stepTower(dt,t);
-   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
+   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepLook(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
    if(S.mode==='teacher'){bossM.position.y+=((round.boss&&round.boss.on?0:-5.6)-bossM.position.y)*dt*2;if(bossM.userData.anim)bossM.userData.anim(t);}
    coins.forEach(o=>{if(o.t>0){o.t-=dt;if(o.t<=0)o.g.visible=true;}else{o.g.rotation.y+=dt*2.6;o.g.position.y=o.y+Math.sin(t*2.5+o.x)*.14;}});}
   follow(petG,me.position,me.rotation.y,dt,t);stepParts(dt);}
@@ -1813,8 +1814,15 @@ addEventListener('keydown',e=>{const T=e.target.tagName;if(T==='INPUT'||T==='TEX
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;keys[k]=true;audio();if(run){if(k==='arrowleft'||k==='a')runKey('l');if(k==='arrowright'||k==='d')runKey('r');if(k===' '||k==='arrowup'||k==='w')runKey('j');return;}if(k===' ')jump();if(k==='e'||k==='enter')useAct();if(raid&&raid.sig){if(k>='1'&&k<='3')sigAnswer(+k-1);if(k==='4')usePotion('time');if(k==='5')usePotion('hint');return;}if(raid&&raid.on&&k>='1'&&k<='5'){usePotion(POTS[+k-1][0]);return;}if(home&&home.edit&&['e','r','f','z','x'].includes(k)){decoKey({z:'p',x:'n'}[k]||k);return;}if(k>='1'&&k<='5')emote(+k-1);if(k==='m')openMap();if(k==='r')toggleRide();if(k==='q')throwNow();if(k==='g')danceNow();if(k==='f')hsKey();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 document.addEventListener('click',e=>{audio();if(AC&&AC.state==='suspended')AC.resume();const b=e.target.closest&&e.target.closest('button');if(b&&!modalOpen&&S.mode!=='menu'&&S.mode!=='teacher')b.blur();});
-{let dr=null;canvas.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false};try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
- canvas.addEventListener('pointermove',e=>{if(!dr)return;if(run){const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(!dr.done&&(Math.abs(dx)>36||dy<-36)){dr.done=true;runKey(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):'j');}return;}C.yaw-=(e.clientX-dr.x)*.0062;C.pitch=clamp(C.pitch+(e.clientY-dr.y)*.004,.08,1.25);C.hold=1.6;dr.x=e.clientX;dr.y=e.clientY;});
+// EASY LOOK: move the mouse to look around, no click needed. At the left or right side the view keeps turning (4 seconds at most).
+const look={x:null,y:0,edge:0,t:0};
+const lookOk=()=>S.look&&me&&S.mode!=='teacher'&&S.mode!=='menu'&&!modalOpen&&!S.paused&&!cine&&!run&&!(raid&&raid.on)&&!(home&&home.edit)&&!hsFreeze();
+function lookMove(e){if(e.pointerType!=='mouse'||!lookOk()){look.x=null;look.edge=0;return;}
+ if(look.x!==null){const dx=clamp(e.clientX-look.x,-60,60),dy=clamp(e.clientY-look.y,-60,60);C.yaw-=dx*.0045;C.pitch=clamp(C.pitch+dy*.0018,.08,1.25);if(dx||dy)C.hold=Math.max(C.hold,.7);}
+ look.x=e.clientX;look.y=e.clientY;const k=e.clientX/innerWidth;look.edge=k<.08?-1:k>.92?1:0;look.t=0;}
+function stepLook(dt){if(!look.edge)return;look.t+=dt;if(look.t>4||!lookOk()){look.edge=0;return;}C.yaw-=look.edge*dt*1.6;C.hold=Math.max(C.hold,.3);}
+{let dr=null;canvas.addEventListener('pointerleave',()=>{look.x=null;look.edge=0;});canvas.addEventListener('pointerdown',e=>{look.x=null;look.edge=0;dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false};try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
+ canvas.addEventListener('pointermove',e=>{if(!dr){lookMove(e);return;}if(run){const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(!dr.done&&(Math.abs(dx)>36||dy<-36)){dr.done=true;runKey(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):'j');}return;}C.yaw-=(e.clientX-dr.x)*.0062;C.pitch=clamp(C.pitch+(e.clientY-dr.y)*.004,.08,1.25);C.hold=1.6;dr.x=e.clientX;dr.y=e.clientY;});
  const up=()=>{if(dr&&run&&!dr.done)runKey('j');dr=null;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>dr=null);canvas.addEventListener('wheel',e=>{C.dist=clamp(C.dist+e.deltaY*.012,6,S.mode==='teacher'?90:20);},{passive:true});
  const j=$('joy'),k=$('knob');let on=false;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-65)/48,y=(e.clientY-r.top-65)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}joy={x,y};k.style.transform=`translate(${x*34}px,${y*34}px)`;};
  j.addEventListener('pointerdown',e=>{on=true;j.setPointerCapture(e.pointerId);mv(e);if(run)runKey(joy.x<-.3?'l':joy.x>.3?'r':'');});j.addEventListener('pointermove',e=>on&&mv(e));const end=()=>{on=false;joy={x:0,y:0};k.style.transform='';};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);
