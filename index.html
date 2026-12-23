@@ -120,9 +120,11 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
 /* phones and tablets: keep the new buttons away from JUMP and the joystick (must stay last) */
 @media (pointer:coarse){#fun{bottom:158px}#fun kbd,#hsb kbd{display:none}#rbar{top:auto;bottom:22px;width:44vw}#lk,#hsb{bottom:66px}}
+/* class / alone sign */
+#net{font-size:15px}#net.on{background:#d9f7e6;color:#0b6b3a}#net.wait{background:#ffe7c2;color:#8a4b00}#net.solo{background:#e6e9f5;color:#39406b}
 </style></head><body>
 <canvas id="c"></canvas><div id="flash"></div>
-<div id="hud" class="hide"><span class="pill" id="pCoins">🪙 0</span><span class="pill" id="pXp"><i></i><b>Lv 1</b></span><span class="pill hide" id="pCombo"></span><span class="pill hide" id="pScore"></span><span class="pill hide" id="pTime"></span></div>
+<div id="hud" class="hide"><span class="pill" id="pCoins">🪙 0</span><span class="pill" id="pXp"><i></i><b>Lv 1</b></span><span class="pill hide" id="net"></span><span class="pill hide" id="pCombo"></span><span class="pill hide" id="pScore"></span><span class="pill hide" id="pTime"></span></div>
 <div id="tools" class="hide"><button id="bDeco" class="hide green">🛋 Decorate</button><button id="bRide" class="hide">🛹 Ride</button><button id="bMap">🗺 Map</button><button id="bPets">🐾 Pets</button><button id="bSet" class="plain" aria-label="Settings">⚙</button></div>
 <div id="side" class="hide"></div><div id="lb" class="hide"></div>
 <div id="ban" class="hide"></div><div id="pops"></div><button id="upd" class="hide">🎉 New update! Tap to refresh</button><div id="toast" class="hide"></div>
@@ -166,7 +168,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =====================================================================
-   ANGELS BUD WORLD  v10.3   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v10.4   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -199,6 +201,8 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
    v10.2 Boss fight sounds: a voice for every boss, a sound for every attack.
          The teacher can set student sound to all, quiet or silent.
    v10.3 Easy look: move the mouse to look around (can be switched off).
+   v10.4 Students go back to the class by themselves after a lost
+         connection. A sign shows Class / Reconnecting / Playing alone.
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).
@@ -217,7 +221,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
 const TEACH=new URLSearchParams(location.search).has('teacher'); // true on the teacher link
-const CFG={version:10.3,pinHash:'15f0498a4aded7ac6dc8da08ff1523d3372767f2a190fe4be418bee3f9e3f8f6',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:10.4,pinHash:'15f0498a4aded7ac6dc8da08ff1523d3372767f2a190fe4be418bee3f9e3f8f6',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -1254,7 +1258,7 @@ function stepMore(r,dt){const p=me.position,dx=p.x-BB.x,dz=p.z-BB.z,d=Math.hypot
  if(r.pull>0){r.pull-=dt;p.x-=dx/d*dt*5.6;p.z-=dz/d*dt*5.6;for(let i=0;i<2;i++){const a=Math.random()*TAU,q=10+Math.random()*12;puff(BB.x+Math.cos(a)*q,.6+Math.random()*2,BB.z+Math.sin(a)*q,r.B.col,{vx:-Math.cos(a)*12,vz:-Math.sin(a)*12,g:0,life:.8,s:.28});}if(d<6.6)hurt('Too close!');}}
 
 /* ---------- 15E. DAILY GIFT + "NEW UPDATE" MESSAGES ---------- */
-const NEWS=['👀 Easy look: just move the mouse to look around. No click needed','🔊 Every boss has its own voice, and every attack has its own sound','🏁 Race your class! Right answers give a speed boost','🏘️ Visit your friends and give their home a ❤️ or ⭐','🙈 Hide and seek: turn into a bush, a lamp or a chair','⚽ Football in town. Can you score?','🕺 Press G to dance, press Q to throw a snowball'];
+const NEWS=['🟢 Lost the internet? You now go back to your class by yourself','👀 Easy look: just move the mouse to look around. No click needed','🔊 Every boss has its own voice, and every attack has its own sound','🏁 Race your class! Right answers give a speed boost','🏘️ Visit your friends and give their home a ❤️ or ⭐','🙈 Hide and seek: turn into a bush, a lamp or a chair','⚽ Football in town. Can you score?','🕺 Press G to dance, press Q to throw a snowball'];
 const DAILY=[60,100,150,200,300,400,800];
 function showNews(after){openModal('🎉 New update! Version '+CFG.version,'#c2410c');$('mBody').innerHTML='<div style="font-size:20px;font-weight:500;line-height:1.7">'+NEWS.map(n=>'⭐ '+n).join('<br>')+'</div><button class="big green" id="ok">Get my update gift: 🪙 300</button>';$('ok').onclick=()=>{S.seen=CFG.version;addCoins(300);SND.win();burst(me.position.x,me.position.y+3,me.position.z,PARTY,60,10);closeModal();if(after)after();};$('mClose').onclick=()=>$('ok')&&$('ok').click();}
 function dailyGift(){if(S.day.d===today())return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=S.day.d===ys?S.day.n%7+1:1;
@@ -1682,15 +1686,18 @@ function updateRemotes(list,self){const seen={};list.forEach(r=>{const id=r[0];i
  Object.keys(remotes).forEach(id=>{if(!seen[id]){drop(remotes[id].g);remotes[id].pets.forEach(drop);delete remotes[id];}});}
 function showEmote(g,i){if(i>=5){startDance(g,i-5);return;}if(!EMOTES[i])return;const u=g.userData;if(u.emo)drop(u.emo);const t=tex(128,128,x=>{x.font='92px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(EMOTES[i],64,70);});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,fog:false}));s.scale.set(1.7,1.7,1);s.position.y=5;g.add(s);u.emo=s;clearTimeout(u.et);u.et=setTimeout(()=>{drop(s);if(u.emo===s)u.emo=null;},3000);}
 function noNet(){if(typeof Peer!=='undefined')return false;$('menuMsg').textContent='Class rooms need internet and the normal website link.';return true;}
+function byeRoom(i){const b=round.boss,q=hostPlayers[i];if(b&&b.on&&q)b.gone+=q.bh; // keep the hits of a student who leaves
+ delete conns[i];delete hostPlayers[i];}
 function startTeacher(){if(noNet())return;S.mode='teacher';const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';S.code='';for(let i=0;i<4;i++)S.code+=A[Math.floor(Math.random()*A.length)];
- if(!startTeacher.up){startTeacher.up=true;try{customQ=JSON.parse(localStorage.getItem('abw_cq')||'[]').filter(validQ);}catch(e){customQ=[];}steady(hostTick,100);if(me)me.visible=false;petG.forEach(p=>p.visible=false);['menu','logo'].forEach(k=>$(k).classList.add('hide'));$('tpanel').classList.remove('hide');qInfo();$('tbossk').innerHTML=BOSSES.map((b,k)=>`<option value="${k}">${b.e} ${b.n} ${'⭐'.repeat(k+1)}</option>`).join('');C.dist=44;C.pitch=.75;C.yaw=0;}
+ keepAwake();if(!startTeacher.up){startTeacher.up=true;try{customQ=JSON.parse(localStorage.getItem('abw_cq')||'[]').filter(validQ);}catch(e){customQ=[];}steady(hostTick,100);if(me)me.visible=false;petG.forEach(p=>p.visible=false);['menu','logo'].forEach(k=>$(k).classList.add('hide'));$('tpanel').classList.remove('hide');qInfo();$('tbossk').innerHTML=BOSSES.map((b,k)=>`<option value="${k}">${b.e} ${b.n} ${'⭐'.repeat(k+1)}</option>`).join('');C.dist=44;C.pitch=.75;C.yaw=0;}
  try{peer=new Peer(PREFIX+S.code,PEER_OPTS);}catch(e){toast('Could not open a room.',4000);return;}
  peer.on('open',()=>$('tcode').textContent=S.code);peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy();}catch(x){}startTeacher();}else{toast('Network problem: '+e.type,5000);if($('tcode').textContent==='…')$('tcode').textContent='No link';}});
  peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect();}catch(e){}});
- peer.on('connection',c=>{if(Object.keys(conns).length>=40){c.close();return;}conns[c.peer]=c;c.on('data',d=>hostData(c,d));const bye=()=>{const b=round.boss,q=hostPlayers[c.peer];if(b&&b.on&&q)b.gone+=q.bh; // keep the hits of a student who leaves
- delete conns[c.peer];delete hostPlayers[c.peer];};c.on('close',bye);c.on('error',bye);});}
+ peer.on('connection',c=>{if(Object.keys(conns).length>=40){c.close();return;}conns[c.peer]=c;c.on('data',d=>hostData(c,d));const bye=()=>{if(conns[c.peer]===c)byeRoom(c.peer);};c.on('close',bye);c.on('error',bye);});}
 function sendQs(c){try{if(c.open)c.send({t:'q',list:customQ});}catch(e){}}
-function hostData(c,d){if(hostExtra(c,d))return; // safety: only simple numbers and short clean text get in
+function hostData(c,d){if(conns[c.peer]!==c)return; // a message from someone who already left
+ if(d&&d.t==='hello'&&d.old&&d.old!==c.peer){const o=String(d.old),q=hostPlayers[o];if(q&&conns[o]&&Array.isArray(d.l)&&q.name===(clean(d.l[0],14)||'Player')){const oc=conns[o];byeRoom(o);try{oc.close();}catch(e){}}} // same student coming back: remove the old copy
+ if(hostExtra(c,d))return; // safety: only simple numbers and short clean text get in
  if(!d||(d.t!=='u'&&d.t!=='hello'))return;const p=hostPlayers[c.peer]||(hostPlayers[c.peer]={score:0,st:[0,0,0,0,0,0,0,0],bh:0}),l=Array.isArray(d.l)?d.l:[];
  p.look=[clean(l[0],14)||'Player',num(l[1]),num(l[2]),clamp(num(l[3])|0,0,4),num(l[4]),HATS.some(h=>h[0]===l[5])?l[5]:'none',TRAILS.some(h=>h[0]===l[6])?l[6]:'none'];p.name=p.look[0];p.grade=clamp(num(d.g)|0,1,7);
  p.x=clamp(num(d.x),-640,620);p.y=clamp(num(d.y),-40,120);p.z=clamp(num(d.z),-900,140);p.ry=num(d.ry);p.e=clamp(num(d.e)|0,-1,EMOTES.length+3);p.es=num(d.es)|0;p.zone=['hub','run','boss','tower','garden','eggs','arcade','temple','dungeon','home','race'].includes(d.zn)?d.zn:'hub';p.ride=RIDES.some(h=>h[0]===d.rd)?d.rd:'none';const ge=Array.isArray(d.ge)?d.ge:[];p.gear=(ARMORS.some(h=>h[0]===ge[0])?ge[0]:'none')+'.'+(BLASTERS.some(h=>h[0]===ge[1])?ge[1]:'none');hostPlay(p,c,d);p.pets=(Array.isArray(d.p)?d.p:[]).filter(k=>PETS[k]).slice(0,3).join('.');
@@ -1713,15 +1720,28 @@ function drawTeacher(){const R=Object.values(hostPlayers).sort((a,b)=>b.score-a.
 function downloadCSV(){const safe=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';},acc=(s,k)=>s[k*2]+s[k*2+1]?Math.round(100*s[k*2]/(s[k*2]+s[k*2+1])):'';
  const rows=[['Name','Grade','Score','Correct','Wrong','Math %','English %','BM %','Sejarah/Science %']];Object.values(hostPlayers).forEach(p=>{let c=0,w=0;for(let k=0;k<4;k++){c+=p.st[k*2];w+=p.st[k*2+1];}rows.push([p.name,p.grade,p.score,c,w,acc(p.st,0),acc(p.st,1),acc(p.st,2),acc(p.st,3)]);});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\n')],{type:'text/csv'}));a.download='angels-bud-world-results.csv';document.body.appendChild(a);a.click();a.remove();}
-function joinRoom(code){if(noNet())return;code=code.toUpperCase().trim();if(code.length!==4){$('menuMsg').textContent='Please type the 4-letter room code.';return;}$('menuMsg').textContent='Joining…';if(peer)try{peer.destroy();}catch(e){}
- peer=new Peer(undefined,PEER_OPTS);const giveUp=setTimeout(()=>{if(S.mode==='menu')$('menuMsg').textContent='Could not connect. Check the code, or the school Wi-Fi may be blocking it.';},12000);
- peer.on('open',id=>{S.id=id;conn=peer.connect(PREFIX+code);let stop=null,heard=0;conn.on('open',()=>{clearTimeout(giveUp);S.mode='student';S.code=code;enter();sendMe('hello');shareHome();heard=Date.now();stop=steady(()=>{sendMe('u');if(Date.now()-heard>9000)conn.close();},100);});
-  conn.on('data',d=>{heard=Date.now();if(!d)return;if(d.t==='s')applySnap(d);else if(['vh','liked','got'].includes(d.t))playMsg(d);else if(d.t==='q'&&Array.isArray(d.list))customQ=d.list.filter(validQ).slice(0,100);});
-  conn.on('close',()=>{if(stop)stop();if(S.mode!=='student')return;S.mode='solo';S.roundOn=false;S.focus='all';S.tGrade=0;S.tCalm=false;S.tSnd=0;setVol();S.paused=false;customQ=[];$('pause').classList.add('hide');hsClean();S.list=[];S.rc=undefined;S.hsSeen=undefined;S.ballN=undefined;playOk=true;if(run&&run.race)endRun();$('lb').classList.add('hide');if(raid&&raid.online)stopRaid();updateRemotes([],'');hud();toast('The room closed. You can keep playing alone.',4000);});});
- peer.on('error',e=>{clearTimeout(giveUp);$('menuMsg').textContent=e.type==='peer-unavailable'?'Room not found. Check the code.':'Network problem: '+e.type;});}
+function joinRoom(code){if(noNet())return;code=code.toUpperCase().trim();if(code.length!==4){$('menuMsg').textContent='Please type the 4-letter room code.';return;}$('menuMsg').textContent='Joining…';connectRoom(code,null);}
+// ----- connect to the class. back = {old id, stop time} when the connection was lost and the game is trying to return by itself -----
+let backT=0;const BACK_MS=300000; // keep trying for 5 minutes
+function connectRoom(code,back){clearTimeout(backT);if(peer)try{peer.destroy();}catch(e){}
+ const pr=peer=new Peer(undefined,PEER_OPTS);let opened=false,over=false;
+ const again=()=>{if(!back||over||opened||peer!==pr)return;over=true;clearTimeout(giveUp);try{pr.destroy();}catch(e){}if(S.mode!=='solo')return;if(Date.now()>back.until){S.back=false;netBadge();toast('Could not get back to the class. Ask your teacher for the room code.',5000);return;}backT=setTimeout(()=>connectRoom(code,back),3000);};
+ const giveUp=setTimeout(()=>{if(back)again();else if(S.mode==='menu')$('menuMsg').textContent='Could not connect. Check the code, or the school Wi-Fi may be blocking it.';},back?10000:12000);
+ pr.on('open',id=>{if(peer!==pr)return;S.id=id;const cn=conn=pr.connect(PREFIX+code);let stop=null,heard=0,closed=false;
+  cn.on('open',()=>{if(peer!==pr)return;opened=true;clearTimeout(giveUp);S.mode='student';S.code=code;S.back=false;if(back)toast('You are back in the class!',2500);else enter();sendMe('hello',back&&back.old);shareHome();netBadge();keepAwake();heard=Date.now();stop=steady(()=>{sendMe('u');if(Date.now()-heard>9000)gone();},100);});
+  cn.on('data',d=>{heard=Date.now();if(!d||closed)return;if(d.t==='s')applySnap(d);else if(['vh','liked','got'].includes(d.t))playMsg(d);else if(d.t==='q'&&Array.isArray(d.list))customQ=d.list.filter(validQ).slice(0,100);});
+  const gone=()=>{if(closed)return;closed=true;if(stop)stop();try{cn.close();}catch(e){}if(S.mode!=='student'||peer!==pr)return;S.mode='solo';S.roundOn=false;S.focus='all';S.tGrade=0;S.tCalm=false;S.tSnd=0;setVol();S.paused=false;customQ=[];$('pause').classList.add('hide');hsClean();S.list=[];S.rc=undefined;S.hsSeen=undefined;S.ballN=undefined;playOk=true;if(run&&run.race)endRun();$('lb').classList.add('hide');if(raid&&raid.online)stopRaid();lastB={id:-1,h:0,f:0};updateRemotes([],'');hud();
+   S.back=true;netBadge();toast('Connection lost. Going back to your class…',4000);const old=S.id;backT=setTimeout(()=>connectRoom(code,{old,until:Date.now()+BACK_MS}),1000);};
+  cn.on('close',()=>{if(opened)gone();else again();});});
+ pr.on('error',e=>{if(back){again();return;}if(opened)return;clearTimeout(giveUp);$('menuMsg').textContent=e.type==='peer-unavailable'?'Room not found. Check the code.':'Network problem: '+e.type;});}
+// small sign at the top: is this student in the class or alone?
+function netBadge(){const n=$('net');n.className='pill '+(S.mode==='student'?'on':S.back?'wait':'solo');n.textContent=S.mode==='student'?'🟢 Class '+S.code:S.back?'🟠 Reconnecting…':'Playing alone';}
+// keep the screen on: a sleeping teacher screen closes the room
+let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!document.hidden)wake=await navigator.wakeLock.request('screen');}catch(e){}}
+let hidT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidT=Date.now();return;}if(S.mode!=='teacher'&&S.mode!=='student')return;keepAwake();if(S.mode==='teacher'&&Date.now()-hidT>8000)toast('Keep this page open. Students are coming back, please wait a few seconds.',6000);});
 function zoneNow(){if(run)return run.race&&run.race.online?'race':'run';if(dun)return 'dungeon';if(home)return 'home';if(modalOpen)return S.zone==='run'?'hub':'arcade';for(const k in PLACES)if(k!=='hub'&&Math.hypot(me.position.x-PLACES[k].x,me.position.z-PLACES[k].z)<PLACES[k].r+2)return k;return 'hub';}
 const r2=v=>Math.round(v*100)/100;
-function sendMe(t){if(!conn||!conn.open||!me)return;const p=me.position;try{conn.send({t,l:[S.name,S.color,S.skin,S.hair,S.hairc,S.hat,S.trail],g:S.grade,x:r2(p.x),y:r2(p.y),z:r2(p.z),ry:r2(me.rotation.y),score:S.roundScore,rid:S.roundId,st:S.st,e:S.em.i,es:S.em.s,p:S.eq,zn:zoneNow(),rd:riding?S.ride:'none',ge:[S.armor,S.blaster],bi:raid?raid.id:lastB.id,bh:raid?raid.hits:lastB.h,bf:raid?raid.fail:lastB.f,...playSend()});}catch(e){}}
+function sendMe(t,old){if(!conn||!conn.open||!me)return;const p=me.position;try{conn.send({t,old,l:[S.name,S.color,S.skin,S.hair,S.hairc,S.hat,S.trail],g:S.grade,x:r2(p.x),y:r2(p.y),z:r2(p.z),ry:r2(me.rotation.y),score:S.roundScore,rid:S.roundId,st:S.st,e:S.em.i,es:S.em.s,p:S.eq,zn:zoneNow(),rd:riding?S.ride:'none',ge:[S.armor,S.blaster],bi:raid?raid.id:lastB.id,bh:raid?raid.hits:lastB.h,bf:raid?raid.fail:lastB.f,...playSend()});}catch(e){}}
 let lastB={id:-1,h:0,f:0};
 function applySnap(d){const c=d.c||{},was=S.roundOn;S.focus=['all'].concat(SUBJ).includes(c.f)?c.f:'all';S.tGrade=clamp(num(c.g)|0,0,7);S.tCalm=!!c.ca;{const v=clamp(num(c.sn)|0,0,2);if(v!==(S.tSnd||0)){S.tSnd=v;setVol();toast('Teacher set the sound: '+SNDN[v],1800);}}S.roundOn=!!c.on;S.left=num(c.left);if(c.rid!==S.roundId){if(S.roundId!==-1)toast('Round started! Get as many stars as you can.',3000);S.roundId=c.rid;S.roundScore=0;S.st=[0,0,0,0,0,0,0,0];}
  const L=(Array.isArray(d.p)?d.p:[]).filter(r=>Array.isArray(r)&&r.length>16).slice(0,40);playSnap(c,L);updateRemotes(L.filter(rowSeen),S.id);const top=L.slice().sort((a,b)=>num(b[12])-num(a[12])).slice(0,5);
@@ -1736,7 +1756,7 @@ $('tstart').onclick=()=>{if(round.on)return;round.id++;round.on=true;round.pause
 $('tstop').onclick=()=>{round.on=false;round.left=0;toast('Round stopped');};
 $('tpause').onclick=()=>{round.paused=!round.paused;$('tpause').textContent=round.paused?'▶ Resume class':'⏸ Pause class';};
 $('tgather').onclick=()=>{round.gs++;toast('Everyone is called to the town');};
-$('tboss').onclick=()=>{const b=round.boss;if(b&&b.on){b.on=false;return;}const n=Object.keys(hostPlayers).length;if(!n){toast('Wait until a student joins.');return;}Object.values(hostPlayers).forEach(p=>{p.bh=0;p.bf=0;});const k=clamp(+$('tbossk').value|0,0,BOSSES.length-1),lv=clamp(+$('tlv').value|0,0,2),m=classHp(k,lv,Object.values(hostPlayers));setBoss(k);round.boss={k,lv,n,ch:0,sg:0,id:++round.bid,hp:m,max:m,on:true,gone:0};$('twatch').value='boss';toast('Boss raid started!');};
+$('tboss').onclick=()=>{const b=round.boss;if(b&&b.on){b.on=false;return;}const n=Object.keys(hostPlayers).length;if(!n){toast('Wait until a student joins.');return;}Object.values(hostPlayers).forEach(p=>{p.bh=0;p.bf=0;});const k=clamp(+$('tbossk').value|0,0,BOSSES.length-1),lv=clamp(+$('tlv').value|0,0,2),m=classHp(k,lv,Object.values(hostPlayers));setBoss(k);round.boss={k,lv,n,ch:0,sg:0,id:++round.bid,hp:m,max:m,on:true,gone:0};$('twatch').value='boss';toast('Boss raid started for '+n+(n===1?' student: ':' students: ')+Object.values(hostPlayers).map(p=>p.name).slice(0,8).join(', '),4000);};
 $('tsend').onclick=()=>{round.mid++;round.mt=$('tmsg').value;toast('Sent');};$('tfocus').onchange=e=>S.focus=e.target.value;$('tgrade').onchange=e=>S.tGrade=+e.target.value;$('tsnd').onchange=e=>{round.snd=+e.target.value;toast('Student sound: '+SNDN[round.snd]);};$('tcalm').onchange=e=>round.calm=e.target.checked;$('tcsv').onclick=downloadCSV;
 $('tqadd').onclick=()=>{let a=0,b=0;$('tq').value.split('\n').forEach(l=>{if(!l.trim())return;const p=l.split('|').map(x=>clean(x,90).trim()),q={s:(p[0]||'').toLowerCase(),q:p[1]||'',o:p.slice(2).filter(x=>x)};if(validQ(q)&&q.o.length>=3&&customQ.length<100){customQ.push(q);a++;}else b++;});$('tq').value='';shareQ();toast(a+' added'+(b?', '+b+' skipped (need 1 correct and 2 wrong answers)':''),3500);};
 $('tqclear').onclick=()=>{customQ=[];shareQ();};
@@ -1828,7 +1848,7 @@ function stepLook(dt){if(!look.edge)return;look.t+=dt;if(look.t>4||!lookOk()){lo
  j.addEventListener('pointerdown',e=>{on=true;j.setPointerCapture(e.pointerId);mv(e);if(run)runKey(joy.x<-.3?'l':joy.x>.3?'r':'');});j.addEventListener('pointermove',e=>on&&mv(e));const end=()=>{on=false;joy={x:0,y:0};k.style.transform='';};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);
  $('bJump').addEventListener('pointerdown',e=>{e.preventDefault();audio();jump();});}
 function emote(i){if(!me||S.paused||run)return;S.em={i,s:S.em.s+1};showEmote(me,i);me.userData.happy=1.5;SND.pop();}
-function enter(){document.body.classList.add('play');['menu','logo'].forEach(k=>$(k).classList.add('hide'));['hud','tools','side','emotes','fun'].forEach(k=>$(k).classList.remove('hide'));remake();petK='';syncPets();me.position.set((Math.random()-.5)*5,0,14);C.yaw=0;P.vy=0;fillQuests();drawQuests();hud();drawPlots();rideBtn();setBoss(Math.min(S.beat,BOSSES.length-1));
+function enter(){setTimeout(netBadge,0);document.body.classList.add('play');['menu','logo'].forEach(k=>$(k).classList.add('hide'));['hud','tools','side','emotes','fun'].forEach(k=>$(k).classList.remove('hide'));remake();petK='';syncPets();me.position.set((Math.random()-.5)*5,0,14);C.yaw=0;P.vy=0;fillQuests();drawQuests();hud();drawPlots();rideBtn();setBoss(Math.min(S.beat,BOSSES.length-1));
  toast('Follow the yellow arrow to your first quest!',4200);setTimeout(greet,1500);}
 function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.name==='Player'?'':S.name;$('iGrade').value=String(S.grade);document.body.classList.toggle('bigtext',S.big);
  const sw=(list,id,key)=>list.forEach((c,i)=>{const b=document.createElement('button');b.className='sw'+(c===S[key]?' on':'');b.setAttribute('aria-label',id+' '+(i+1));b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{S[key]=c;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));remake();me.userData.happy=1;};$(id).appendChild(b);});

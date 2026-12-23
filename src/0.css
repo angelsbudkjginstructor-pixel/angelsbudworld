@@ -113,3 +113,5 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
 /* phones and tablets: keep the new buttons away from JUMP and the joystick (must stay last) */
 @media (pointer:coarse){#fun{bottom:158px}#fun kbd,#hsb kbd{display:none}#rbar{top:auto;bottom:22px;width:44vw}#lk,#hsb{bottom:66px}}
+/* class / alone sign */
+#net{font-size:15px}#net.on{background:#d9f7e6;color:#0b6b3a}#net.wait{background:#ffe7c2;color:#8a4b00}#net.solo{background:#e6e9f5;color:#39406b}
