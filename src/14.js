@@ -58,7 +58,7 @@ function stepMore(r,dt){const p=me.position,dx=p.x-BB.x,dz=p.z-BB.z,d=Math.hypot
  if(r.pull>0){r.pull-=dt;p.x-=dx/d*dt*5.6;p.z-=dz/d*dt*5.6;for(let i=0;i<2;i++){const a=Math.random()*TAU,q=10+Math.random()*12;puff(BB.x+Math.cos(a)*q,.6+Math.random()*2,BB.z+Math.sin(a)*q,r.B.col,{vx:-Math.cos(a)*12,vz:-Math.sin(a)*12,g:0,life:.8,s:.28});}if(d<6.6)hurt('Too close!');}}
 
 /* ---------- 15E. DAILY GIFT + "NEW UPDATE" MESSAGES ---------- */
-const NEWS=['🏠 My Home: build and decorate your own island','🧪 Boss potions: hearts, hints, more time and power','🎆 Holiday shop with special hats and pets. Hurry, it closes!','🛋 25 things for your home, from flowers to a rocket','🏰 Grow your tent into a castle'];
+const NEWS=['🎄 Merry Christmas! It is snowing in town','🎅 Santa hat, reindeer antlers and Snow Buddy pet','🎁 A Christmas tree for your home','🎆 The New Year shop is open too','🏠 New in the last update: My Home and boss potions'];
 const DAILY=[60,100,150,200,300,400,800];
 function showNews(after){openModal('🎉 New update! Version '+CFG.version,'#c2410c');$('mBody').innerHTML='<div style="font-size:20px;font-weight:500;line-height:1.7">'+NEWS.map(n=>'⭐ '+n).join('<br>')+'</div><button class="big green" id="ok">Get my update gift: 🪙 300</button>';$('ok').onclick=()=>{S.seen=CFG.version;addCoins(300);SND.win();burst(me.position.x,me.position.y+3,me.position.z,PARTY,60,10);closeModal();if(after)after();};$('mClose').onclick=()=>$('ok')&&$('ok').click();}
 function dailyGift(){if(S.day.d===today())return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=S.day.d===ys?S.day.n%7+1:1;

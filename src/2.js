@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v8.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v9.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -24,6 +24,7 @@
    v8.0  Boss potions, My Home (own island with 4 houses and 30 items) and
          holiday items sold by date (New Year, CNY, Raya, Merdeka, Deepavali).
          EVERY YEAR: update the dates in SEASONS (section 15H).
+   v9.0  Christmas: 2 hats, Snow Buddy pet, tree for My Home, snow in town.
    HANDOVER NOTES
    - Sections: 1 CONFIG, 2 QUESTIONS, 3 SAVE, 4 GRAPHICS KIT, 5 CHARACTERS,
      6 WORLD, 7 SOUND, 8 SCREEN + SCORE, 9 QUESTION SYSTEM, 10 WINDOWS,
@@ -39,7 +40,7 @@
 (function(){
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
-const CFG={version:8,petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:9,petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -76,6 +77,7 @@ const PETS={
  blob:{n:'Blobby',r:1,b:0.25,c:0x7dea5a,c2:0xd8ffb8,ear:'ant'},
  comet:{n:'Comet Cat',r:2,b:0.4,c:0x5a3fd6,c2:0xffb8f0,ear:'tri',tail:'big'},
  phoenix:{n:'Star Phoenix',r:3,b:0.6,c:0xff4a2a,c2:0xffd23f,wing:2,beak:1,ear:'tuft',tail:'big',glow:0xff8a2a},
+ snowy:{n:'Snow Buddy',r:2,b:.5,c:0xffffff,c2:0xf0f7ff,s:1},
  sparkle:{n:'Sparkle Fox',r:2,b:.5,c:0xffb3d9,c2:0xfff3a8,ear:'tri',tail:'big',glow:0xffd23f,s:1},
  barong:{n:'Little Lion',r:2,b:.5,c:0xe5294b,c2:0xffe9a0,ear:'tuft',tail:'puff',s:1},
  ketu:{n:'Ketupat Buddy',r:2,b:.5,c:0x7ac943,c2:0xe8f5a0,box:1,s:1},

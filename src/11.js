@@ -162,7 +162,7 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
  $('bSolo').onclick=()=>{read();if(peer)try{peer.destroy();}catch(e){}S.mode='solo';enter();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};$('bTeacher').onclick=()=>{read();startTeacher();};
  const ok=f=>()=>{if(!modalOpen&&!S.paused&&!cine&&!run)f();else if(run)toast('Finish your run first!');};$('bMap').onclick=ok(openMap);$('bPets').onclick=ok(openPets);$('bSet').onclick=ok(openSettings);$('act').onclick=useAct;$('bRide').onclick=toggleRide;addEventListener('pagehide',saveNow);}
 load();setQ(2);menuInit();
-if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests
+if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,seasonsNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests
 else requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.load)document.fonts.load('600 40px Fredoka').catch(()=>{});
 })();
