@@ -147,7 +147,7 @@ function stepArrow(t){const q=S.quests[0];let show=S.mode!=='menu'&&S.mode!=='te
 
 /* ---------- 18. MAIN LOOP + MENU ---------- */
 let clock=0,last=0,fpsT=0,fpsN=0;
-function step(dt){clock+=dt;const t=clock;swayU.value=t;
+function step(dt){clock+=dt;stepLock();const t=clock;swayU.value=t;
  if(!S.paused){if(run)stepRun(dt,t);else{if(world.visible)ticks.forEach(f=>f(dt,t));stepTower(dt,t);
    if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
    if(S.mode==='teacher'){bossM.position.y+=((round.boss&&round.boss.on?0:-5.6)-bossM.position.y)*dt*2;if(bossM.userData.anim)bossM.userData.anim(t);}
@@ -164,8 +164,20 @@ addEventListener('keydown',e=>{const T=e.target.tagName;if(T==='INPUT'||T==='TEX
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;keys[k]=true;audio();if(run){if(k==='arrowleft'||k==='a')runKey('l');if(k==='arrowright'||k==='d')runKey('r');if(k===' '||k==='arrowup'||k==='w')runKey('j');return;}if(k===' ')jump();if(k==='e'||k==='enter')useAct();if(raid&&raid.sig){if(k>='1'&&k<='3')sigAnswer(+k-1);if(k==='4')usePotion('time');if(k==='5')usePotion('hint');return;}if(raid&&raid.on&&k>='1'&&k<='5'){usePotion(POTS[+k-1][0]);return;}if(home&&home.edit&&['e','r','f','z','x'].includes(k)){decoKey({z:'p',x:'n'}[k]||k);return;}if(k>='1'&&k<='5')emote(+k-1);if(k==='m')openMap();if(k==='r')toggleRide();if(k==='q')throwNow();if(k==='g')danceNow();if(k==='f')hsKey();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 document.addEventListener('click',e=>{audio();if(AC&&AC.state==='suspended')AC.resume();const b=e.target.closest&&e.target.closest('button');if(b&&!modalOpen&&S.mode!=='menu'&&S.mode!=='teacher')b.blur();});
-canvas.addEventListener('contextmenu',e=>e.preventDefault()); // right click and drag works too
-{let dr=null;canvas.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false};try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
+// CLICK TO LOOK: click the game once, then just move the mouse. Esc or right click gives the pointer back.
+// The pointer also comes back by itself for windows, boss questions and decorating, and locks again afterwards.
+const ML={auto:false,own:false,ask:0};
+const isLock=()=>document.pointerLockElement===canvas;
+const lockOk=()=>S.lock&&me&&(S.mode==='solo'||S.mode==='student')&&!modalOpen&&!S.paused&&!cine&&!run&&!(raid&&raid.sig)&&!(home&&(home.edit||home.visit));
+function askLock(){if(!canvas.requestPointerLock||isLock())return;ML.ask=clock;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}} // if the browser says no, hold and drag still works
+function freeLock(back){ML.auto=back;if(isLock()){ML.own=true;document.exitPointerLock();}}
+document.addEventListener('pointerlockchange',()=>{const on=isLock();if(on)ML.auto=false;ML.own=false;$('lockTip').classList.toggle('hide',!on);});
+document.addEventListener('mousemove',e=>{if(!isLock()||!lockOk())return;C.yaw-=clamp(e.movementX||0,-80,80)*.0026;C.pitch=clamp(C.pitch+clamp(e.movementY||0,-80,80)*.0016,.08,1.25);C.hold=Math.max(C.hold,raid&&raid.on?.5:1.2);});
+function stepLock(){const ok=lockOk();if(isLock()&&!ok)freeLock(true);else if(!isLock()&&ML.auto&&ok&&clock-ML.ask>.5)askLock();}
+canvas.addEventListener('contextmenu',e=>{e.preventDefault();freeLock(false);});
+document.addEventListener('mousedown',e=>{if(e.button===2&&isLock())freeLock(false);});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&lockOk())askLock();});
+{let dr=null;canvas.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false};if(!isLock())try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
  canvas.addEventListener('pointermove',e=>{if(!dr)return;if(run){const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(!dr.done&&(Math.abs(dx)>36||dy<-36)){dr.done=true;runKey(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):'j');}return;}C.yaw-=clamp(e.clientX-dr.x,-50,50)*.0045;C.pitch=clamp(C.pitch+clamp(e.clientY-dr.y,-50,50)*.0022,.08,1.25);C.hold=1.6;dr.x=e.clientX;dr.y=e.clientY;});
  const up=()=>{if(dr&&run&&!dr.done)runKey('j');dr=null;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>dr=null);canvas.addEventListener('wheel',e=>{C.dist=clamp(C.dist+e.deltaY*.012,6,S.mode==='teacher'?90:20);},{passive:true});
  const j=$('joy'),k=$('knob');let on=false;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-65)/48,y=(e.clientY-r.top-65)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}joy={x,y};k.style.transform=`translate(${x*34}px,${y*34}px)`;};
