@@ -74,7 +74,7 @@ function stepHs(dt){const h=hs;if(!h||!h.on)return;const p=me.position,d=Math.hy
  if(h.sk&&h.ph==='seek'){let b=null,bd=99;for(const id in remotes){if(h.all.includes(id)||h.fd.includes(id))continue;const g=remotes[id].g.position,q=Math.hypot(g.x-p.x,g.z-p.z);if(q<bd){bd=q;b=id;}}h.near=b;if(b&&bd<1.9&&h.tagT<=0&&!modalOpen){h.tagT=.3;try{conn.send({t:'tag',id:b});}catch(e){}}}}
 const hsFreeze=()=>!!(hs&&hs.on&&hs.role==='seek'&&hs.ph==='hide');
 // ----- the teacher's game keeps all of this fair -----
-function hostExtra(c,d){const p=hostPlayers[c.peer];if(!d||!p)return false;
+function hostExtra(c,d){const p=hostPlayers[c.peer];if(!d||!p)return false;if(hostLevel(d,p.name))return true;
  if(d.t==='home'){p.home=cleanHome(d);return true;}
  if(d.t==='visit'){const q=hostPlayers[String(d.id)];if(q)try{c.send({t:'vh',id:String(d.id),n:q.name,h:q.home||{lv:4,it:[]}});}catch(e){}return true;}
  if(d.t==='like'){const id=String(d.id),q=hostPlayers[id],k=d.k?1:0;if(q&&id!==c.peer){q.lk=q.lk||[0,0];q.lkd=q.lkd||{};if(!q.lkd[c.peer+k]){q.lkd[c.peer+k]=1;q.lk[k]++;try{conns[id].send({t:'liked',n:p.name,k});}catch(e){}}}return true;}
@@ -95,7 +95,7 @@ function playSnap(c,L){S.list=L;playOk=c.pl!==false;$('bSnow').classList.toggle(
  if(Array.isArray(c.bl)&&c.bl[0]!==fball.n){const b=c.bl.map((v,i)=>i===1?v:num(v));if(b[1]!==S.id&&playOk)Object.assign(fball,{x:b[2],y:b[3],z:b[4],vx:b[5],vy:b[6],vz:b[7]});fball.n=b[0]||0;}
  hsSnap(c.h);}
 function playMsg(d){if(d.t==='vh')visitHome(d);if(d.t==='liked'){const k=d.k?1:0;S.likes[k]=num(S.likes[k])+1;addCoins(20);toast((k?'⭐ ':'❤️ ')+clean(d.n,14)+(k?' says great job on your home! +20':' loves your home! +20'),4000);SND.win();}if(d.t==='got'&&hs){hs.got++;pop('FOUND!','#ffe45c');toast('You found '+clean(d.n,14)+'!',2000);SND.win();burst(me.position.x,2,me.position.z,PARTY,40,9);}}
-const rowSeen=r=>{const z=r[16];if(run)return !!(run.race&&run.race.online)&&z==='race';if(home)return z==='home'&&!!r[19]&&r[19]===home.owner+(home.in?'~in':'');if(dun)return z==='dungeon';return !['run','race','home','dungeon'].includes(z);};
+const rowSeen=r=>{const z=r[16];if(run)return !!(run.race&&run.race.online)&&z==='race';if(home)return z==='home'&&!!r[19]&&r[19]===home.owner+(home.in?'~in':'');if(dun)return z==='dungeon';if(area)return false;return !['run','race','home','dungeon','story','floor','quest','level'].includes(z);};
 function playSend(){const o={hm:home?home.owner+(home.in?'~in':''):'',rp:run&&run.race?[Math.round(run.d),r2(run.race.time),S.rc]:S.raceDone?[S.raceDone[0],r2(S.raceDone[1]),S.rc]:[0,0,-1],dg:hs&&hs.on?hs.dg:0,sn:snowC};if(fball.sent>0){o.bl=[r2(fball.x),r2(fball.y),r2(fball.z),r2(fball.vx),r2(fball.vy),r2(fball.vz),fball.k];fball.sent-=.1;}return o;}
 function stepPlay(dt){stepSnow(dt);stepHs(dt);}
 $('bDance').onclick=danceNow;$('bSnow').onclick=throwNow;
