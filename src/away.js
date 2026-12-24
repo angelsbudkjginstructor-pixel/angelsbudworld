@@ -4,7 +4,7 @@
 let goal=null;const ray=new THREE.Raycaster(),tapV=new THREE.Vector3(),tapRing=new THREE.Mesh(new THREE.RingGeometry(.55,.8,28),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));tapRing.rotation.x=-Math.PI/2;tapRing.visible=false;scene.add(tapRing);
 const scrD=(x,y,z,sx,sy)=>{tapV.set(x,y,z).project(cam);return tapV.z>1?1e9:Math.hypot((tapV.x+1)/2*innerWidth-sx,(1-tapV.y)/2*innerHeight-sy);};
 const tapOk=()=>S.tapw&&me&&(S.mode==='solo'||S.mode==='student')&&!modalOpen&&!S.paused&&!cine&&!run&&!P.fly&&!(raid&&raid.sig)&&!hsFreeze();
-function tapWalk(sx,sy){if(!tapOk())return;let T=null,b=70;
+function tapWalk(sx,sy){if(area&&area.tap&&!modalOpen&&!S.paused){area.tap(sx,sy);return;}if(!tapOk())return;let T=null,b=70;
  orbs.forEach(o=>{const y=(o.g.position.y||0);[1.2,3].forEach(h=>{const d=scrD(o.x,y+h,o.z,sx,sy);if(d<b){b=d;T={x:o.x,z:o.z,y:0,stop:.2};}});});
  if(!T){b=55;inter.forEach(n=>{const q=me.position;if(Math.hypot(n.x-q.x,n.z-q.z)>70||!n.label())return;const d=scrD(n.x,1.4,n.z,sx,sy);if(d<b){b=d;T={x:n.x,z:n.z,stop:Math.max(.5,n.r*.6)};}});}
  if(!T){ray.setFromCamera({x:sx/innerWidth*2-1,y:1-sy/innerHeight*2},cam);const o=ray.ray.origin,d=ray.ray.direction;for(let t=2;t<95;t+=.35){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t,g=groundAt(x,z,y+.35);if(g&&g.y>=y-.35){T={x,z,y:g.y,stop:.35};break;}}}

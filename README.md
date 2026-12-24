@@ -5,7 +5,7 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 
 **Play:** https://angelsbudkjginstructor-pixel.github.io/angelsbudworld/
 
-**In the game:** Story Chapters 1 and 2, Endless Quest, Star Road, Falling Floor, 11 mini-games, a power for every pet, Lost Temple, Sky Tower, Brain Run, Boss Raid (10 bosses, 3 levels), Egg Island, Garden, Arcade, My Home, rides, boss potions, holiday items, hidden chests and surprise events.
+**In the game:** a full story in 3 chapters, Endless Quest, Star Road, Falling Floor, 11 mini-games, a power for every pet, Lost Temple, Sky Tower, Brain Run, Boss Raid (10 bosses, 3 levels), Egg Island, Garden, Arcade, My Home, rides, boss potions, holiday items, hidden chests and surprise events.
 
 ## For teachers
 1. Open the teacher link (ask Teacher Hafifi for it), type the PIN and tap **Open a room**.
