@@ -94,4 +94,4 @@ function stepQuest(dt,t){const a=area,p=me.position;{const dx=p.x-QX,dz=p.z,d=Ma
  if(a.rock>0){a.rock-=dt*(calm()?.6:1)*a.slow;if(a.rock<=0){a.rock=Math.max(1,2.5-a.n*.06);addRock(a,clamp(p.x+(Math.random()-.5)*3,QX-11,QX+11),clamp(p.z+(Math.random()-.5)*3,-11,11));if(a.n>7)addRock(a,QX+(Math.random()-.5)*18,(Math.random()-.5)*18);}}
  if(a.wave>0){a.wave-=dt*(calm()?.6:1);if(a.wave<=0){a.wave=Math.max(3,5.5-a.n*.1);const k=a.hz.find(q=>q.king);if(k)addRing(a,k.g.position.x,k.g.position.z);}}
  if(a.st)a.st=a.st.filter(g=>{g.rotation.y+=dt*3;g.position.y=1.4+Math.sin(t*3+g.position.x)*.2;if(Math.hypot(p.x-g.position.x,p.z-g.position.z)>1.7||p.y>3)return true;burst(g.position.x,1.4,g.position.z,[0xffe27a,0xffffff],18,7);SND.coin();drop(g);a.prog=1-(a.st.length-1)/a.tot;a.draw();if(a.st.length===1)a.fin=1;return false;});if(a.fin){a.fin=0;a.st=null;roomDone();}}
-function stepCore(dt){stepSky(dt);}
+function stepCore(dt){stepSky(dt);stepCalm(dt);}

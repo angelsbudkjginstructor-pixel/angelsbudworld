@@ -48,7 +48,7 @@ ticks.push((dt,t)=>{const b=fball,p=me&&S.mode!=='teacher'&&S.mode!=='menu'?me.p
 // ----- SNOWBALLS -----
 const snow=[];let snowC=0,snowT=0;
 function throwSnow(g,own){const a=g.rotation.y,m=mesh(sph(.26,10),0xffffff,g.position.x+Math.sin(a)*.8,g.position.y+2,g.position.z+Math.cos(a)*.8,scene);snow.push({m,vx:Math.sin(a)*18,vz:Math.cos(a)*18,vy:4.5,l:2,own});}
-function throwNow(){if(!me||!playOk||S.paused||modalOpen||run||raid||dun||area||(hs&&hs.on)||(home&&home.edit)||clock-snowT<.45)return;snowT=clock;snowC++;throwSnow(me,true);me.userData.arms[1].rotation.x=-2.6;SND.jump();}
+function throwNow(){if(!me||!playOk||S.paused||modalOpen||run||raid||dun||area||calmZ||(hs&&hs.on)||(home&&home.edit)||clock-snowT<.45)return;snowT=clock;snowC++;throwSnow(me,true);me.userData.arms[1].rotation.x=-2.6;SND.jump();}
 function stepSnow(dt){for(let i=snow.length-1;i>=0;i--){const s=snow[i],q=s.m.position;s.l-=dt;s.vy-=14*dt;q.x+=s.vx*dt;q.y+=s.vy*dt;q.z+=s.vz*dt;let hit=q.y<.1&&!!groundAt(q.x,q.z,1)||s.l<=0;
   if(s.own){for(const id in remotes){const g=remotes[id].g.position;if(Math.hypot(g.x-q.x,g.z-q.z)<1&&Math.abs(g.y+1.6-q.y)<1.8){hit=true;pop('Splat!','#bfeaff');}}if(playOk&&Math.hypot(fball.x-q.x,fball.z-q.z)<1&&Math.abs(fball.y-q.y)<1){fball.vx+=s.vx*.4;fball.vz+=s.vz*.4;fball.vy+=2;fball.k++;fball.sent=.7;hit=true;}}
   else if(me&&Math.hypot(me.position.x-q.x,me.position.z-q.z)<1.05&&Math.abs(me.position.y+1.6-q.y)<1.8){hit=true;me.userData.happy=2;me.userData.sq=.6;pop('Splat!','#bfeaff');}

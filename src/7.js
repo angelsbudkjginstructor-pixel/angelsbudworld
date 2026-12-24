@@ -17,7 +17,7 @@ function island(k,top,top2,rock){const P=PLACES[k],r=P.r,seed=P.x*.13+P.z*.7,a=l
  let k2=new THREE.CylinderGeometry(r*.97,r*.06,r*1.15,26,6,true);const kp=k2.attributes.position;
  for(let i=0;i<kp.count;i++){const y=kp.getY(i)/(r*1.15)+.5,x=kp.getX(i),z=kp.getZ(i),an=Math.atan2(z,x);const f=(y>.99?1:(.62+.38*y)*(1+.2*Math.sin(an*5+seed+y*4)+.13*Math.sin(an*11-y*9)));kp.setXYZ(i,x*f,kp.getY(i),z*f);}
  k2=k2.toNonIndexed();k2.computeVertexNormals();mesh(k2,rock,P.x,-1.2-r*.575,P.z,world,false);disc(P.x,0,P.z,r-.2);}
-island('hub',0x7ddc5a,0x55c251,0x9a7a68);island('garden',0x9be15d,0x6fcb4e,0xa9805f);island('eggs',0xffb6d5,0xf48fbd,0x9b7bb8);island('tower',0x6ff0d0,0x37cbb6,0x5c78b5);island('temple',0xf0d28a,0xe2b968,0xa8763f);island('boss',0x7a78b8,0x5d5a9c,0x46407a);
+island('hub',0x7ddc5a,0x55c251,0x9a7a68);island('garden',0x9be15d,0x6fcb4e,0xa9805f);island('eggs',0xffb6d5,0xf48fbd,0x9b7bb8);island('tower',0x6ff0d0,0x37cbb6,0x5c78b5);island('temple',0xf0d28a,0xe2b968,0xa8763f);island('boss',0x7a78b8,0x5d5a9c,0x46407a);island('calm',0xbfe6c4,0x9fd6b6,0x8f86b0);
 // bridges join the edge of the town to every island
 function bridge(k,col){const P=PLACES[k],L=Math.hypot(P.x,P.z),dx=P.x/L,dz=P.z/L,a=26,b=L-P.r+1,len=b-a,m=(a+b)/2,yaw=Math.atan2(dx,dz);
  slab(dx*m,.02,dz*m,2.3,len/2+.5,yaw);const g=new THREE.Group();g.position.set(dx*m,0,dz*m);g.rotation.y=yaw;world.add(g);const n=Math.round(len/1.25),pl=[];
@@ -27,7 +27,7 @@ function bridge(k,col){const P=PLACES[k],L=Math.hypot(P.x,P.z),dx=P.x/L,dz=P.z/L
  const ar=new THREE.Group();ar.position.set(dx*24.6,0,dz*24.6);ar.rotation.y=yaw;world.add(ar);[-1,1].forEach(s=>mesh(cyl(.35,.42,5,14),col,s*3.1,2.5,0,ar));mesh(rbox(7.6,.8,.8,.3),col,0,5.2,0,ar);
  const l=label(P.name,'#'+col.toString(16).padStart(6,'0'),6.4);l.position.set(dx*24.6,7.1,dz*24.6);world.add(l);
  const pt=mesh(new THREE.PlaneGeometry(4,17),0xf6dfae,dx*17,.035,dz*17,world,false);pt.rotation.set(-Math.PI/2,0,yaw);pt.receiveShadow=true;}
-bridge('garden',0x2f9e44);bridge('eggs',0xd6336c);bridge('tower',0x0c8599);bridge('boss',0x7048e8);bridge('temple',0xb87400);
+bridge('garden',0x2f9e44);bridge('eggs',0xd6336c);bridge('tower',0x0c8599);bridge('boss',0x7048e8);bridge('temple',0xb87400);bridge('calm',0x3f7f86);
 {const pz=mesh(cyl(10,10,.1,48),0xf6dfae,0,.02,0,world,false);pz.receiveShadow=true;mesh(new THREE.RingGeometry(8.6,9.2,48),0xe2b877,0,.09,0,world,false).rotation.x=-Math.PI/2;}
 // fountain
 mesh(cyl(3.1,3.4,.9,32),0xe8ecf8,0,.45,0,world);mesh(cyl(2.7,2.7,.2,32),M(0x39c6ff,{glow:.35}),0,.86,0,world,false);mesh(cyl(.35,.5,2.4,12),0xe8ecf8,0,1.6,0,world);mesh(cyl(1.3,.5,.45,24),0xe8ecf8,0,2.8,0,world);walls.push({x:0,z:0,r:3.5,y:3});
@@ -39,9 +39,9 @@ const free=(x,z,k)=>{const P=PLACES[k],gx=x-P.x,gz=z-P.z;if(k==='eggs'&&Math.hyp
  const L=Math.hypot(P.x,P.z),al=-(gx*P.x+gz*P.z)/L,off=Math.abs(gx*P.z-gz*P.x)/L;return !(al>0&&off<4);};
 function scatter(k,n,a,b,f){const P=PLACES[k];for(let i=0,t=0;i<n&&t<n*20;t++){const an=Math.random()*TAU,r=a+Math.sqrt(Math.random())*(b-a),x=P.x+Math.cos(an)*r,z=P.z+Math.sin(an)*r;if(!free(x,z,k))continue;f(x,z);i++;}}
 const GR=[0x49b84c,0x5ccc55,0x3fa84a,0x74d65a],PK=[0xff8fc0,0xffa9d0,0xf76fae],TL=[0x23b8a6,0x3fd6c0,0x159a94];
-scatter('hub',15,20,25,(x,z)=>tree(x,z,.9+Math.random()*.5,GR));scatter('garden',9,15.5,17.5,(x,z)=>tree(x,z,.8+Math.random()*.3,GR));scatter('eggs',11,14.5,17.5,(x,z)=>tree(x,z,.8+Math.random()*.5,PK));scatter('temple',9,14.5,18.5,(x,z)=>tree(x,z,.8+Math.random()*.4,[0x5fae3f,0x86c94b,0x3f9b4a]));scatter('tower',9,17,19.5,(x,z)=>tree(x,z,.8+Math.random()*.4,TL));
-[['hub',620,10.5,26],['garden',260,11,18.4],['tower',260,6,20]].forEach(q=>scatter(q[0],q[1],q[2],q[3],(x,z)=>tufts.push([x,0,z,[.8+Math.random()*.5,.6+Math.random()*.8,1],pick(q[0]==='tower'?[0x7ff5de,0x56e0c8]:[0xa5f07c,0x8be86a,0xbdf58f]),Math.random()*6])));
-[['hub',110,10.5,26],['garden',50,12,18],['eggs',70,9,18]].forEach(q=>scatter(q[0],q[1],q[2],q[3],(x,z)=>{const c=pick([0xffffff,0xffd43b,0xff6b9d,0xb197fc,0x74c0fc]);for(let i=0;i<5;i++){const a=i/5*TAU;blooms.push([x+Math.cos(a)*.15,.36,z+Math.sin(a)*.15,.13,c]);}blooms.push([x,.4,z,.1,0xffc21a]);tufts.push([x,0,z,[.35,.65,.35],0x3fa84a,0]);}));
+scatter('hub',15,20,25,(x,z)=>tree(x,z,.9+Math.random()*.5,GR));scatter('garden',9,15.5,17.5,(x,z)=>tree(x,z,.8+Math.random()*.3,GR));scatter('eggs',11,14.5,17.5,(x,z)=>tree(x,z,.8+Math.random()*.5,PK));scatter('temple',9,14.5,18.5,(x,z)=>tree(x,z,.8+Math.random()*.4,[0x5fae3f,0x86c94b,0x3f9b4a]));scatter('tower',9,17,19.5,(x,z)=>tree(x,z,.8+Math.random()*.4,TL));scatter('calm',7,16.6,17.8,(x,z)=>tree(x,z,.7+Math.random()*.25,[0xc9b8ff,0xffc4dc,0xb5d8f7]));
+[['hub',620,10.5,26],['garden',260,11,18.4],['tower',260,6,20],['calm',150,7,18]].forEach(q=>scatter(q[0],q[1],q[2],q[3],(x,z)=>tufts.push([x,0,z,[.8+Math.random()*.5,.6+Math.random()*.8,1],pick(q[0]==='tower'?[0x7ff5de,0x56e0c8]:[0xa5f07c,0x8be86a,0xbdf58f]),Math.random()*6])));
+[['hub',110,10.5,26],['garden',50,12,18],['eggs',70,9,18],['calm',46,7,18]].forEach(q=>scatter(q[0],q[1],q[2],q[3],(x,z)=>{const c=pick([0xffffff,0xffd43b,0xff6b9d,0xb197fc,0x74c0fc]);for(let i=0;i<5;i++){const a=i/5*TAU;blooms.push([x+Math.cos(a)*.15,.36,z+Math.sin(a)*.15,.13,c]);}blooms.push([x,.4,z,.1,0xffc21a]);tufts.push([x,0,z,[.35,.65,.35],0x3fa84a,0]);}));
 inst(cyl(.28,.42,2.4,9),M(0x9c6644),trunks,true);// leaves close to the camera become see-through, so trees never block the view
 const leafM=M(0xffffff,{two:1});leafM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n float cd=length(vViewPosition); if(cd<13.&&fract(sin(dot(floor(gl_FragCoord.xy/2.),vec2(12.9,78.2)))*43758.5)>(cd-7.)/6.)discard;');};
 inst(sph(1,20),leafM,leaves,true);inst(G('tuft',()=>{const g=new THREE.ConeGeometry(.13,.55,3);g.translate(0,.27,0);return g;}),grassMat(),tufts);inst(sph(1,8),M(0xffffff,{a:.999}),blooms);
@@ -82,8 +82,8 @@ const SND={ok:()=>seq([523,659,784,1047].map(f=>f*Math.pow(1.06,Math.min(S.combo
 const SONG={hub:[104,[[60,64,67,71],[57,60,64,67],[65,69,72,76],[67,71,74,77]]],run:[138,[[62,65,69,72],[58,62,65,69],[65,69,72,76],[60,64,67,72]]],temple:[118,[[57,60,64,69],[55,59,62,67],[53,57,60,65],[52,56,59,64]]],boss:[146,[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,56,59,62]]]};
 let mNext=0,mStep=0;const mf=n=>440*Math.pow(2,(n-69)/12);
 setInterval(()=>{if(!AC||muted()||S.tSnd||!S.music||AC.state!=='running'||document.hidden||S.mode==='teacher'||S.paused)return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
- while(mNext<AC.currentTime+.4){const s=SONG[run?'run':dun||area?'temple':raid&&raid.on?'boss':'hub'],ch=s[1][Math.floor(mStep/16)%4],k=mStep%16,b=60/(s[0]+(raid&&raid.on?raid.k*7:0))/4;
-  if(k%4===0)tone(mf(ch[0]-24+(k===12?7:0)),mNext,b*3.4,'triangle',.075);if([0,3,6,8,11,14].includes(k))tone(mf(ch[(k*3+Math.floor(mStep/16))%4]+12),mNext,b*2.4,'sine',.036);if(s!==SONG.hub&&k%4===2)tone(5200,mNext,.03,'square',.008);
+ while(mNext<AC.currentTime+.4){const s=SONG[run?'run':dun||area?'temple':raid&&raid.on?'boss':calmZ?'calm':'hub'],ch=s[1][Math.floor(mStep/16)%4],k=mStep%16,b=60/(s[0]+(raid&&raid.on?raid.k*7:0))/4;
+  if(k%4===0)tone(mf(ch[0]-24+(k===12?7:0)),mNext,b*3.4,'triangle',.075);if([0,3,6,8,11,14].includes(k))tone(mf(ch[(k*3+Math.floor(mStep/16))%4]+12),mNext,b*2.4,'sine',.036);if(s!==SONG.hub&&s!==SONG.calm&&k%4===2)tone(5200,mNext,.03,'square',.008);
   mStep++;mNext+=b;}},120);
 function speak(text,subj){try{if(muted()||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/_+/g,' blank '));u.lang=subj==='bm'?'ms-MY':'en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
 

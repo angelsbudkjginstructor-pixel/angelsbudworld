@@ -84,7 +84,7 @@ const chests=CHESTS.map((q,i)=>{const Q=PLACES[q[0]],x=Q.x+q[1],z=Q.z+q[2],g=new
 ticks.push(dt=>{if(S.chest.d!==today())S.chest={d:today(),got:[]};chests.forEach(c=>{const o=S.chest.got.includes(c.i);c.l.rotation.x+=((o?-1.8:0)-c.l.rotation.x)*Math.min(1,dt*6);c.h.visible=!o;});});
 // surprise events while students explore
 let ev=null,evT=70;const drops=[];
-const busy=()=>modalOpen||(hs&&hs.on)||run||dun||home||raid||orbC||tw.cp||cine||area||P.fly||S.mode==='menu'||S.mode==='teacher';
+const busy=()=>modalOpen||(hs&&hs.on)||run||dun||home||raid||orbC||tw.cp||cine||area||calmZ||P.fly||S.mode==='menu'||S.mode==='teacher';
 function stepEvents(dt,t){const p=me.position;if(!ev){if(!busy())evT-=dt;if(evT<=0){evT=95;const k=evPick();ev={k,t:k==='slime'?35:22};SND.lvl();evStart(ev);
    if(k==='rain')toast('Coin rain! Catch them all!',3000);if(k==='moon')toast('Moon jump party! Jump super high!',3000);
    if(k==='slime'){ev.g=makeSlime(0xffc21a);const h=halo(0xffe27a,5,.6);h.position.y=1;ev.g.add(h);const a=Math.random()*TAU;ev.g.position.set(p.x+Math.cos(a)*7,0,p.z+Math.sin(a)*7);if(!groundAt(ev.g.position.x,ev.g.position.z,1))ev.g.position.set(0,0,9);world.add(ev.g);toast('A golden slime! Catch it!',3000);}}}

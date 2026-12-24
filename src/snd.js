@@ -3,7 +3,7 @@
 // S.tSnd is set by the teacher: 0 = all sound, 1 = quiet (no music, soft effects), 2 = silent
 function muted(){return S.mute||S.tSnd===2;}
 const SNDN=['All sound','Quiet','Silent'];
-function setVol(){if(volG)volG.gain.value=S.tSnd===1?.4:1;if(S.tSnd===2)try{speechSynthesis.cancel();}catch(e){}}
+function setVol(){if(volG)volG.gain.value=S.tSnd===1?.4:calmZ?.65:1;if(S.tSnd===2)try{speechSynthesis.cancel();}catch(e){}}
 let nBuf=null;
 // noise: hiss, crash, wind. d = seconds, a -> b = how bright it starts and ends, v = volume, w = wait
 function noise(d,a,b,v,kind,w,q){if(!nBuf||nBuf.sampleRate!==AC.sampleRate){nBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const c=nBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
