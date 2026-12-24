@@ -29,8 +29,8 @@ function pickQ(subj,grade){const again=missQ(subj);if(again)return again; // now
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
  owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:4,own:[0,4],it:[],up:{},w:0,f:0,ow:[]},hg:'',tot:{r:0,cb:0,h:0,d:0,ds:''},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,lock:true,tapw:true,brk:30,miss:[],big:false,read:false,
- combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','hg','tot','likes','goals','quests','qn','subj','calm','mute','music','big','read','lock','tapw','brk','miss','ride','rides','relics','temple','chest'];
+ combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},hd:{d:'',got:[]},story:{s:0,n:0,done:0,on:1},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','hg','tot','likes','goals','quests','qn','subj','calm','mute','music','big','read','lock','tapw','brk','miss','ride','rides','relics','temple','chest','hd','story'];
 function load(){try{
  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};let j=rd('abw3');if(!j||typeof j!=='object')j=rd('abw3_backup');else try{localStorage.setItem('abw3_backup',JSON.stringify(j));}catch(e){} // a second copy, used if the first one is missing or broken
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -45,6 +45,7 @@ function load(){try{
  S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,BOSSES.length);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.med=BOSSES.map((b,i)=>Math.max(clamp(num(S.med[i])|0,0,3),i<S.beat?1:0));
  [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.likes=[num(S.likes[0]),num(S.likes[1])];S.goals={d:String(S.goals.d),n:num(S.goals.n)};{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home=fixHome(S.home,left);}S.miss=fixMiss(S.miss);if(!BRKS.includes(S.brk))S.brk=30;S.hg=String(S.hg);S.tot={r:num(S.tot.r),cb:num(S.tot.cb),h:num(S.tot.h),d:num(S.tot.d),ds:String(S.tot.ds)};if(!('tot' in j))S.tot.r=Math.min(300,Math.floor(S.xp/25)); // older saves: a fair guess of the right answers so far
  S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
+ S.hd={d:String(S.hd.d),got:Array.isArray(S.hd.got)?S.hd.got.filter(x=>typeof x==='string').slice(0,60):[]};S.story={s:clamp(num(S.story.s)|0,0,8),n:clamp(num(S.story.n)|0,0,4),done:num(S.story.done)?1:0,on:num(S.story.on)?1:0};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
 }catch(e){}}
@@ -55,9 +56,9 @@ function saveNow(){if(noSave)return;try{const o={};KEEP.forEach(k=>o[k]=S[k]);lo
 const QUESTS={ans:['Answer 6 questions correctly',6,60,'tower'],tower:['Clear 3 Sky Tower levels',3,80,'tower'],run:['Finish a Brain Run',1,60,'run'],hatch:['Hatch a pet egg',1,40,'eggs'],
  plant:['Plant 2 seeds',2,30,'garden'],harvest:['Harvest 2 plants',2,70,'garden'],boss:['Beat the boss',1,120,'boss'],temple:['Finish the Lost Temple',1,120,'temple'],hard:['Beat a boss on Hard',1,400,'boss'],boss3:['Beat 3 bosses',3,300,'boss'],chest:['Find 2 hidden chests',2,60,null],coin:['Collect 15 gold coins',15,40,'hub'],combo:['Get a 4 combo',4,70,'run'],arcade:['Play 1 arcade game',1,40,'arcade']};
 const QORDER=['hatch','temple','run','tower','chest','plant','boss','coin','harvest','boss3','combo','arcade','hard','ans'];
-const qPrize=Q=>Math.round(Q[2]*Math.min(5,1+.25*Math.floor(S.qn/QORDER.length)));
+const qPrize=Q=>Math.round(Q[2]*Math.min(5,1+.25*Math.floor(S.qn/QORDER.length))*(1+pow('quest')));
 const effGrade=()=>S.tGrade||S.grade, calm=()=>S.calm||S.tCalm, levelOf=xp=>1+Math.floor(Math.sqrt(xp/40));
-const petBonus=()=>Math.min(CFG.petCap,S.eq.reduce((t,k)=>t+PETS[k].b*(1+.15*(S.pets[k]-1)),0)+.05*S.relics.length);
+const petBonus=()=>Math.min(CFG.petCap,S.eq.reduce((t,k)=>t+PETS[k].b*(1+.15*(S.pets[k]-1)),0)+.05*S.relics.length)+pow('coin');
 
 
 /* ---------- 4. GRAPHICS KIT ---------- */

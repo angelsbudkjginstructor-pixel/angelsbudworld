@@ -82,7 +82,7 @@ const SND={ok:()=>seq([523,659,784,1047].map(f=>f*Math.pow(1.06,Math.min(S.combo
 const SONG={hub:[104,[[60,64,67,71],[57,60,64,67],[65,69,72,76],[67,71,74,77]]],run:[138,[[62,65,69,72],[58,62,65,69],[65,69,72,76],[60,64,67,72]]],temple:[118,[[57,60,64,69],[55,59,62,67],[53,57,60,65],[52,56,59,64]]],boss:[146,[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,56,59,62]]]};
 let mNext=0,mStep=0;const mf=n=>440*Math.pow(2,(n-69)/12);
 setInterval(()=>{if(!AC||muted()||S.tSnd||!S.music||AC.state!=='running'||document.hidden||S.mode==='teacher'||S.paused)return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
- while(mNext<AC.currentTime+.4){const s=SONG[run?'run':dun?'temple':raid&&raid.on?'boss':'hub'],ch=s[1][Math.floor(mStep/16)%4],k=mStep%16,b=60/(s[0]+(raid&&raid.on?raid.k*7:0))/4;
+ while(mNext<AC.currentTime+.4){const s=SONG[run?'run':dun||area?'temple':raid&&raid.on?'boss':'hub'],ch=s[1][Math.floor(mStep/16)%4],k=mStep%16,b=60/(s[0]+(raid&&raid.on?raid.k*7:0))/4;
   if(k%4===0)tone(mf(ch[0]-24+(k===12?7:0)),mNext,b*3.4,'triangle',.075);if([0,3,6,8,11,14].includes(k))tone(mf(ch[(k*3+Math.floor(mStep/16))%4]+12),mNext,b*2.4,'sine',.036);if(s!==SONG.hub&&k%4===2)tone(5200,mNext,.03,'square',.008);
   mStep++;mNext+=b;}},120);
 function speak(text,subj){try{if(muted()||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/_+/g,' blank '));u.lang=subj==='bm'?'ms-MY':'en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
@@ -97,11 +97,11 @@ function addCoins(n){S.coins+=Math.round(n);save();hud();}
 function addScore(n,bonus){ // bonus = coins only, no round stars
  const l=levelOf(S.xp),c=Math.round(n*(1+petBonus()));S.coins+=c;S.xp+=n*(1+pow('xp'));if(S.roundOn&&!bonus)S.roundScore+=n;pop('+'+c+' 🪙','#ffe27a');
  if(levelOf(S.xp)>l){SND.lvl();S.coins+=25;toast('Level '+levelOf(S.xp)+'! +25 coins',2600);if(me&&!run){me.userData.happy=2;burst(me.position.x,me.position.y+3,me.position.z,PARTY,40,9);}}save();hud();}
-function answered(subj,ok){const i=SUBJ.indexOf(subj);if(i>=0)S.st[i*2+(ok?0:1)]++;if(ok){SND.ok();qAdd('ans',1);S.tot.r++;}else{SND.no();S.combo=0;}hud();}
+function answered(subj,ok){const i=SUBJ.indexOf(subj);if(i>=0)S.st[i*2+(ok?0:1)]++;if(ok){SND.ok();for(const k in skCd)skCd[k]-=8;qAdd('ans',1);S.tot.r++;}else{SND.no();if(S.guard){S.guard=false;pop('COMBO SAVED!','#8dffb8');}else S.combo=0;}hud();}
 function reward(subj,first){if(first){S.combo++;S.tot.cb=Math.max(S.tot.cb,S.combo);if(S.combo%5===0&&pow('rain')){addCoins(40);pop('COIN RAIN! +40','#ffe45c');if(me&&!run)for(let i=0;i<26;i++)puff(me.position.x+(Math.random()-.5)*6,me.position.y+6+Math.random()*3,me.position.z+(Math.random()-.5)*6,0xffd23f,{vy:-3,g:5,life:1.4,s:.3});}if(S.combo>=4)qAdd('combo',4,true);}answered(subj,true);addScore(10+Math.min(S.combo,10)*2);if(S.combo>=3)pop(S.combo+' combo!','#ff9f5a');if(me)me.userData.happy=1.4;}
 // quests
 function fillQuests(){while(S.quests.length<3){let k,t=0;do{k=QORDER[S.qn%QORDER.length];S.qn++;}while(S.quests.some(q=>q.k===k)&&++t<20);S.quests.push({k,n:0});}}
-function drawQuests(){$('side').innerHTML=S.quests.map((q,i)=>{const Q=QUESTS[q.k];return `<div class="qst${i?'':' first'}">${Q[0]} <b>${Math.min(q.n,Q[1])}/${Q[1]}</b> · 🪙${qPrize(Q)}<u><i style="width:${100*Math.min(1,q.n/Q[1])}%"></i></u></div>`;}).join('');}
+function drawQuests(){$('side').innerHTML=storyCard()+S.quests.map((q,i)=>{const Q=QUESTS[q.k];return `<div class="qst${i||(S.story.on&&S.story.s<8)?'':' first'}">${Q[0]} <b>${Math.min(q.n,Q[1])}/${Q[1]}</b> · 🪙${qPrize(Q)}<u><i style="width:${100*Math.min(1,q.n/Q[1])}%"></i></u></div>`;}).join('');}
 function qAdd(k,n,set){let hit=false;S.quests.forEach(q=>{if(q.k!==k)return;q.n=set?Math.max(q.n,n):q.n+n;hit=true;});if(!hit)return;
  const done=S.quests.filter(q=>q.n>=QUESTS[q.k][1]);S.quests=S.quests.filter(q=>q.n<QUESTS[q.k][1]);done.forEach(q=>{const Q=QUESTS[q.k];const pz=qPrize(Q);addCoins(pz);setTimeout(()=>{toast('Quest done: '+Q[0]+'. +'+pz+' coins',3000);SND.win();},700);});fillQuests();drawQuests();save();}
 
@@ -119,7 +119,7 @@ function tryAns(i){ // the player touched answer i. Returns true if correct.
 function clearOrbs(){orbs.forEach(o=>drop(o.g));orbs=[];orbC=null;}
 // "dir" puts the three orbs side by side in that direction and turns the camera to them
 function askOrbs(x,z,r,onRight,onWrong,rot,quiet,dir){clearOrbs();setQ2(newQ());orbC={x,z,r,onRight,onWrong,quiet};
- Qn.opts.forEach((o,i)=>{const a=dir===undefined?(rot||0)+i/3*TAU:dir+(i-1)*.62,g=new THREE.Group();g.position.set(x+Math.cos(a)*r,0,z+Math.sin(a)*r);(dun?dunG:world).add(g);mesh(sph(.85,20),M(ABC3[i],{glow:.35}),0,1.6,0,g);const h=halo(ABC3[i],5,.55);h.position.y=1.6;g.add(h);
+ Qn.opts.forEach((o,i)=>{const a=dir===undefined?(rot||0)+i/3*TAU:dir+(i-1)*.62,g=new THREE.Group();g.position.set(x+Math.cos(a)*r,0,z+Math.sin(a)*r);(dun?dunG:area?area.g:world).add(g);mesh(sph(.85,20),M(ABC3[i],{glow:.35}),0,1.6,0,g);const h=halo(ABC3[i],5,.55);h.position.y=1.6;g.add(h);
   const ring=new THREE.Mesh(G('oring',()=>new THREE.RingGeometry(1.3,1.7,32)),glowM(ABC3[i],.8));ring.rotation.x=-Math.PI/2;ring.position.y=.12;g.add(ring);const bm=new THREE.Mesh(G('beam',()=>new THREE.CylinderGeometry(.55,.9,9,16,1,true)),glowM(ABC3[i],.16));bm.position.y=4.5;g.add(bm);
   const l=label(o.t,ABC[i],5.2,'ABC'[i]);l.position.y=4;g.add(l);orbs.push({g,i,x:g.position.x,z:g.position.z});burst(g.position.x,1.6,g.position.z,ABC3[i],8,4);});if(dir!==undefined){C.yaw=Math.atan2(-Math.cos(dir),-Math.sin(dir));C.hold=2.5;}SND.pop();}
 function stepOrbs(t){if(!orbC)return;const p=me.position;for(const o of orbs){o.g.children[0].position.y=1.6+Math.sin(t*3+o.i)*.18;

@@ -9,7 +9,7 @@ let run=null;const LANE=4.1,GAP=84,runLen=CFG.runGates*GAP+70;
  for(let i=0;i<46;i++){const s=i%2?1:-1;hl.push([s*(34+Math.random()*50),-16,40-i*L/46,[16+Math.random()*12,18+Math.random()*16,20],pick([0x3b2fa8,0x5a3fd6,0x7a45d8])]);}
  [[G('octa',()=>new THREE.OctahedronGeometry(1)),M(0xffffff,{glow:.12}),cr],[sph(1,18),M(0xffffff),hl]].forEach(q=>{const m=inst(q[0],q[1],q[2]);world.remove(m);runG.add(m);});
  for(let i=0;i<Math.floor(runLen/42);i++){const a=mesh(tor(9.5,.28,Math.PI),M([0x30e0ff,0xff4f8a,0xffc21a][i%3],{glow:.8}),0,0,-20-i*42,runG,false);a.scale.y=1.05;}}
-function startRun(race){if(run||dun||S.paused)return;race=race&&race.bots?race:null; // race = class race (section 15J)
+function startRun(race){if(run||dun||area||S.paused)return;race=race&&race.bots?race:null; // race = class race (section 15J)
  rideOff();clearOrbs();towerReset();world.visible=false;runG.visible=true;S.zone='run';
  skyU.top.value.set(0x1a1160);skyU.mid.value.set(0xff7ac0);skyU.low.value.set(0x5a2fa8);skyU.star.value=1;scene.fog.color.copy(lin(0xc06ad0));scene.fog.near=60;scene.fog.far=230;
  const R=run={race,d:0,lane:1,x:0,y:0,vy:0,slow:0,i:0,ok:0,co:0,items:[],gates:[],end:0,wait:false,g:new THREE.Group(),cnt:3.2,go:false};runG.add(R.g);
@@ -33,4 +33,4 @@ function stepRun(dt,t){const R=run;if(R.end){R.end+=dt;}else if(!R.go){const o=M
   openModal('Brain Run finished','#c2410c');$('mBody').innerHTML=`<div class="q" style="font-size:54px;margin:0">${'⭐'.repeat(st)}</div><div class="q">${R.ok} of ${CFG.runGates} gates correct<br>🪙 ${R.co} coins on the road, +${b} bonus</div><div class="row" style="flex-wrap:nowrap"><button class="big green" id="ag">Run again</button><button class="big plain" id="ok">Back to town</button></div>`;$('ok').onclick=closeModal;$('ag').onclick=()=>{closeModal();startRun();};}}
 function endRun(){if(!run)return;if(run.race){run.race.bots.forEach(b=>drop(b.g));$('rbar').classList.add('hide');document.body.classList.remove('race');}drop(run.g);run=null;world.visible=true;runG.visible=false;S.zone='hub';hideQ();$('act').classList.add('hide');skyU.top.value.set(0x2f8dff);skyU.mid.value.set(0xbfe6ff);skyU.low.value.set(0xeef8ff);skyU.star.value=0;scene.fog.color.copy(lin(0xbfe6ff));scene.fog.near=110;scene.fog.far=380;me.position.set(-7,.1,-13.5);P.vy=0;C.snap=true;}
 
-function leaveAll(){if(run)endRun();endDun();endHome();rideOff();clearOrbs();towerReset();stopRaid();hideQ();P.fly=null;}
+function leaveAll(){if(run)endRun();endDun();endArea();endHome();rideOff();clearOrbs();towerReset();stopRaid();hideQ();P.fly=null;}

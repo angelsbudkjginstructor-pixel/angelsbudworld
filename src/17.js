@@ -4,7 +4,7 @@ S.list=[]; // newest list of everyone in the class room (sent by the teacher's g
 const others=()=>S.list.filter(r=>r[0]!==S.id);
 // ----- CLASS RACE: Brain Run, but everyone at the same time. Right answer = speed boost -----
 const BOTS=[['Robo Rabbit',0xff8fc8,1],['Turbo Turtle',0x1fc97a,0],['Super Sotong',0xa855f7,3]],PLACE=[150,100,75],placeC=n=>PLACE[n-1]||50;
-function startRace(online){if(raid)stopRaid();if(home)endHome();if(dun)endDun();if(run)endRun();closeModal();startRun({online,boost:0,bots:[],time:0,t0:0});if(!run||!run.race)return;
+function startRace(online){if(raid)stopRaid();if(home)endHome();if(dun)endDun();endArea();if(run)endRun();closeModal();startRun({online,boost:0,bots:[],time:0,t0:0});if(!run||!run.race)return;
  if(!online)run.race.bots=BOTS.map((q,i)=>{const g=makeAvatar({name:q[0],color:q[1],skin:0xb8c4dd,hair:q[2],hairc:q[1],hat:'headset'});g.position.set((i-1)*LANE,0,-1.5);g.rotation.y=Math.PI;scene.add(g);return {n:q[0],g,d:1.5,x:(i-1)*LANE,l:i,b:0,s:0,k:0,time:0,c:q[1]};});
  $('rbar').classList.remove('hide');document.body.classList.add('race');drawRace();}
 function raceRows(){const R=run,L=[{n:S.name,d:R.d,time:R.race.time,me:1,c:S.color}];if(R.race.online)others().forEach(r=>{if(r[16]==='race'||num(r[21]))L.push({n:clean(r[1],14),d:num(r[21])?1e6:num(r[20]),time:num(r[21]),c:num(r[2])});});else R.race.bots.forEach(b=>L.push({n:b.n,d:b.d,time:b.time,c:b.c}));return L.sort((a,b)=>a.time&&b.time?a.time-b.time:a.time?-1:b.time?1:b.d-a.d);}
@@ -41,14 +41,14 @@ let playOk=true;const fball={x:3.5,y:.6,z:12.5,vx:0,vy:0,vz:0,n:0,k:0,cd:0,mine:
 function resetBall(){Object.assign(fball,{x:3.5,y:.6,z:12.5,vx:0,vy:0,vz:0});}
 ticks.push((dt,t)=>{const b=fball,p=me&&S.mode!=='teacher'&&S.mode!=='menu'?me.position:null;b.g.visible=playOk;if(!playOk)return;b.cd-=dt;b.mine-=dt;b.vy-=22*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<.6){b.y=.6;b.vy=Math.abs(b.vy)>2?-b.vy*.55:0;const f=Math.exp(-dt*1.1);b.vx*=f;b.vz*=f;}
  b.g.position.set(b.x,b.y,b.z);b.g.rotation.x+=b.vz*dt*1.4;b.g.rotation.z-=b.vx*dt*1.4;
- if(p&&!raid&&!P.fly&&b.cd<=0&&!(hs&&hs.on)){const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d<1.35&&Math.abs(p.y-b.y+.6)<1.6){const s=Math.hypot(P.vx,P.vz),v=Math.max(6,s*1.45),a=s>2?Math.atan2(P.vx*.6/s+dx/d*.6,P.vz*.6/s+dz/d*.6):Math.atan2(dx,dz);b.vx=Math.sin(a)*v;b.vz=Math.cos(a)*v;b.vy=3+s*.28;b.cd=.3;b.mine=4;b.k++;b.sent=.7;SND.pop();for(let i=0;i<4;i++)puff(b.x,.3,b.z,0xffffff,{vx:(Math.random()-.5)*4,vz:(Math.random()-.5)*4,vy:2,life:.4});}}
+ if(p&&!raid&&!P.fly&&b.cd<=0&&!(hs&&hs.on)){const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d<1.35&&Math.abs(p.y-b.y+.6)<1.6){const s=Math.hypot(P.vx,P.vz),v=Math.max(6,s*1.45)*(1+pow('kick')),a=s>2?Math.atan2(P.vx*.6/s+dx/d*.6,P.vz*.6/s+dz/d*.6):Math.atan2(dx,dz);b.vx=Math.sin(a)*v;b.vz=Math.cos(a)*v;b.vy=3+s*.28;b.cd=.3;b.mine=4;b.k++;b.sent=.7;SND.pop();for(let i=0;i<4;i++)puff(b.x,.3,b.z,0xffffff,{vx:(Math.random()-.5)*4,vz:(Math.random()-.5)*4,vy:2,life:.4});}}
  const goal=Math.abs(b.x)<2.4&&b.z>23.6&&b.y<2.5;if(goal){burst(b.x,1.5,b.z,PARTY,70,12);SND.win();if(p&&Math.hypot(p.x-b.x,p.z-b.z)<45){pop('GOAL!','#ffe45c');if(b.mine>0){me.userData.happy=3;if(S.goals.d!==today())S.goals={d:today(),n:0};if(S.goals.n<10){S.goals.n++;addCoins(5);}}}resetBall();b.mine=0;return;}
  for(const w of walls){if(w.boss||w.home||Math.abs(w.x)>30||Math.abs(w.z)>30)continue;const dx=b.x-w.x,dz=b.z-w.z,d=Math.hypot(dx,dz),R=w.r+.55;if(d<R&&d>.01&&b.y<w.y){b.x=w.x+dx/d*R;b.z=w.z+dz/d*R;const q=b.vx*dx/d+b.vz*dz/d;if(q<0){b.vx-=1.7*q*dx/d;b.vz-=1.7*q*dz/d;}}}
  const r=Math.hypot(b.x,b.z);if(r>25.3){const nx=b.x/r,nz=b.z/r,q=b.vx*nx+b.vz*nz;b.x=nx*25.3;b.z=nz*25.3;if(q>0){b.vx-=1.8*q*nx;b.vz-=1.8*q*nz;}}});
 // ----- SNOWBALLS -----
 const snow=[];let snowC=0,snowT=0;
 function throwSnow(g,own){const a=g.rotation.y,m=mesh(sph(.26,10),0xffffff,g.position.x+Math.sin(a)*.8,g.position.y+2,g.position.z+Math.cos(a)*.8,scene);snow.push({m,vx:Math.sin(a)*18,vz:Math.cos(a)*18,vy:4.5,l:2,own});}
-function throwNow(){if(!me||!playOk||S.paused||modalOpen||run||raid||dun||(hs&&hs.on)||(home&&home.edit)||clock-snowT<.45)return;snowT=clock;snowC++;throwSnow(me,true);me.userData.arms[1].rotation.x=-2.6;SND.jump();}
+function throwNow(){if(!me||!playOk||S.paused||modalOpen||run||raid||dun||area||(hs&&hs.on)||(home&&home.edit)||clock-snowT<.45)return;snowT=clock;snowC++;throwSnow(me,true);me.userData.arms[1].rotation.x=-2.6;SND.jump();}
 function stepSnow(dt){for(let i=snow.length-1;i>=0;i--){const s=snow[i],q=s.m.position;s.l-=dt;s.vy-=14*dt;q.x+=s.vx*dt;q.y+=s.vy*dt;q.z+=s.vz*dt;let hit=q.y<.1&&!!groundAt(q.x,q.z,1)||s.l<=0;
   if(s.own){for(const id in remotes){const g=remotes[id].g.position;if(Math.hypot(g.x-q.x,g.z-q.z)<1&&Math.abs(g.y+1.6-q.y)<1.8){hit=true;pop('Splat!','#bfeaff');}}if(playOk&&Math.hypot(fball.x-q.x,fball.z-q.z)<1&&Math.abs(fball.y-q.y)<1){fball.vx+=s.vx*.4;fball.vz+=s.vz*.4;fball.vy+=2;fball.k++;fball.sent=.7;hit=true;}}
   else if(me&&Math.hypot(me.position.x-q.x,me.position.z-q.z)<1.05&&Math.abs(me.position.y+1.6-q.y)<1.8){hit=true;me.userData.happy=2;me.userData.sq=.6;pop('Splat!','#bfeaff');}

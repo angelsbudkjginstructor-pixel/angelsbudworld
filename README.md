@@ -5,7 +5,7 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 
 **Play:** https://angelsbudkjginstructor-pixel.github.io/angelsbudworld/
 
-**In the game:** Lost Temple, Sky Tower, Brain Run, Boss Raid (10 bosses, 3 levels), Egg Island, Garden, Arcade, My Home, rides, boss potions, holiday items, hidden chests and surprise events.
+**In the game:** Story Chapter 1, Falling Floor, 11 mini-games, a power for every pet, Lost Temple, Sky Tower, Brain Run, Boss Raid (10 bosses, 3 levels), Egg Island, Garden, Arcade, My Home, rides, boss potions, holiday items, hidden chests and surprise events.
 
 ## For teachers
 1. Open the teacher link (ask Teacher Hafifi for it), type the PIN and tap **Open a room**.
