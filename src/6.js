@@ -1,12 +1,13 @@
 // Makes one more question from the word lists, e.g. "Opposite of big?"
+const ingOf=w=>/^(run|sit|swim|begin|forget)$/.test(w)?w+w.slice(-1)+'ing':/[^e]e$/.test(w)?w.slice(0,-1)+'ing':w+'ing',sOf=w=>/(ch|sh|o|x|s)$/.test(w)?w+'es':/[^aeiou]y$/.test(w)?w.slice(0,-1)+'ies':w+'s'; // running, taking, goes, flies
 function genQ(subj,b){
  const kinds=subj==='english'?['opp','plural','past','syn']:['enbm','enbm','lawan','seerti','bil'];
  const k=pick(kinds.filter(x=>GEN[x][b])),L=GEN[k][b],p=pick(L);
- let wrong=shuffle(L.map(x=>x[1]).filter(x=>x!==p[1]&&x!==p[0]));
+ let wrong=shuffle([...new Set(L.map(x=>x[1]))].filter(x=>x!==p[1]&&x!==p[0]));
  const T={opp:`Opposite of "${p[0]}"?`,plural:`One ${p[0]}, two ___`,past:`Past tense of "${p[0]}"?`,syn:`Same meaning as "${p[0]}"?`,
   enbm:`"${p[0]}" dalam Bahasa Malaysia ialah…`,lawan:`Lawan bagi "${p[0]}" ialah…`,seerti:`Kata seerti "${p[0]}" ialah…`,bil:`Penjodoh bilangan: ___ ${p[0]}`};
  if(k==='plural')wrong=PLWRONG[p[0]]||[p[0]+'s',p[0]+'es',p[0]+'en'].filter(x=>x!==p[1]);
- if(k==='past')wrong=[p[0]+'ing',p[0]+(b?'ed':'s'),p[0]+'s'].filter(x=>x!==p[1]);
+ if(k==='past')wrong=[ingOf(p[0]),b?(/e$/.test(p[0])?p[0]+'d':p[0]+'ed'):sOf(p[0]),sOf(p[0])].filter(x=>x!==p[1]);
  return {q:T[k],o:[p[1],wrong[0],wrong[1]]};
 }
 const recent=[];
@@ -14,10 +15,10 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
  for(let t=0;t<12;t++){
   let r;const cu=customQ.filter(c=>c.s===subj);
   if(cu.length&&Math.random()<.5){const q=pick(cu);r={q:q.q,opts:q.o.map((x,i)=>({t:x,c:i===0}))};}
-  else if(subj==='math')r=mathQ(grade);
-  else{const b=band(grade),q=(subj!=='sej'&&Math.random()<.55)?genQ(subj,b):pick(BANK[subj][b]);r={q:q.q,opts:q.o.map((x,i)=>({t:x,c:i===0}))};}
+  else if(subj==='math')r=Math.random()<.35?mathQ(grade):mathX(grade);
+  else{const b=band(grade),q=(subj!=='sej'&&Math.random()<.4)?genQ(subj,b):bankQ(subj,b);r={q:q.q,opts:q.o.map((x,i)=>({t:x,c:i===0}))};}
   if(recent.includes(r.q)&&t<11)continue;
-  recent.push(r.q);if(recent.length>14)recent.shift();
+  recent.push(r.q);if(recent.length>40)recent.shift();
   const right=r.opts.find(o=>o.c),wr=shuffle(r.opts.filter(o=>!o.c)).slice(0,2);
   return {s:subj,q:r.q,opts:shuffle([right].concat(wr))};
  }

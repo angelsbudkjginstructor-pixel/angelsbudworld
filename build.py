@@ -1,7 +1,7 @@
 # Joins the parts in src/ into one index.html
 import os
 d=os.path.dirname(os.path.abspath(__file__));r=lambda f:open(f'{d}/src/{f}',encoding='utf8').read()
-js=''.join(r(f+'.js') for f in ['2','legend','3','4','5','6','7','snd','8','arc','9','10','13','14','15','12','16','home','17','hq','11'])
+js=''.join(r(f+'.js') for f in ['2','legend','3','4','5','more','6','7','snd','8','arc','9','10','13','14','15','12','16','home','17','hq','11'])
 open(f'{d}/index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
