@@ -118,3 +118,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 /* pause buttons in the teacher's lists */
 #tpanel .hold{padding:4px 9px;font-size:14px}#tsolo table{width:100%;border-collapse:collapse;font-size:13px}#tsolo td{padding:4px 2px;border-bottom:1px solid #dde}#tsolo td:last-child,#tlist td:last-child{text-align:right}#tsolo .shut{background:#ffe3e3;color:#9b1c1c;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-weight:600}#pJoin{margin-top:22px}
 #lockTip{position:fixed;left:12px;bottom:12px;background:#1b2350d9;color:#fff;border-radius:14px;padding:7px 12px;font-size:16px;font-weight:600;z-index:3;pointer-events:none}#lockTip kbd{font:600 13px Fredoka,sans-serif;background:#fff;color:#1b2350;border-radius:6px;padding:2px 7px;margin-right:4px}
+.r4{color:#b45309;font-weight:700}.pw{color:#0f7a46;font-weight:600}
+.myt{background:linear-gradient(160deg,#fff3cf,#ffe0f3)}.it u,.cosy u{display:block;height:9px;border-radius:9px;background:#0002;overflow:hidden;width:100%}.it u i,.cosy u i{display:block;height:100%;background:#ffb300;border-radius:9px}
+.myth{text-align:center;background:radial-gradient(circle,#fff6d6,#fff0);border-radius:20px}.cosy{background:#fff3cf;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-weight:600;font-size:18px}.cosy small{font-weight:500;display:block;margin-top:4px}
+@media (pointer:coarse){#deco{top:54px;bottom:auto}}

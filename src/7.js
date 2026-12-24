@@ -95,10 +95,10 @@ function hud(){$('pCoins').textContent='🪙 '+S.coins;const l=levelOf(S.xp),a=(
  $('pCombo').classList.toggle('hide',S.combo<2);$('pCombo').textContent='🔥 x'+S.combo;const on=S.mode==='student'&&S.roundOn;$('pScore').classList.toggle('hide',!on);$('pTime').classList.toggle('hide',!on);$('pScore').textContent='⭐ '+S.roundScore;$('pTime').textContent='⏱ '+Math.floor(S.left/60)+':'+String(Math.floor(S.left%60)).padStart(2,'0');}
 function addCoins(n){S.coins+=Math.round(n);save();hud();}
 function addScore(n,bonus){ // bonus = coins only, no round stars
- const l=levelOf(S.xp),c=Math.round(n*(1+petBonus()));S.coins+=c;S.xp+=n;if(S.roundOn&&!bonus)S.roundScore+=n;pop('+'+c+' 🪙','#ffe27a');
+ const l=levelOf(S.xp),c=Math.round(n*(1+petBonus()));S.coins+=c;S.xp+=n*(1+pow('xp'));if(S.roundOn&&!bonus)S.roundScore+=n;pop('+'+c+' 🪙','#ffe27a');
  if(levelOf(S.xp)>l){SND.lvl();S.coins+=25;toast('Level '+levelOf(S.xp)+'! +25 coins',2600);if(me&&!run){me.userData.happy=2;burst(me.position.x,me.position.y+3,me.position.z,PARTY,40,9);}}save();hud();}
-function answered(subj,ok){const i=SUBJ.indexOf(subj);if(i>=0)S.st[i*2+(ok?0:1)]++;if(ok){SND.ok();qAdd('ans',1);}else{SND.no();S.combo=0;}hud();}
-function reward(subj,first){if(first){S.combo++;if(S.combo>=4)qAdd('combo',4,true);}answered(subj,true);addScore(10+Math.min(S.combo,10)*2);if(S.combo>=3)pop(S.combo+' combo!','#ff9f5a');if(me)me.userData.happy=1.4;}
+function answered(subj,ok){const i=SUBJ.indexOf(subj);if(i>=0)S.st[i*2+(ok?0:1)]++;if(ok){SND.ok();qAdd('ans',1);S.tot.r++;}else{SND.no();S.combo=0;}hud();}
+function reward(subj,first){if(first){S.combo++;S.tot.cb=Math.max(S.tot.cb,S.combo);if(S.combo%5===0&&pow('rain')){addCoins(40);pop('COIN RAIN! +40','#ffe45c');if(me&&!run)for(let i=0;i<26;i++)puff(me.position.x+(Math.random()-.5)*6,me.position.y+6+Math.random()*3,me.position.z+(Math.random()-.5)*6,0xffd23f,{vy:-3,g:5,life:1.4,s:.3});}if(S.combo>=4)qAdd('combo',4,true);}answered(subj,true);addScore(10+Math.min(S.combo,10)*2);if(S.combo>=3)pop(S.combo+' combo!','#ff9f5a');if(me)me.userData.happy=1.4;}
 // quests
 function fillQuests(){while(S.quests.length<3){let k,t=0;do{k=QORDER[S.qn%QORDER.length];S.qn++;}while(S.quests.some(q=>q.k===k)&&++t<20);S.quests.push({k,n:0});}}
 function drawQuests(){$('side').innerHTML=S.quests.map((q,i)=>{const Q=QUESTS[q.k];return `<div class="qst${i?'':' first'}">${Q[0]} <b>${Math.min(q.n,Q[1])}/${Q[1]}</b> · 🪙${qPrize(Q)}<u><i style="width:${100*Math.min(1,q.n/Q[1])}%"></i></u></div>`;}).join('');}

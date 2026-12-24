@@ -39,7 +39,7 @@ function hostTick(){const nowT=performance.now(),dt=lastTick?Math.min(2,(nowT-la
   b.hp=Math.round(clamp(b.max-ids.reduce((t,i)=>t+hostPlayers[i].bh,0)-b.gone+heal,0,b.max));
   if(!round.paused){b.ch+=dt/(SIGS[b.k].ch*Math.sqrt(LEVELS[b.lv].fast)*Math.max(.7,1-.03*(b.n-1))*(round.calm?1.6:1)+16);if(b.ch>=1){b.ch=0;b.sg++;}}
   if(b.hp<=0){b.on=false;toast('The class beat the boss!',4000);SND.win();}}
- const arr=ids.map(i=>{const p=hostPlayers[i];return [i].concat(p.look,[p.x,p.y,p.z,p.ry,p.score,p.e,p.es,p.pets,p.zone,p.ride,p.gear,p.hm,p.rd||0,p.rf||0,p.dg||0,(p.lk||[0,0])[0],(p.lk||[0,0])[1],p.sn||0]);});hostPlayTick(dt,ids);
+ const arr=ids.map(i=>{const p=hostPlayers[i];return [i].concat(p.look,[p.x,p.y,p.z,p.ry,p.score,p.e,p.es,p.pets,p.zone,p.ride,p.gear,p.hm,p.rd||0,p.rf||0,p.dg||0,(p.lk||[0,0])[0],(p.lk||[0,0])[1],p.sn||0,p.home?p.home.lv:4]);});hostPlayTick(dt,ids);
  const m={t:'s',p:arr,c:{f:S.focus,g:S.tGrade,on:round.on,left:Math.ceil(round.left),rid:round.id,pa:round.paused,gs:round.gs,mid:round.mid,mt:round.mt,ca:round.calm,sn:round.snd,...playCfg(),b:b?[b.id,b.hp,b.max,b.on,b.k,b.lv,b.sg,r2(b.ch),b.n]:null}};
  Object.keys(conns).forEach(i=>{try{if(conns[i].open)conns[i].send(m);}catch(e){}});updateRemotes(arr.filter(r=>r[16]!=='run'&&r[16]!=='dungeon'&&r[16]!=='home'&&r[16]!=='race'),'');if(++tickN%6===0)drawTeacher();}
 const ZN={hub:'Town',run:'Brain Run',boss:'Boss',tower:'Tower',garden:'Garden',eggs:'Eggs',arcade:'Arcade',temple:'Temple',dungeon:'In temple',home:'Home',race:'Race'};
@@ -97,19 +97,19 @@ const lerpA=(a,b,t)=>{const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t;}
 function remake(){const o=me,g=makeAvatar({name:'',color:S.color,skin:S.skin,hair:S.hair,hairc:S.hairc,hat:S.hat,armor:S.armor,blaster:S.blaster});if(o){g.position.copy(o.position);g.rotation.copy(o.rotation);drop(o);}scene.add(g);me=g;if(riding)setRide(me,S.ride);}
 function syncPets(){const k=S.eq.join();if(k===petK)return;petK=k;petG.forEach(drop);petG=S.eq.map(id=>{const p=makePet(id);p.position.copy(me.position);scene.add(p);return p;});}
 function jump(){if(run){runKey('j');return;}P.buf=.14;}
-function doJump(first){P.vy=first?CFG.jump:CFG.jump2;P.air=true;P.coy=0;P.buf=0;P.jumps=first?1:2;me.userData.sq=-.5;first?SND.jump():SND.jump2();for(let i=0;i<6;i++){const a=Math.random()*TAU;puff(me.position.x,me.position.y+.2,me.position.z,0xffffff,{vx:Math.cos(a)*3,vz:Math.sin(a)*3,vy:1,life:.4,s:.24});}}
+function doJump(first){P.vy=(first?CFG.jump:CFG.jump2)*(1+pow('jump')*.5);P.air=true;P.coy=0;P.buf=0;P.jumps=first?1:2;me.userData.sq=-.5;first?SND.jump():SND.jump2();for(let i=0;i<6;i++){const a=Math.random()*TAU;puff(me.position.x,me.position.y+.2,me.position.z,0xffffff,{vx:Math.cos(a)*3,vz:Math.sin(a)*3,vy:1,life:.4,s:.24});}}
 let joy={x:0,y:0},jumpQ=0;
 function stepPlayer(dt,t){const p=me.position,U=me.userData;let ix=0,iz=0;const can=!modalOpen&&!S.paused&&!cine&&!hsFreeze()&&!(raid&&raid.sig)&&!(raid&&raid.stun>0);
  const fight=!!(raid&&raid.on),tk=can?(keys.arrowright?1:0)-(keys.arrowleft?1:0):0; // LEFT / RIGHT arrows turn the view (no mouse needed). In a boss fight they step sideways to dodge.
  if(fight){ix+=tk;C.turn=0;}else{C.turn=(C.turn||0)+(tk*2.1-(C.turn||0))*Math.min(1,dt*9);if(Math.abs(C.turn)>.01){C.yaw-=C.turn*dt;C.hold=Math.max(C.hold,.15);}}
  if(can){if(keys.a)ix--;if(keys.d)ix++;if(keys.w||keys.arrowup)iz--;if(keys.s||keys.arrowdown)iz++;ix+=joy.x;iz+=joy.y;}
- const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L;}const c=Math.cos(C.yaw),s=Math.sin(C.yaw),sm=CFG.speed*rideMul()*(raid&&raid.slow&&!P.air?.42:1),wx=(ix*c+iz*s)*sm,wz=(-ix*s+iz*c)*sm,ac=Math.min(1,dt*(P.air?6:14)*(raid&&raid.on&&TRAITS[raid.k].ice&&!calm()?.17:1));
+ const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L;}const c=Math.cos(C.yaw),s=Math.sin(C.yaw),sm=CFG.speed*rideMul()*(1+pow('speed'))*(raid&&raid.slow&&!P.air?.42:1),wx=(ix*c+iz*s)*sm,wz=(-ix*s+iz*c)*sm,ac=Math.min(1,dt*(P.air?6:14)*(raid&&raid.on&&TRAITS[raid.k].ice&&!calm()?.17:1));
  if(P.fly){P.vx=P.fly.vx;P.vz=P.fly.vz;puff(p.x,p.y+1,p.z,pick(PARTY),{g:1,life:1,s:.35});}else{P.vx+=(wx-P.vx)*ac;P.vz+=(wz-P.vz)*ac;}
  // the camera turns slowly by itself, so arrow keys are enough to play
  if(L>.1&&C.hold<=0&&iz<.5)C.yaw-=ix*dt*1.15;
- P.buf-=dt;P.coy-=dt;if(P.buf>0&&can&&!P.fly){if(!P.air||P.coy>0)doJump(true);else if(P.jumps<(riding&&S.ride==='dragon'?5:2)){const n=P.jumps;doJump(false);P.jumps=n+1;}}
+ P.buf-=dt;P.coy-=dt;if(P.buf>0&&can&&!P.fly){if(!P.air||P.coy>0)doJump(true);else if(P.jumps<((riding&&S.ride==='dragon'?5:2)+pow('triple'))){const n=P.jumps;doJump(false);P.jumps=n+1;}}
  if(P.g&&!P.air){p.x+=P.g.dx;p.y+=P.g.dy;p.z+=P.g.dz;}
- p.x+=P.vx*dt;p.z+=P.vz*dt;const oy=p.y;P.vy-=CFG.gravity*(ev&&ev.k==='moon'&&!busy()?.45:1)*dt;if(riding&&S.ride==='cloud'&&P.vy<-5)P.vy=-5;p.y+=P.vy*dt;if(dun)dunMove(p);
+ p.x+=P.vx*dt;p.z+=P.vz*dt;const oy=p.y;P.vy-=CFG.gravity*(ev&&ev.k==='moon'&&!busy()?.45:pow('moon')&&!run?.62:1)*dt;if(P.vy<-7&&pow('glide'))P.vy=-7;if(riding&&S.ride==='cloud'&&P.vy<-5)P.vy=-5;p.y+=P.vy*dt;if(dun)dunMove(p);
  if(!P.fly)for(const w of walls){if(p.y>w.y-.3||(w.y0&&p.y<w.y0-1.5)||(w.boss&&!raid))continue;const dx=p.x-w.x,dz=p.z-w.z,d=Math.hypot(dx,dz),R=w.r+.45;if(d<R&&d>1e-4){p.x=w.x+dx/d*R;p.z=w.z+dz/d*R;}}
  if(raid&&raid.on){const dx=p.x-BB.x,dz=p.z-BB.z,d=Math.hypot(dx,dz);if(d>22.6){p.x=BB.x+dx/d*22.6;p.z=BB.z+dz/d*22.6;}} // stay inside the arena
  const g=P.fly&&P.vy>0?null:groundAt(p.x,p.z,oy);
@@ -123,7 +123,7 @@ function stepPlayer(dt,t){const p=me.position,U=me.userData;let ix=0,iz=0;const 
  if(sp>4&&!P.air&&Math.random()<dt*9)puff(p.x,p.y+.15,p.z,0xffffff,{vy:1.2,g:2,life:.45,s:.2});
  const T=TRAILS.find(q=>q[0]===S.trail);if(T[3].length&&(sp>2||P.air)&&Math.random()<dt*42)puff(p.x+(Math.random()-.5)*.7,p.y+.5+Math.random()*1.2,p.z+(Math.random()-.5)*.7,S.trail==='rainbow'?T[3][Math.floor(t*9)%5]:pick(T[3]),{vy:.8,g:-.5,life:.9,s:.27});
  // coins and things to use
- for(const o of coins)if(o.t<=0&&Math.abs(p.y+1.1-o.y)<1.7&&Math.hypot(p.x-o.x,p.z-o.z)<1.4){o.t=30;o.g.visible=false;S.coins+=2;hud();save();SND.coin();burst(o.x,o.y,o.z,0xffd23f,9,5);qAdd('coin',1);}
+ for(const o of coins)if(o.t<=0&&Math.abs(p.y+1.1-o.y)<1.7&&Math.hypot(p.x-o.x,p.z-o.z)<1.4+pow('magnet')){o.t=30;o.g.visible=false;S.coins+=2;hud();save();SND.coin();burst(o.x,o.y,o.z,0xffd23f,9,5);qAdd('coin',1);}
  let near=null,nl='';if(can&&!P.air)for(const q of inter)if(p.y<1.5&&Math.hypot(p.x-q.x,p.z-q.z)<q.r){const l=q.label();if(l){near=q;nl=l;break;}}
  if(near!==stepPlayer.n||nl!==stepPlayer.l){stepPlayer.n=near;stepPlayer.l=nl;$('act').classList.toggle('hide',!near);if(near)$('act').innerHTML='<kbd>E</kbd>'+esc(nl);}}
 function useAct(){if(S.paused)return;if(run){runKey('j');return;}const n=stepPlayer.n;if(n&&!modalOpen&&!cine&&n.label())n.fn();}
@@ -136,20 +136,20 @@ function stepCam(dt,t){C.hold-=dt;C.sh=Math.max(0,C.sh-dt*1.6);let fov=58;const 
  else if(cine){const n=nests[cine.i];camT.set(n.x,2.6,n.z);camP.set(n.x+7.5-cine.t*.3,4.1,n.z+1.2);}
  else if(raid&&raid.on&&raid.sig){const s=raid.sig,z=raid.B.size,c=Math.cos(s.a),n=Math.sin(s.a);if(s.ph==='intro'){const k=Math.min(1,s.t/2.6);camT.set(BB.x,(8+k*4)*z,BB.z);camP.set(BB.x+(c-n*(.7-k))*(19-k*3)*z,2.5+k*3,BB.z+(n+c*(.7-k))*(19-k*3)*z);fov=62;}else{camT.set(BB.x,6*z,BB.z);camP.set(p.x+c*8-n*3.2,p.y+4.4,p.z+n*8+c*3.2);fov=66;}}
  else if(raid&&raid.on&&raid.t<2.2){{const z=raid.B.size;camT.set(BB.x,6.5*z,BB.z);camP.set(BB.x+Math.sin(raid.t*.5)*7,4.5+raid.t,BB.z+21*z);}}
- else{const far=raid&&raid.on?1.55:tw.cp?1.2:1,pt=raid&&raid.on?.42:C.pitch,ds=C.dist*far;camT.set(p.x,p.y+2.3,p.z);if(raid&&raid.on){camT.x+=(BB.x-p.x)*.25;camT.z+=(BB.z-p.z)*.25;camT.y+=1.5;if(C.hold<=0){C.yaw=lerpA(C.yaw,Math.atan2(p.x-BB.x,p.z-BB.z),Math.min(1,dt*2));}}
+ else{const far=home&&home.in?.82:raid&&raid.on?1.55:tw.cp?1.2:1,pt=raid&&raid.on?.42:C.pitch,ds=C.dist*far;camT.set(p.x,p.y+2.3,p.z);if(raid&&raid.on){camT.x+=(BB.x-p.x)*.25;camT.z+=(BB.z-p.z)*.25;camT.y+=1.5;if(C.hold<=0){C.yaw=lerpA(C.yaw,Math.atan2(p.x-BB.x,p.z-BB.z),Math.min(1,dt*2));}}
   camP.set(p.x+Math.sin(C.yaw)*Math.cos(pt)*ds,p.y+2+Math.sin(pt)*ds,p.z+Math.cos(C.yaw)*Math.cos(pt)*ds);if(P.fly)fov=72;}
  const k=C.snap?1:Math.min(1,dt*(run?14:9));cam.position.lerp(camP,k);if(C.snap||!C.look)C.look=camT.clone();else C.look.lerp(camT,Math.min(1,k*1.25));C.snap=false;cam.lookAt(C.look);
  if(C.sh>0){cam.position.x+=(Math.random()-.5)*C.sh*.7;cam.position.y+=(Math.random()-.5)*C.sh*.7;}if(Math.abs(cam.fov-fov)>.1){cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();}
  const q=S.mode==='teacher'?camT:p;sun.target.position.set(q.x,q.y,q.z);sun.position.set(q.x+36,q.y+72,q.z-(run?-20:34));sky.position.copy(cam.position);}
 // the yellow arrow at your feet that points to the first quest
 const arrow=new THREE.Group();{const m=M(0xffc21a,{glow:.5}),a=mesh(cone(.34,.75,4),m,0,0,.35,arrow,false);a.rotation.x=Math.PI/2;a.scale.z=.35;mesh(rbox(.26,.1,.6,.04),m,0,0,-.25,arrow,false);scene.add(arrow);}
-function stepArrow(t){const q=S.quests[0];let show=S.mode!=='menu'&&S.mode!=='teacher'&&!run&&!dun&&!home&&!raid&&!cine&&!Qn&&q;if(hs&&hs.on){show=hs.radar>0&&hs.near&&remotes[hs.near];if(show){const g=remotes[hs.near].g.position,a=Math.atan2(g.x-me.position.x,g.z-me.position.z);arrow.position.set(me.position.x+Math.sin(a)*2,.6,me.position.z+Math.cos(a)*2);arrow.rotation.y=a;}arrow.visible=!!show;return;}if(show){const s={tower:[52,-52],boss:[BB.x,BB.z+15],garden:[GP.x,GP.z],eggs:[-83.9,0],temple:[-60,-60],run:[-8.2,-16.4],arcade:[-13.2,9]}[QUESTS[q.k][3]];if(!s)show=false;else{const dx=s[0]-me.position.x,dz=s[1]-me.position.z;if(Math.hypot(dx,dz)<5)show=false;else{const a=Math.atan2(dx,dz),r=1.9+Math.sin(t*5)*.2;arrow.position.set(me.position.x+Math.sin(a)*r,me.position.y+.35,me.position.z+Math.cos(a)*r);arrow.rotation.y=a;}}}arrow.visible=!!show;}
+function stepArrow(t){const q=S.quests[0];let show=S.mode!=='menu'&&S.mode!=='teacher'&&!run&&!dun&&!home&&!raid&&!cine&&!Qn&&q;if(hs&&hs.on){show=hs.radar>0&&hs.near&&remotes[hs.near];if(show){const g=remotes[hs.near].g.position,a=Math.atan2(g.x-me.position.x,g.z-me.position.z);arrow.position.set(me.position.x+Math.sin(a)*2,.6,me.position.z+Math.cos(a)*2);arrow.rotation.y=a;}arrow.visible=!!show;return;}if(show){const s={tower:[52,-52],boss:[BB.x,BB.z+15],garden:[GP.x,GP.z],eggs:[-83.9,0],temple:[-60,-60],run:[-8.2,-16.4],arcade:[-13.2,9],home:[8,-15.6]}[QUESTS[q.k][3]];if(!s)show=false;else{const dx=s[0]-me.position.x,dz=s[1]-me.position.z;if(Math.hypot(dx,dz)<5)show=false;else{const a=Math.atan2(dx,dz),r=1.9+Math.sin(t*5)*.2;arrow.position.set(me.position.x+Math.sin(a)*r,me.position.y+.35,me.position.z+Math.cos(a)*r);arrow.rotation.y=a;}}}arrow.visible=!!show;}
 
 /* ---------- 18. MAIN LOOP + MENU ---------- */
 let clock=0,last=0,fpsT=0,fpsN=0;
 function step(dt){clock+=dt;stepLock();const t=clock;swayU.value=t;
  if(!S.paused){if(run)stepRun(dt,t);else{if(world.visible)ticks.forEach(f=>f(dt,t));stepTower(dt,t);
-   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
+   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepMyth(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
    if(S.mode==='teacher'){bossM.position.y+=((round.boss&&round.boss.on?0:-5.6)-bossM.position.y)*dt*2;if(bossM.userData.anim)bossM.userData.anim(t);}
    coins.forEach(o=>{if(o.t>0){o.t-=dt;if(o.t<=0)o.g.visible=true;}else{o.g.rotation.y+=dt*2.6;o.g.position.y=o.y+Math.sin(t*2.5+o.x)*.14;}});}
   follow(petG,me.position,me.rotation.y,dt,t);stepParts(dt);}
@@ -202,7 +202,7 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
  const ok=f=>()=>{if(hs&&hs.on){toast('Finish hide and seek first!');return;}if(!modalOpen&&!S.paused&&!cine&&!run)f();else if(run)toast('Finish your run first!');};$('bMap').onclick=ok(openMap);$('bPets').onclick=ok(openPets);$('bSet').onclick=ok(openSettings);$('act').onclick=useAct;$('bRide').onclick=toggleRide;addEventListener('pagehide',saveNow);}
 load();setQ(2);menuInit();
 steady(hqCall,2000);
-if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,seasonsNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,SFX,SND,muted,useAC:c=>{AC=c;nBuf=null;master=c.createDynamicsCompressor();volG=c.createGain();master.connect(volG);volG.connect(c.destination);},startRace,danceNow,throwNow,hsKey,ball:fball,HS:()=>hs,snow,info:()=>renderer.info.render,world,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests
+if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,seasonsNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,picture,freePics,goIn,useHouse,fixHome,cosyStars,pow,PETS,MYTH,FURN,HOUSES,hatch,oddsNow,INSIDE,ACT,giveFx,SFX,SND,muted,useAC:c=>{AC=c;nBuf=null;master=c.createDynamicsCompressor();volG=c.createGain();master.connect(volG);volG.connect(c.destination);},startRace,danceNow,throwNow,hsKey,ball:fball,HS:()=>hs,snow,info:()=>renderer.info.render,world,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests
 else requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.load)document.fonts.load('600 40px Fredoka').catch(()=>{});
 })();
