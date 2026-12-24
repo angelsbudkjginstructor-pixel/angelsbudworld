@@ -2,7 +2,10 @@
 /* ---------- 1B. MORE PETS, PET POWERS AND MYTHICAL PETS (v11) ---------- */
 RARITY.push('Mythical');
 Object.assign(PETS,{
- luma:{n:'Luma the Star',r:3,b:.9,c:0xffe27a,c2:0xffffff,ear:'ant',tail:'puff',glow:0xffd23f,st:1},
+ luma:{n:'Luma the Star',r:3,b:.9,c:0xffe27a,c2:0xffffff,ear:'ant',tail:'puff',glow:0xffd23f,st:'Finish Story Chapter 1'},
+ babynom:{n:'Baby Nom',r:3,b:1,c:0xb06bff,c2:0xe3ccff,ear:'tri',tail:'puff',glow:0xff9de0,st:'Finish Story Chapter 2'},
+ astropup:{n:'Astro Pup',r:2,b:.8,c:0xf4f6ff,c2:0xffb36a,ear:'tuft',tail:'puff',st:'Star Road level 15'},
+ starwhale:{n:'Star Whale',r:3,b:1.2,c:0x2a4fc0,c2:0x9be7ff,tail:'fin',wing:1,glow:0x5fe0ff,st:'Star Road level 30'},
  trike:{n:'Tiny Trike',r:0,b:.45,c:0x5fb86a,c2:0xffe0a8,horn:'uni',tail:'big'},
  raptor:{n:'Raptor Kid',r:1,b:.55,c:0x2fa8a0,c2:0xfff0b8,ear:'tuft',tail:'big'},
  bronto:{n:'Bronto Baby',r:2,b:.75,c:0x7a8ff0,c2:0xdfe6ff,tail:'big'},
@@ -24,7 +27,7 @@ const PV={jump:[.05,.08,.12,.16],speed:[.05,.08,.11,.15],power:[.08,.12,.18,.25]
 const PMAX={jump:.45,speed:.45,power:.95,heart:5,magnet:8,green:.6,luck:1,xp:.8,time:8}; // three pets together can not go over this
 const PPOW='jump:bunny,raptor,sugar,krakling,merak|speed:fox,crab,harimau,moonwolf,eaglet,rex,barong|power:bolt,phoenix,muddle,magmini,trike,naga|heart:gummy,snowy,beruang,yeti,bronto,mummy|magnet:deer,narwhal,cuppy,blob,ketu|green:kancil,pearl,spidey,cloudy|luck:comet,candyuni,sparkle,cosmo|xp:owl,penguin,griffin|time:ticktock|bubble:voidling|glide:enggang,skydragon';
 PPOW.split('|').forEach(s=>{const [k,L]=s.split(':');L.split(',').forEach(id=>{PETS[id].k=[[k,PV[k][PETS[id].r]]];});});
-Object.assign(PETS.luma,{k:[['cool',.3],['magnet',3]]});Object.assign(PETS.garuda,{k:[['triple',1],['glide',1],['speed',.15]]});PETS.kirin.k=[['rain',1],['xp',.4]];PETS.titan.k=[['power',.45],['heart',2]];PETS.moonking.k=[['moon',1],['magnet',5]];PETS.nagaking.k=[['luck',.6],['bubble',1],['power',.2]];PETS.chrono.k=[['time',5],['green',.4]];PETS.goldcat.k=[['gift',1],['magnet',4],['rain',1]];
+Object.assign(PETS.luma,{k:[['cool',.3],['magnet',3]]});PETS.babynom.k=[['power',.25],['heart',1]];PETS.astropup.k=[['moon',1]];PETS.starwhale.k=[['xp',.3],['time',3]];Object.assign(PETS.garuda,{k:[['triple',1],['glide',1],['speed',.15]]});PETS.kirin.k=[['rain',1],['xp',.4]];PETS.titan.k=[['power',.45],['heart',2]];PETS.moonking.k=[['moon',1],['magnet',5]];PETS.nagaking.k=[['luck',.6],['bubble',1],['power',.2]];PETS.chrono.k=[['time',5],['green',.4]];PETS.goldcat.k=[['gift',1],['magnet',4],['rain',1]];
 const pc=v=>Math.round(v*100)+'%';
 const PTXT={jump:v=>'Jump '+pc(v)+' higher',speed:v=>'Walk '+pc(v)+' faster',power:v=>pc(v)+' more boss power',heart:v=>'+'+v+' heart'+(v>1?'s':'')+' in boss fights',magnet:()=>'Pulls gold coins to you',green:v=>'Plants grow '+pc(v)+' faster',luck:v=>pc(v)+' better chance of rare pets',xp:v=>'Level up '+pc(v)+' faster',time:v=>'+'+v+' seconds for final powers',bubble:()=>'Start boss fights with a shield',glide:()=>'Glide: fall slowly',triple:()=>'Triple jump',moon:()=>'Moon jumps: float high',rain:()=>'Coin rain every 5 right answers in a row',gift:()=>'Home gifts are doubled'};
 const petTxt=id=>(PETS[id].k||[]).map(q=>PTXT[q[0]](q[1])).join('<br>');
@@ -42,6 +45,9 @@ function mythWin(id,why){const p=PETS[id];if(!S.eq.includes(id)){if(S.eq.length>
 // special looks
 const octaG=()=>G('octa',()=>new THREE.OctahedronGeometry(1)),crownOn=(b,y,c)=>{mesh(cyl(.24,.22,.12,16),M(c||0xffd23f,{glow:.4}),0,y,0,b);for(let i=0;i<5;i++)mesh(cone(.05,.18,4),M(c||0xffd23f,{glow:.4}),Math.cos(i*1.257)*.2,y+.13,Math.sin(i*1.257)*.2,b);};
 Object.assign(PETX,{
+ babynom(b){mesh(sph(.2,12),0x4a1030,0,.36,.44,b,false).scale.set(1.3,.6,.4);[-1,1].forEach(s=>mesh(cone(.04,.1,5),0xffffff,s*.11,.41,.5,b,false).rotation.x=Math.PI);},
+ astropup(b){const m=mesh(sph(.62,20),new THREE.MeshBasicMaterial({color:0xbfeaff,transparent:true,opacity:.25,depthWrite:false}),0,.8,.08,b,false);mesh(tor(.42,.07),0xffb300,0,.42,.05,b).rotation.x=Math.PI/2;mesh(rbox(.5,.45,.22,.08),0xdfe5f5,0,.6,-.5,b);},
+ starwhale(b){for(let i=0;i<9;i++)mesh(octaG(),M(0xffffff,{glow:1}),Math.cos(i*2.3)*.48,.55+Math.sin(i*1.7)*.35,Math.sin(i*2.3)*.45,b,false).scale.setScalar(.05);mesh(cyl(.03,.05,.3,6),M(0x9be7ff,{glow:.5}),0,1.25,0,b,false);[-1,1].forEach(s=>mesh(sph(.1,8),M(0x9be7ff,{glow:.5}),s*.12,1.42,0,b,false));},
  luma(b){for(let i=0;i<5;i++){const a=i/5*TAU,c=mesh(cone(.2,.55,4),M(0xffe27a,{glow:.6}),Math.sin(a)*.5,.72+Math.cos(a)*.5,-.12,b,false);c.rotation.z=-a;c.scale.z=.4;}},
  trike(b){const f=mesh(sph(.52,18),0xffa64d,0,.86,-.12,b);f.scale.set(1.15,.95,.2);f.rotation.x=-.35;[-1,1].forEach(s=>mesh(cone(.07,.42,8),0xfff3d6,s*.24,1.1,.3,b).rotation.x=.7);},
  raptor(b){for(let i=0;i<4;i++)mesh(cone(.09,.26,4),0xff7a3a,0,1.12-i*.16,-.1-i*.17,b).rotation.x=-.5-i*.25;},
@@ -59,9 +65,12 @@ Object.assign(PETX,{
  chrono(b){const f=mesh(cyl(.31,.31,.05,28),0xffffff,0,.42,.45,b,false);f.rotation.x=Math.PI/2-.15;mesh(tor(.31,.045),M(0xffc21a,{glow:.4}),0,.42,.48,b,false).rotation.x=-.15;mesh(rbox(.035,.2,.02,.01),0x23233a,0,.5,.5,b,false);mesh(rbox(.15,.035,.02,.01),0x23233a,.06,.42,.5,b,false);const r=mesh(tor(.85,.035),M(0xb08bff,{glow:1}),0,.7,0,b,false);r.rotation.set(1.571,.12,0);r.position.y=1.12;r.scale.setScalar(.72);},
  goldcat(b){mesh(tor(.36,.06),0xe5294b,0,.36,.04,b).rotation.x=Math.PI/2;mesh(sph(.1,10),M(0xffe27a,{glow:.5}),0,.3,.46,b);const a=mesh(sph(.16,10),0xffc933,.52,.95,.12,b);a.scale.set(.8,1.7,.8);const o=mesh(cyl(.24,.24,.06,20),M(0xffe27a,{glow:.6}),-.42,.25,.5,b);o.rotation.x=1.3;}});
 // a few new hats and trails
-HATS.push(['viking','Viking helmet',3500],['frog','Frog hat',5000],['bee','Bee hat',8000],['mush','Mushroom hat',12000],['unihat','Unicorn hat',30000],['sun','Sun crown',60000],['starhat','Star Keeper hat',0,'story']);
-TRAILS.push(['love','Hearts',5000,[0xff4f8a,0xffb3cf]],['aurora','Northern lights',25000,[0x3dffb0,0x5fe0ff,0xb06bff]],['sunbeam','Sunbeam',60000,[0xffffff,0xffe27a,0xff9a2a]]);
+HATS.push(['viking','Viking helmet',3500],['frog','Frog hat',5000],['bee','Bee hat',8000],['mush','Mushroom hat',12000],['unihat','Unicorn hat',30000],['sun','Sun crown',60000],['starhat','Star Keeper hat',0,'story'],['moonhat','Moon hat',0,'story'],['rockethat','Rocket hat',0,'road'],['wisehat','Crown of Wisdom',0,'road']);
+TRAILS.push(['cometr','Comet',-1,[0x5fe0ff,0xffffff,0xff9a2a]],['stardust','Stardust',-1,[0xffe27a,0xffffff,0xb06bff]],['love','Hearts',5000,[0xff4f8a,0xffb3cf]],['aurora','Northern lights',25000,[0x3dffb0,0x5fe0ff,0xb06bff]],['sunbeam','Sunbeam',60000,[0xffffff,0xffe27a,0xff9a2a]]);
 Object.assign(HATX,{
+ moonhat(h){const m=mesh(tor(.55,.17,4.2),M(0xfff3a8,{glow:.7}),0,.55,0,h);m.rotation.z=2.2;mesh(cyl(.52,.56,.16,24),0x5b34c9,0,-.06,0,h);mesh(sph(.12,10),M(0xffffff,{glow:1}),.1,.6,0,h,false);},
+ rockethat(h){mesh(cyl(.34,.42,.8,18),0xf4f6ff,0,.35,0,h);mesh(cone(.36,.55,18),0xe5294b,0,1,0,h);mesh(sph(.16,12),M(0x5fe0ff,{glow:.5}),0,.45,.34,h,false);for(let i=0;i<3;i++){const a=i/3*TAU;mesh(rbox(.09,.45,.36,.04),0xe5294b,Math.cos(a)*.48,.1,Math.sin(a)*.48,h).rotation.y=-a+1.57;}},
+ wisehat(h){crownOn(h,0,0xffc21a);h.children.forEach(c=>{c.scale.multiplyScalar(2.3);c.position.multiplyScalar(2.3);});mesh(octaG(),M(0x5fe0ff,{glow:1}),0,.42,.52,h,false).scale.set(.14,.22,.1);const q=halo(0xffc21a,3,.5);q.position.y=.5;h.add(q);},
  starhat(h){mesh(cyl(.72,.72,.08,26),0x2b3a9a,0,-.06,0,h);mesh(cyl(.42,.5,.5,24),0x2b3a9a,0,.2,0,h);mesh(tor(.5,.06),M(0xffc21a,{glow:.4}),0,.02,0,h).rotation.x=Math.PI/2;for(let i=0;i<5;i++){const a=i/5*TAU,c=mesh(cone(.09,.24,4),M(0xffe27a,{glow:.9}),Math.sin(a)*.2,.62+Math.cos(a)*.2,.36,h,false);c.rotation.z=-a;c.scale.z=.5;}const q=halo(0xffe27a,2.2,.5);q.position.set(0,.62,.4);h.add(q);},
  viking(h){mesh(sph(.57,20),0x9aa4bd,0,-.02,0,h).scale.y=.75;mesh(cyl(.59,.59,.12,24),0xc98a4b,0,-.02,0,h);[-1,1].forEach(s=>{mesh(cone(.15,.55,10),0xfff3d6,s*.68,.3,0,h).rotation.z=-s*.55;mesh(sph(.16,10),0xfff3d6,s*.58,.08,0,h);});},
  frog(h){mesh(sph(.59,20),0x4fc25a,0,-.05,0,h).scale.y=.7;[-1,1].forEach(s=>{mesh(sph(.2,14),0x4fc25a,s*.3,.38,.15,h);mesh(sph(.13,12),0xffffff,s*.3,.42,.27,h);mesh(sph(.07,8),0x17162a,s*.3,.43,.38,h,false);});},

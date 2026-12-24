@@ -91,13 +91,13 @@ function speak(text,subj){try{if(muted()||!window.speechSynthesis)return;speechS
 let toastT=0;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),ms||2200);}
 function pop(t,c){const p=document.createElement('div');p.className='pop';p.textContent=t;if(c)p.style.color=c;$('pops').appendChild(p);setTimeout(()=>p.remove(),1100);}
 let flashT=0;function flash(){$('flash').style.opacity=.35;clearTimeout(flashT);flashT=setTimeout(()=>$('flash').style.opacity=0,90);}
-function hud(){$('pCoins').textContent='🪙 '+S.coins;const l=levelOf(S.xp),a=(l-1)*(l-1)*40,b=l*l*40;$('pXp').lastElementChild.textContent='Lv '+l;$('pXp').firstElementChild.style.width=(100*(S.xp-a)/(b-a))+'%';
+function hud(){$('pCoins').textContent='🪙 '+S.coins;const l=levelOf(S.xp),a=(l-1)*(l-1)*40,b=l*l*40;$('pXp').lastElementChild.textContent='Lv '+l+(roadLeft()?' 🎁':'');$('pXp').firstElementChild.style.width=(100*(S.xp-a)/(b-a))+'%';
  $('pCombo').classList.toggle('hide',S.combo<2);$('pCombo').textContent='🔥 x'+S.combo;const on=S.mode==='student'&&S.roundOn;$('pScore').classList.toggle('hide',!on);$('pTime').classList.toggle('hide',!on);$('pScore').textContent='⭐ '+S.roundScore;$('pTime').textContent='⏱ '+Math.floor(S.left/60)+':'+String(Math.floor(S.left%60)).padStart(2,'0');}
 function addCoins(n){S.coins+=Math.round(n);save();hud();}
 function addScore(n,bonus){ // bonus = coins only, no round stars
  const l=levelOf(S.xp),c=Math.round(n*(1+petBonus()));S.coins+=c;S.xp+=n*(1+pow('xp'));if(S.roundOn&&!bonus)S.roundScore+=n;pop('+'+c+' 🪙','#ffe27a');
- if(levelOf(S.xp)>l){SND.lvl();S.coins+=25;toast('Level '+levelOf(S.xp)+'! +25 coins',2600);if(me&&!run){me.userData.happy=2;burst(me.position.x,me.position.y+3,me.position.z,PARTY,40,9);}}save();hud();}
-function answered(subj,ok){const i=SUBJ.indexOf(subj);if(i>=0)S.st[i*2+(ok?0:1)]++;if(ok){SND.ok();for(const k in skCd)skCd[k]-=8;qAdd('ans',1);S.tot.r++;}else{SND.no();if(S.guard){S.guard=false;pop('COMBO SAVED!','#8dffb8');}else S.combo=0;}hud();}
+ if(levelOf(S.xp)>l){SND.lvl();S.coins+=25;toast('Level '+levelOf(S.xp)+'! Tap your level to open a gift.',3000);if(me&&!run){me.userData.happy=2;burst(me.position.x,me.position.y+3,me.position.z,PARTY,40,9);}}save();hud();}
+function answered(subj,ok){const i=SUBJ.indexOf(subj);if(i>=0){S.st[i*2+(ok?0:1)]++;fit(subj,ok);}if(ok){SND.ok();for(const k in skCd)skCd[k]-=8;qAdd('ans',1);S.tot.r++;}else{SND.no();if(S.guard){S.guard=false;pop('COMBO SAVED!','#8dffb8');}else S.combo=0;}hud();}
 function reward(subj,first){if(first){S.combo++;S.tot.cb=Math.max(S.tot.cb,S.combo);if(S.combo%5===0&&pow('rain')){addCoins(40);pop('COIN RAIN! +40','#ffe45c');if(me&&!run)for(let i=0;i<26;i++)puff(me.position.x+(Math.random()-.5)*6,me.position.y+6+Math.random()*3,me.position.z+(Math.random()-.5)*6,0xffd23f,{vy:-3,g:5,life:1.4,s:.3});}if(S.combo>=4)qAdd('combo',4,true);}answered(subj,true);addScore(10+Math.min(S.combo,10)*2);if(S.combo>=3)pop(S.combo+' combo!','#ff9f5a');if(me)me.userData.happy=1.4;}
 // quests
 function fillQuests(){while(S.quests.length<3){let k,t=0;do{k=QORDER[S.qn%QORDER.length];S.qn++;}while(S.quests.some(q=>q.k===k)&&++t<20);S.quests.push({k,n:0});}}
@@ -109,7 +109,7 @@ function qAdd(k,n,set){let hit=false;S.quests.forEach(q=>{if(q.k!==k)return;q.n=
 let Qn=null,orbs=[],orbC=null;
 const pickSubj=()=>S.focus!=='all'?S.focus:S.subj!=='all'?S.subj:pick(SUBJ);
 function setQ2(o){Qn=o;Qn.dead=[];Qn.miss=0;Qn.ci=Qn.opts.findIndex(x=>x.c);drawBan();if(S.read)speak(Qn.q.split(' / ')[0],Qn.s);}
-const newQ=()=>pickQ(pickSubj(),effGrade());
+const newQ=()=>{const s=pickSubj();return pickQ(s,gFor(s));}; // every subject has its own level: see core.js
 function drawBan(done){const b=$('ban');if(!Qn){b.classList.add('hide');return;}b.style.setProperty('--s',SUBJ_CSS[Qn.s]);
  b.innerHTML='<div class="t">'+esc(Qn.q).replace(' / ','<br><small>')+'</small></div><div class="o">'+Qn.opts.map((o,i)=>`<div class="c${'abc'[i]}${Qn.dead.includes(i)?' x':''}${done&&i===Qn.ci?' y':''}">${'ABC'[i]}. ${esc(o.t).replace(' / ','<br>')}</div>`).join('')+'</div><button class="spk" aria-label="Read aloud">🔊</button>';
  b.querySelector('.spk').onclick=()=>speak(Qn.q.split(' / ')[0]+'. '+Qn.opts.map((o,i)=>'ABC'[i]+', '+o.t.split(' / ')[0]).join('. '),Qn.s);b.classList.remove('hide');}
