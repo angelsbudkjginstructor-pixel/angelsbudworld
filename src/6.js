@@ -11,7 +11,8 @@ function genQ(subj,b){
  return {q:T[k],o:[p[1],wrong[0],wrong[1]]};
 }
 const recent=[];
-function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and avoids repeats
+function pickQ(subj,grade){const again=missQ(subj);if(again)return again; // now and then an old mistake comes back
+  // returns {s,q,opts:[{t,c}]} with 3 choices, and avoids repeats
  for(let t=0;t<12;t++){
   let r;const cu=customQ.filter(c=>c.s===subj);
   if(cu.length&&Math.random()<.5){const q=pick(cu);r={q:q.q,opts:q.o.map((x,i)=>({t:x,c:i===0}))};}
@@ -27,9 +28,9 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 /* ---------- 3. SAVE (progress stays on this computer) ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
- owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:4,own:[0,4],it:[],up:{},w:0,f:0,ow:[]},hg:'',tot:{r:0,cb:0,h:0,d:0,ds:''},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,lock:true,big:false,read:false,
+ owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:4,own:[0,4],it:[],up:{},w:0,f:0,ow:[]},hg:'',tot:{r:0,cb:0,h:0,d:0,ds:''},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,lock:true,tapw:true,brk:30,miss:[],big:false,read:false,
  combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','hg','tot','likes','goals','quests','qn','subj','calm','mute','music','big','read','lock','ride','rides','relics','temple','chest'];
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','hg','tot','likes','goals','quests','qn','subj','calm','mute','music','big','read','lock','tapw','brk','miss','ride','rides','relics','temple','chest'];
 function load(){try{
  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};let j=rd('abw3');if(!j||typeof j!=='object')j=rd('abw3_backup');else try{localStorage.setItem('abw3_backup',JSON.stringify(j));}catch(e){} // a second copy, used if the first one is missing or broken
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -42,13 +43,14 @@ function load(){try{
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
  S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2),w:num(p.w)}:null;});
  S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,BOSSES.length);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.med=BOSSES.map((b,i)=>Math.max(clamp(num(S.med[i])|0,0,3),i<S.beat?1:0));
- [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.likes=[num(S.likes[0]),num(S.likes[1])];S.goals={d:String(S.goals.d),n:num(S.goals.n)};{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home=fixHome(S.home,left);}S.hg=String(S.hg);S.tot={r:num(S.tot.r),cb:num(S.tot.cb),h:num(S.tot.h),d:num(S.tot.d),ds:String(S.tot.ds)};if(!('tot' in j))S.tot.r=Math.min(300,Math.floor(S.xp/25)); // older saves: a fair guess of the right answers so far
+ [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.likes=[num(S.likes[0]),num(S.likes[1])];S.goals={d:String(S.goals.d),n:num(S.goals.n)};{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home=fixHome(S.home,left);}S.miss=fixMiss(S.miss);if(!BRKS.includes(S.brk))S.brk=30;S.hg=String(S.hg);S.tot={r:num(S.tot.r),cb:num(S.tot.cb),h:num(S.tot.h),d:num(S.tot.d),ds:String(S.tot.ds)};if(!('tot' in j))S.tot.r=Math.min(300,Math.floor(S.xp/25)); // older saves: a fair guess of the right answers so far
  S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
 }catch(e){}}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
-function saveNow(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('abw3',JSON.stringify(o));}catch(e){}}
+let noSave=false; // true while a saved game is being brought in
+function saveNow(){if(noSave)return;try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('abw3',JSON.stringify(o));}catch(e){}}
 // quests: [text, goal, reward, where the arrow points]
 const QUESTS={ans:['Answer 6 questions correctly',6,60,'tower'],tower:['Clear 3 Sky Tower levels',3,80,'tower'],run:['Finish a Brain Run',1,60,'run'],hatch:['Hatch a pet egg',1,40,'eggs'],
  plant:['Plant 2 seeds',2,30,'garden'],harvest:['Harvest 2 plants',2,70,'garden'],boss:['Beat the boss',1,120,'boss'],temple:['Finish the Lost Temple',1,120,'temple'],hard:['Beat a boss on Hard',1,400,'boss'],boss3:['Beat 3 bosses',3,300,'boss'],chest:['Find 2 hidden chests',2,60,null],coin:['Collect 15 gold coins',15,40,'hub'],combo:['Get a 4 combo',4,70,'run'],arcade:['Play 1 arcade game',1,40,'arcade']};

@@ -129,6 +129,8 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 .myt{background:linear-gradient(160deg,#fff3cf,#ffe0f3)}.it u,.cosy u{display:block;height:9px;border-radius:9px;background:#0002;overflow:hidden;width:100%}.it u i,.cosy u i{display:block;height:100%;background:#ffb300;border-radius:9px}
 .myth{text-align:center;background:radial-gradient(circle,#fff6d6,#fff0);border-radius:20px}.cosy{background:#fff3cf;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-weight:600;font-size:18px}.cosy small{font-weight:500;display:block;margin-top:4px}
 @media (pointer:coarse){#deco{top:54px;bottom:auto}}
+#net.inv{background:#0f9d58;color:#fff;cursor:pointer;pointer-events:auto}.sv{flex:1;background:#eef3ff;border-radius:16px;padding:12px;font-size:17px;line-height:1.5}#qr{text-align:center}#tlist td:last-child,#tsolo td:last-child{white-space:nowrap}
+#modal.top{z-index:60}
 </style></head><body>
 <canvas id="c"></canvas><div id="flash"></div>
 <div id="hud" class="hide"><span class="pill" id="pCoins">🪙 0</span><span class="pill" id="pXp"><i></i><b>Lv 1</b></span><span class="pill hide" id="net"></span><span class="pill hide" id="pCombo"></span><span class="pill hide" id="pScore"></span><span class="pill hide" id="pTime"></span></div>
@@ -150,13 +152,14 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
     <div class="row" style="margin-top:9px"><button id="tstart" class="green">▶ Start round</button><button id="tstop">■ Stop</button><button id="tpause" class="red">⏸ Pause class</button><button id="tgather" class="blue">Gather everyone</button><select id="tbossk" aria-label="Class boss"></select><select id="tlv" aria-label="Boss level"><option value="0">🟢 Normal</option><option value="1">🟠 Hard</option><option value="2">🔴 Nightmare</option></select><button id="tboss" style="flex:1 0 100%">🤖 Start class boss raid</button></div>
     <div class="row" style="margin-top:7px"><button id="trace" class="blue">🏁 Class race</button><button id="ths" class="green">🙈 Hide and seek</button></div>
     <label><input type="checkbox" id="tplay" checked>Allow football and snowballs</label>
+    <label for="tbrk">Break reminder at home</label><select id="tbrk"><option value="0">Off</option><option value="20">After 20 minutes</option><option value="30">After 30 minutes</option><option value="45">After 45 minutes</option><option value="60">After 60 minutes</option></select>
     <label for="tsnd">Student sound</label><select id="tsnd"><option value="0">🔊 All sound</option><option value="1">🔉 Quiet (no music, soft effects)</option><option value="2">🔇 Silent</option></select>
     <label><input type="checkbox" id="tcalm">Calm mode for everyone (slower, no rush)</label>
     <label>Watch</label><select id="twatch"><option value="hub">Town</option><option value="boss">Boss arena</option><option value="garden">Garden</option><option value="eggs">Egg island</option><option value="tower">Sky Tower</option><option value="temple">Lost Temple</option></select>
   </details>
   <details><summary>Announce</summary><select id="tmsg"><option>Time to stop and look at the teacher.</option><option>Great job, everyone!</option><option>Please come back to the town.</option><option>Two more minutes left!</option><option>Be kind and play fair.</option><option>Time to pack up.</option></select><button id="tsend" class="blue" style="margin-top:8px">Send to students</button></details>
   <details><summary>My own questions</summary><small>One per line: <b>subject|question|correct|wrong1|wrong2</b><br>Subjects: math, english, bm, sej</small><textarea id="tq" placeholder="english|Plural of mouse?|mice|mouses|mices"></textarea><div class="row"><button id="tqadd" class="green">Add</button><button id="tqclear" class="plain">Clear all</button></div><small id="tqinfo"></small></details>
-  <details open><summary id="tsoloN">Playing alone (0)</summary><div id="tsolo"></div><div class="row" style="margin-top:8px"><button id="tspause" class="red">⏸ Pause all</button><button id="tshut" class="red">🔒 Close the game</button></div></details>
+  <details open><summary id="tsoloN">Playing alone (0)</summary><div id="tsolo"></div><div class="row" style="margin-top:8px"><button id="tinv" class="blue">📣 Invite all</button><button id="tspause" class="red">⏸ Pause all</button><button id="tshut" class="red">🔒 Close the game</button></div></details>
   <details open><summary>Students in my class</summary><div id="tlist"></div><button id="tcsv" class="plain" style="margin-top:8px">Download results (CSV)</button></details>
 </div>
 <div id="logo">Angels Bud<br><span>World</span></div>
@@ -169,6 +172,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
   <label for="iGrade">Your grade</label><select id="iGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
   <button class="big green" id="bSolo">▶ Play</button>
   <label for="iCode">Join your class</label><div class="row" style="flex-wrap:nowrap"><input id="iCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase" autocomplete="off"><button class="blue" id="bJoin">Join</button></div>
+  <button class="big plain" id="bCarry" style="font-size:16px">💾 I have a saved game</button>
   </div>
   <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><p id="menuMsg"></p>
 </div></div>
@@ -176,7 +180,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =====================================================================
-   ANGELS BUD WORLD  v11.1   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v12.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -221,6 +225,9 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
          a power for every pet and 7 mythical pets that must be earned.
    v11.1 Many more questions (more.js): 51 kinds of math, hundreds of new
          English, Bahasa Malaysia, Science and Sejarah questions.
+   v12.0 Play anywhere: tap to walk, take my progress home (link or QR,
+         qr.js), break timer, practise my mistakes. The teacher can invite
+         students who play alone and remove someone from the room.
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).
@@ -239,7 +246,7 @@ textarea{font-size:13px;height:90px}.row{display:flex;gap:7px;align-items:center
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
 const TEACH=new URLSearchParams(location.search).has('teacher'); // true on the teacher link
-const CFG={version:11.1,pinHash:'15f0498a4aded7ac6dc8da08ff1523d3372767f2a190fe4be418bee3f9e3f8f6',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:12,pinHash:'15f0498a4aded7ac6dc8da08ff1523d3372767f2a190fe4be418bee3f9e3f8f6',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}};
@@ -959,7 +966,8 @@ function genQ(subj,b){
  return {q:T[k],o:[p[1],wrong[0],wrong[1]]};
 }
 const recent=[];
-function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and avoids repeats
+function pickQ(subj,grade){const again=missQ(subj);if(again)return again; // now and then an old mistake comes back
+  // returns {s,q,opts:[{t,c}]} with 3 choices, and avoids repeats
  for(let t=0;t<12;t++){
   let r;const cu=customQ.filter(c=>c.s===subj);
   if(cu.length&&Math.random()<.5){const q=pick(cu);r={q:q.q,opts:q.o.map((x,i)=>({t:x,c:i===0}))};}
@@ -975,9 +983,9 @@ function pickQ(subj,grade){ // returns {s,q,opts:[{t,c}]} with 3 choices, and av
 /* ---------- 3. SAVE (progress stays on this computer) ---------- */
 const $=id=>document.getElementById(id);
 const S={mode:'menu',zone:'hub',name:'Player',color:COLORS[1],skin:SKINS[1],hair:0,hairc:HAIRC[0],hat:'none',trail:'none',grade:4,coins:CFG.startCoins,xp:0,
- owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:4,own:[0,4],it:[],up:{},w:0,f:0,ow:[]},hg:'',tot:{r:0,cb:0,h:0,d:0,ds:''},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,lock:true,big:false,read:false,
+ owned:['none'],trails:['none'],pets:{},eq:[],plots:[null,null,null,null,null,null],best:0,bossWins:0,beat:0,med:[],blaster:'none',blasters:['none'],armor:'none',armors:['none'],seen:0,day:{d:'',n:0},pot:{heart:1,time:1,hint:1},furn:{path:4,flowers:2,chair:1},home:{lv:4,own:[0,4],it:[],up:{},w:0,f:0,ow:[]},hg:'',tot:{r:0,cb:0,h:0,d:0,ds:''},likes:[0,0],goals:{d:'',n:0},quests:[],qn:0,subj:'all',calm:false,mute:false,music:true,lock:true,tapw:true,brk:30,miss:[],big:false,read:false,
  combo:0,roundScore:0,roundOn:false,focus:'all',tGrade:0,tCalm:false,roundId:-1,left:0,id:'',code:'',paused:false,ride:'none',rides:['none'],relics:[],temple:0,chest:{d:'',got:[]},st:[0,0,0,0,0,0,0,0],em:{i:-1,s:0},gs:null,mid:null};
-const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','hg','tot','likes','goals','quests','qn','subj','calm','mute','music','big','read','lock','ride','rides','relics','temple','chest'];
+const KEEP=['name','color','skin','hair','hairc','hat','trail','grade','coins','xp','owned','trails','pets','eq','plots','best','bossWins','beat','med','blaster','blasters','armor','armors','seen','day','pot','furn','home','hg','tot','likes','goals','quests','qn','subj','calm','mute','music','big','read','lock','tapw','brk','miss','ride','rides','relics','temple','chest'];
 function load(){try{
  const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};let j=rd('abw3');if(!j||typeof j!=='object')j=rd('abw3_backup');else try{localStorage.setItem('abw3_backup',JSON.stringify(j));}catch(e){} // a second copy, used if the first one is missing or broken
  if(!j){const o=JSON.parse(localStorage.getItem('abw2')||'null');if(o)j={name:o.name,grade:o.grade,coins:Math.max(CFG.startCoins,num(o.coins)),xp:num(o.xp)};} // bring v2 coins along
@@ -990,13 +998,14 @@ function load(){try{
  Object.keys(S.pets).forEach(k=>{if(!PETS[k])delete S.pets[k];else S.pets[k]=clamp(num(S.pets[k])|0,1,9);});S.eq=S.eq.filter(k=>S.pets[k]).slice(0,3);
  S.plots=[0,1,2,3,4,5].map(i=>{const p=S.plots[i];return p&&SEEDS[p.s]?{s:p.s,end:num(p.end),dur:num(p.dur)||60,m:clamp(num(p.m)|0,0,2),w:num(p.w)}:null;});
  S.rides=S.rides.filter(x=>RIDES.some(h=>h[0]===x));if(!S.rides.includes('none'))S.rides.push('none');if(!S.rides.includes(S.ride))S.ride='none';S.relics=RELICS.map(r=>r[0]).filter(k=>S.relics.includes(k));S.temple=num(S.temple);S.beat=clamp(num(S.beat)|0,0,BOSSES.length);if(num(S.bossWins)>0)S.beat=Math.max(1,S.beat);S.med=BOSSES.map((b,i)=>Math.max(clamp(num(S.med[i])|0,0,3),i<S.beat?1:0));
- [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.likes=[num(S.likes[0]),num(S.likes[1])];S.goals={d:String(S.goals.d),n:num(S.goals.n)};{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home=fixHome(S.home,left);}S.hg=String(S.hg);S.tot={r:num(S.tot.r),cb:num(S.tot.cb),h:num(S.tot.h),d:num(S.tot.d),ds:String(S.tot.ds)};if(!('tot' in j))S.tot.r=Math.min(300,Math.floor(S.xp/25)); // older saves: a fair guess of the right answers so far
+ [['blaster','blasters',BLASTERS],['armor','armors',ARMORS]].forEach(q=>{S[q[1]]=S[q[1]].filter(x=>q[2].some(h=>h[0]===x));if(!S[q[1]].includes('none'))S[q[1]].push('none');if(!S[q[1]].includes(S[q[0]]))S[q[0]]='none';});S.seen=num(S.seen);S.likes=[num(S.likes[0]),num(S.likes[1])];S.goals={d:String(S.goals.d),n:num(S.goals.n)};{const c=(o,L,m)=>{const r={};L.forEach(q=>{const n=clamp(num(o[q[0]])|0,0,m);if(n)r[q[0]]=n;});return r;};S.pot=c(S.pot,POTS,9);S.furn=c(S.furn,FURN,40);const left=Object.assign({},S.furn);S.home=fixHome(S.home,left);}S.miss=fixMiss(S.miss);if(!BRKS.includes(S.brk))S.brk=30;S.hg=String(S.hg);S.tot={r:num(S.tot.r),cb:num(S.tot.cb),h:num(S.tot.h),d:num(S.tot.d),ds:String(S.tot.ds)};if(!('tot' in j))S.tot.r=Math.min(300,Math.floor(S.xp/25)); // older saves: a fair guess of the right answers so far
  S.day={d:String(S.day.d),n:clamp(num(S.day.n)|0,0,7)};S.chest={d:String(S.chest.d),got:Array.isArray(S.chest.got)?S.chest.got:[]};
  if(!['all'].concat(SUBJ).includes(S.subj))S.subj='all';
  S.quests=S.quests.filter(q=>q&&QUESTS[q.k]).map(q=>({k:q.k,n:num(q.n)}));
 }catch(e){}}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250);}
-function saveNow(){try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('abw3',JSON.stringify(o));}catch(e){}}
+let noSave=false; // true while a saved game is being brought in
+function saveNow(){if(noSave)return;try{const o={};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('abw3',JSON.stringify(o));}catch(e){}}
 // quests: [text, goal, reward, where the arrow points]
 const QUESTS={ans:['Answer 6 questions correctly',6,60,'tower'],tower:['Clear 3 Sky Tower levels',3,80,'tower'],run:['Finish a Brain Run',1,60,'run'],hatch:['Hatch a pet egg',1,40,'eggs'],
  plant:['Plant 2 seeds',2,30,'garden'],harvest:['Harvest 2 plants',2,70,'garden'],boss:['Beat the boss',1,120,'boss'],temple:['Finish the Lost Temple',1,120,'temple'],hard:['Beat a boss on Hard',1,400,'boss'],boss3:['Beat 3 bosses',3,300,'boss'],chest:['Find 2 hidden chests',2,60,null],coin:['Collect 15 gold coins',15,40,'hub'],combo:['Get a 4 combo',4,70,'run'],arcade:['Play 1 arcade game',1,40,'arcade']};
@@ -1256,7 +1265,7 @@ function drawBan(done){const b=$('ban');if(!Qn){b.classList.add('hide');return;}
  b.querySelector('.spk').onclick=()=>speak(Qn.q.split(' / ')[0]+'. '+Qn.opts.map((o,i)=>'ABC'[i]+', '+o.t.split(' / ')[0]).join('. '),Qn.s);b.classList.remove('hide');}
 function hideQ(){Qn=null;drawBan();}
 function tryAns(i){ // the player touched answer i. Returns true if correct.
- if(!Qn||Qn.dead.includes(i))return false;if(i===Qn.ci){reward(Qn.s,!Qn.miss);drawBan(true);return true;}Qn.miss++;Qn.dead.push(i);answered(Qn.s,false);drawBan();return false;}
+ if(!Qn||Qn.dead.includes(i))return false;if(i===Qn.ci){noteRight(Qn,!Qn.miss);reward(Qn.s,!Qn.miss);drawBan(true);return true;}Qn.miss++;noteMiss(Qn);Qn.dead.push(i);answered(Qn.s,false);drawBan();return false;}
 function clearOrbs(){orbs.forEach(o=>drop(o.g));orbs=[];orbC=null;}
 // "dir" puts the three orbs side by side in that direction and turns the camera to them
 function askOrbs(x,z,r,onRight,onWrong,rot,quiet,dir){clearOrbs();setQ2(newQ());orbC={x,z,r,onRight,onWrong,quiet};
@@ -1320,7 +1329,7 @@ const sLast={};Object.keys(SFX).forEach(k=>{const f=SFX[k];SFX[k]=(...a)=>{if(mu
 
 /* ---------- 10. WINDOWS (shop, pets, map, settings) ---------- */
 let modalOpen=false,loopId=0;
-function openModal(title,color){modalOpen=true;document.body.classList.add('win');$('toast').classList.add('hide');for(const k in keys)keys[k]=false;$('modal').classList.remove('hide');
+function openModal(title,color){modalOpen=true;document.body.classList.add('win');$('toast').classList.add('hide');for(const k in keys)keys[k]=false;$('modal').classList.toggle('top',S.mode==='menu');$('modal').classList.remove('hide');
  $('mbox').innerHTML='<div class="mh" style="background:'+color+'"><span>'+title+'</span><button id="mClose" class="plain">Close</button></div><div class="mb" id="mBody"></div>';$('mClose').onclick=closeModal;}
 function closeModal(){modalOpen=false;document.body.classList.remove('win');cancelAnimationFrame(loopId);try{speechSynthesis.cancel();}catch(e){}$('modal').classList.add('hide');$('mbox').innerHTML='';}
 function endCard(text,btn){qAdd('arcade',1);$('mBody').innerHTML='<div class="q">'+text+'</div><button class="big green" id="ok">'+(btn||'Keep exploring')+'</button>';$('ok').onclick=closeModal;SND.win();}
@@ -1347,13 +1356,13 @@ function openPets(){openModal('My pets','#6d3fd1');const draw=()=>{const ids=Obj
    const b=d.querySelector('button');if(b)b.onclick=()=>tg(k);$('gd').appendChild(d);});freePics();};draw();}
 const SPOT={hub:[0,14],boss:[0,-65],garden:[66,0],eggs:[-66,0],tower:[52,-52],temple:[-53,-53],run:[-7.4,-14.6],arcade:[-10,6]};
 function goTo(k){if(k==='home'){startHome();return;}const p=SPOT[k];leaveAll();me.position.set(p[0]+(Math.random()-.5)*2,.1,p[1]+(Math.random()-.5)*2);P.vy=0;C.yaw=k==='hub'?0:Math.atan2(-(PLACES[k]||{x:-1,z:-1}).x,-(PLACES[k]||{x:-1,z:-1}).z);C.snap=true;if(k==='arcade')C.yaw=2.2+Math.PI;burst(me.position.x,1,me.position.z,PARTY,30,8);SND.jump2();}
-function openMap(){openModal('Where do you want to go?','#0b74cc');const L=[['home','🏠','My Home','Decorate your own island'],['race','🏁','Race','Race 3 robots. Be fast and right!'],['friends','🏘️','Friends\' homes','Visit your class friends'],['temple','🏛️','Lost Temple','Traps, slimes and treasure'],['tower','🗼','Sky Tower','Jump on the right answers'],['run','🏃','Brain Run','Run through the right gate'],['boss','🤖','Boss Arena','Battle with your brain'],['eggs','🥚','Egg Island','Hatch pets'],['garden','🌱','Garden','Grow and sell plants'],['hub','⛲','Town','Shop and arcade']];
- $('mBody').innerHTML='<div class="grid"></div>';L.forEach(q=>{const b=document.createElement('button');b.className='it';b.style.boxShadow='none';b.style.color='var(--ink)';b.innerHTML=`<div class="e">${q[1]}</div><div>${q[2]}</div><small>${q[3]}</small>`;b.onclick=()=>{closeModal();if(q[0]==='race')startRace(false);else if(q[0]==='friends')openFriends();else goTo(q[0]);};$('mBody').firstChild.appendChild(b);});}
-function openSettings(){openModal('Settings','#39406b');const T=[['calm','Calm mode','Slower. The run waits for you.'],['read','Read questions aloud','Reads every new question'],['lock','Click to look','Click the game once, then move the mouse. Press Esc to get the pointer back.'],['big','Bigger text',''],['music','Music',''],['mute','Mute all sound','']];
- $('mBody').innerHTML='<label>Subject I want to practise</label><select id="sSub"><option value="all">All subjects</option>'+SUBJ.map(k=>`<option value="${k}">${SUBJ_NAME[k]}</option>`).join('')+'</select><div id="sT" style="margin-top:12px"></div><p style="font-weight:500">Walk: W A S D, or the up and down arrows. Turn: left and right arrows, no mouse needed. Jump: Space (press twice to jump higher). Use things: E. Mouse: click the game once, then move the mouse to look. Press Esc to get the pointer back.</p>'+(S.mode==='solo'?'<button class="plain" id="sMenu">Change my look or join a class</button>':'');
+function openMap(){openModal('Where do you want to go?','#0b74cc');const L=[['home','🏠','My Home','Decorate your own island'],['race','🏁','Race','Race 3 robots. Be fast and right!'],['miss','🔁','My mistakes',S.miss.length?S.miss.length+' to practise':'Nothing to practise now'],['friends','🏘️','Friends\' homes','Visit your class friends'],['temple','🏛️','Lost Temple','Traps, slimes and treasure'],['tower','🗼','Sky Tower','Jump on the right answers'],['run','🏃','Brain Run','Run through the right gate'],['boss','🤖','Boss Arena','Battle with your brain'],['eggs','🥚','Egg Island','Hatch pets'],['garden','🌱','Garden','Grow and sell plants'],['hub','⛲','Town','Shop and arcade']];
+ $('mBody').innerHTML='<div class="grid"></div>';L.forEach(q=>{const b=document.createElement('button');b.className='it';b.style.boxShadow='none';b.style.color='var(--ink)';b.innerHTML=`<div class="e">${q[1]}</div><div>${q[2]}</div><small>${q[3]}</small>`;b.onclick=()=>{closeModal();if(q[0]==='miss')openMiss();else if(q[0]==='race')startRace(false);else if(q[0]==='friends')openFriends();else goTo(q[0]);};$('mBody').firstChild.appendChild(b);});}
+function openSettings(){openModal('Settings','#39406b');const T=[['calm','Calm mode','Slower. The run waits for you.'],['read','Read questions aloud','Reads every new question'],['tapw','Tap to walk','Tap or click where you want to go. Turn this off to use the mouse to look around instead.'],['big','Bigger text',''],['music','Music',''],['mute','Mute all sound','']];
+ $('mBody').innerHTML='<label>Subject I want to practise</label><select id="sSub"><option value="all">All subjects</option>'+SUBJ.map(k=>`<option value="${k}">${SUBJ_NAME[k]}</option>`).join('')+'</select><div id="sT" style="margin-top:12px"></div><p style="font-weight:500">Tap or click the ground to walk there. Hold and drag to look around. You can also walk with W A S D, or the up and down arrows. Turn: left and right arrows, no mouse needed. Jump: Space (press twice to jump higher). Use things: E.</p><button class="big blue" id="sCar">💾 Take my progress home</button>'+(S.mode==='solo'?'<button class="plain" id="sMenu">Change my look or join a class</button>':'');
  $('sSub').value=S.subj;$('sSub').disabled=S.focus!=='all';$('sSub').onchange=e=>{S.subj=e.target.value;save();};
  T.forEach(q=>{const b=document.createElement('button');b.className='big '+(S[q[0]]?'green':'plain');b.style.fontSize='18px';const t=()=>{b.className='big '+(S[q[0]]?'green':'plain');b.innerHTML=`${q[1]}: ${S[q[0]]?'ON':'OFF'}${q[2]?'<br><small style="font-weight:500">'+q[2]+'</small>':''}`;};t();b.onclick=()=>{S[q[0]]=!S[q[0]];document.body.classList.toggle('bigtext',S.big);if(S.mute)try{speechSynthesis.cancel();}catch(e){}t();save();};$('sT').appendChild(b);});
- if($('sMenu'))$('sMenu').onclick=()=>{saveNow();location.reload();};}
+ $('sCar').onclick=openCarry;if($('sMenu'))$('sMenu').onclick=()=>{saveNow();location.reload();};}
 function openArcade(){openModal('Arcade','#39318f');const L=[['bubbles','🫧','Math Bubbles',['math']],['spell','🔤','Spell It',['english','bm']],['match','🧩','Word Match',['english','bm']],['sort','📦','Sort It',['sej']],['tf','✅','True or False',['sej']]];
  $('mBody').innerHTML='<div class="grid"></div>';L.forEach(q=>{const no=S.focus!=='all'&&!q[3].includes(S.focus),b=document.createElement('button');b.className='it';b.style.boxShadow='none';b.style.color='var(--ink)';b.disabled=no;b.innerHTML=`<div class="e">${q[1]}</div><div>${q[2]}</div><small>${no?'Not today':SUBJ_NAME[q[3][0]]}</small>`;b.onclick=()=>MINI[q[0]]();$('mBody').firstChild.appendChild(b);});}
 
@@ -1732,7 +1741,7 @@ function stepMore(r,dt){const p=me.position,dx=p.x-BB.x,dz=p.z-BB.z,d=Math.hypot
  if(r.pull>0){r.pull-=dt;p.x-=dx/d*dt*5.6;p.z-=dz/d*dt*5.6;for(let i=0;i<2;i++){const a=Math.random()*TAU,q=10+Math.random()*12;puff(BB.x+Math.cos(a)*q,.6+Math.random()*2,BB.z+Math.sin(a)*q,r.B.col,{vx:-Math.cos(a)*12,vz:-Math.sin(a)*12,g:0,life:.8,s:.28});}if(d<6.6)hurt('Too close!');}}
 
 /* ---------- 15E. DAILY GIFT + "NEW UPDATE" MESSAGES ---------- */
-const NEWS=['🧠 Hundreds of new questions in every subject, and new kinds of math','🏠 Go INSIDE your house and decorate every room','🏡 Choose your home: studio, bungalow, apartment, castle and more','👋 In class, your friends live next door. Cross the bridge to visit!','🌟 7 mythical pets. Very hard to get, with special powers','🐾 Every pet now has its own power','⬆️ Upgrade your things to gold'];
+const NEWS=['👆 Tap or click where you want to go. Your character walks there!','💾 Take your game home: Settings, then Take my progress home','🔁 Questions you got wrong come back, so you can beat them','⏰ A break reminder looks after your eyes','🧠 Hundreds of new questions'];
 const DAILY=[60,100,150,200,300,400,800];
 function showNews(after){openModal('🎉 New update! Version '+CFG.version,'#c2410c');$('mBody').innerHTML='<div style="font-size:20px;font-weight:500;line-height:1.7">'+NEWS.map(n=>'⭐ '+n).join('<br>')+'</div><button class="big green" id="ok">Get my update gift: 🪙 300</button>';$('ok').onclick=()=>{S.seen=CFG.version;addCoins(300);SND.win();burst(me.position.x,me.position.y+3,me.position.z,PARTY,60,10);closeModal();if(after)after();};$('mClose').onclick=()=>$('ok')&&$('ok').click();}
 function dailyGift(){if(S.day.d===today())return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=S.day.d===ys?S.day.n%7+1:1;
@@ -1774,7 +1783,7 @@ function askSig(){const r=raid,s=r.sig,q=newQ();s.q=q;s.first=true;s.ph='ask';s.
  const p=$('sig').querySelector('.pan');p.classList.remove('hide');$('sig').querySelector('.ttl').classList.add('hide');p.innerHTML=`<div class="h">${s.left>1?'Answer 2 to block!':'Answer to block the attack!'}</div><div class="tm ${s.max?'':'hide'}"><i></i></div><div class="q">${esc(q.q).replace(' / ','<br><small>')}</small> <button class="spk" aria-label="Read aloud">🔊</button></div><div class="ob">${q.opts.map((o,i)=>`<button class="c${'abc'[i]}" data-i="${i}">${i+1}. ${esc(o.t).replace(' / ','<br>')}</button>`).join('')}</div>`;
  p.querySelector('.spk').onclick=()=>speak(q.q.split(' / ')[0],q.s);p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>sigAnswer(+b.dataset.i));if(S.read)speak(q.q.split(' / ')[0],q.s);SND.pop();}
 function sigAnswer(i){const r=raid,s=r&&r.sig;if(!s||s.ph!=='ask'||S.paused)return;const ok=i>=0&&s.q.opts[i].c;$('sig').querySelectorAll('[data-i]').forEach(b=>{b.disabled=true;if(s.q.opts[+b.dataset.i].c)b.classList.add('y');else if(+b.dataset.i===i)b.classList.add('x');});
- if(ok){reward(s.q.s,true);s.left--;if(s.left>0){s.ph='wait';s.t=0;return;}}else answered(s.q.s,false);s.ok=ok;s.ph='fly';s.t=ok?.35:-.9;s.from=s.ball.position.clone();$('sig').querySelector('.h').textContent=ok?'BLOCKED!':i<0?'Too slow! The answer is '+s.q.opts.find(o=>o.c).t:'The answer is '+s.q.opts.find(o=>o.c).t;}
+ if(ok){noteRight(s.q,true);reward(s.q.s,true);s.left--;if(s.left>0){s.ph='wait';s.t=0;return;}}else{noteMiss(s.q);answered(s.q.s,false);}s.ok=ok;s.ph='fly';s.t=ok?.35:-.9;s.from=s.ball.position.clone();$('sig').querySelector('.h').textContent=ok?'BLOCKED!':i<0?'Too slow! The answer is '+s.q.opts.find(o=>o.c).t:'The answer is '+s.q.opts.find(o=>o.c).t;}
 function stepSig(dt,t){const r=raid,s=r.sig,z=r.B.size,b=s.ball,u=bossM.userData;s.t+=dt;b.rotation.y+=dt*3;b.rotation.x+=dt*2;const top=new THREE.Vector3(BB.x,14.5*z,BB.z),hand=new THREE.Vector3(BB.x+Math.cos(s.a)*7*z,8*z,BB.z+Math.sin(s.a)*7*z);
  bossM.rotation.y=lerpA(bossM.rotation.y,Math.atan2(me.position.x-BB.x,me.position.z-BB.z),.12);u.h.position.x=0;u.eyes.forEach(e=>e.scale.y=1.25);
  if(s.ph==='intro'){const k=Math.min(1,s.t/2.4);bossM.position.y=Math.sin(k*Math.PI*.5)*1.6;u.hands.forEach((h,i)=>h.position.y=4+k*8+Math.sin(t*22+i)*.15);b.position.copy(top);b.scale.setScalar(.1+k*1.25);
@@ -2251,7 +2260,7 @@ function hsSnap(c){ // c = [game, phase, seconds left, seekers, found]. The last
 function hsDraw(){const h=hs,blind=h.role==='seek'&&h.ph==='hide';$('hsc').classList.toggle('hide',!blind);if(blind)$('hsc').textContent='🙈 No peeking! '+h.left;const k=h.sk+h.ph+h.left;if(h.dk===k)return;h.dk=k;$('hsb').innerHTML=`<b>${h.sk?'🔍 Seeker':'🌿 Hider'} · ${h.ph==='hide'?'Hide':'Seek'} ${h.left}s</b>`+(h.sk?`<button data-a="r" class="blue"><kbd>F</kbd>Radar (answer)</button>`:`<button data-a="d" class="green"><kbd>F</kbd>New disguise</button><button data-a="q">Answer for coins</button>`);$('hsb').querySelectorAll('button').forEach(b=>b.onclick=()=>hsKey(b.dataset.a));}
 function hsKey(a){const h=hs;if(!h||!h.on||modalOpen||S.paused)return;if(!a)a=h.sk?'r':'d';if(a==='d'&&!h.sk){h.dg=h.dg%DG.length+1;setDisguise(me,h.dg);SND.pop();burst(me.position.x,1,me.position.z,0xffffff,14,5);}
  if(a==='r'&&h.ph==='seek')quickQ('Answer right to use the radar!',()=>{if(hs)hs.radar=6;toast('Radar on! Follow the arrow.',1800);});if(a==='q')quickQ('Answer right for coins!',()=>{});}
-function quickQ(title,ok){const q=newQ();openModal(title,SUBJ_CSS[q.s]);$('mBody').innerHTML=`<div class="q">${esc(q.q).replace(' / ','<br><small>')} <button class="spk" id="spk">🔊</button></div><div class="ob2">${q.opts.map((o,i)=>`<button class="big c${'abc'[i]}" style="color:#fff" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div class="msg" id="msg"></div>`;$('spk').onclick=()=>speak(q.q.split(' / ')[0],q.s);let first=true,done=false;$('mBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(done)return;if(q.opts[+b.dataset.i].c){done=true;reward(q.s,first);closeModal();ok();}else{first=false;answered(q.s,false);b.disabled=true;$('msg').textContent='Not yet. Try again!';}});}
+function quickQ(title,ok,q0){const q=q0||newQ();openModal(title,SUBJ_CSS[q.s]);$('mBody').innerHTML=`<div class="q">${esc(q.q).replace(' / ','<br><small>')} <button class="spk" id="spk">🔊</button></div><div class="ob2">${q.opts.map((o,i)=>`<button class="big c${'abc'[i]}" style="color:#fff" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div class="msg" id="msg"></div>`;$('spk').onclick=()=>speak(q.q.split(' / ')[0],q.s);let first=true,done=false;$('mBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(done)return;if(q.opts[+b.dataset.i].c){done=true;noteRight(q,first);reward(q.s,first);closeModal();ok();}else{first=false;noteMiss(q);answered(q.s,false);b.disabled=true;$('msg').textContent='Not yet. Try again!';}});}
 function hsEnd(){const h=hs,win=!h.sk&&h.role==='hide',c=win?90:h.role==='seek'?30+h.got*25:20+h.got*25;h.on=false;hsClean();addCoins(c);SND.win();me.userData.happy=4;openModal(win?'You were not found!':'Hide and seek is over','#0f9d58');$('mBody').innerHTML=`<div style="text-align:center"><div style="font-size:90px;line-height:1.1">${win?'🌿':'🔍'}</div><div class="q">${win?'Amazing hiding!':h.got?'You found '+h.got+'!':'Good game!'}<br><small>+${c} coins</small></div></div><button class="big green" id="ok">Great!</button>`;$('ok').onclick=closeModal;}
 function stepHs(dt){const h=hs;if(!h||!h.on)return;const p=me.position,d=Math.hypot(p.x,p.z);if(d>25){p.x*=25/d;p.z*=25/d;}petG.forEach(q=>q.visible=false);h.radar-=dt;h.tagT-=dt;for(const id in remotes)remotes[id].pets.forEach(q=>q.visible=false);
  if(h.sk&&h.ph==='seek'){let b=null,bd=99;for(const id in remotes){if(h.all.includes(id)||h.fd.includes(id))continue;const g=remotes[id].g.position,q=Math.hypot(g.x-p.x,g.z-p.z);if(q<bd){bd=q;b=id;}}h.near=b;if(b&&bd<1.9&&h.tagT<=0&&!modalOpen){h.tagT=.3;try{conn.send({t:'tag',id:b});}catch(e){}}}}
@@ -2267,7 +2276,7 @@ function hostPlay(p,c,d){p.hm=clean(d.hm,40);const r=Array.isArray(d.rp)?d.rp:[]
  if(round.play&&Array.isArray(d.bl)&&d.bl.length>6){const k=c.peer+num(d.bl[6]);if(k!==round.bk){round.bk=k;round.bn++;const L=d.bl.map(num);round.bl=[round.bn,c.peer,clamp(L[0],-26,26),clamp(L[1],0,20),clamp(L[2],-26,26),clamp(L[3],-30,30),clamp(L[4],-20,20),clamp(L[5],-30,30)];}}}
 function hostPlayTick(dt,ids){const h=round.hs;if(h&&!round.paused&&h.ph!=='end'){h.t-=dt;h.sk=h.sk.filter(i=>ids.includes(i));h.fd=h.fd.filter(i=>ids.includes(i));const hid=ids.filter(i=>!h.sk.includes(i)&&!h.fd.includes(i)&&h.in.includes(i));if(h.ph==='hide'&&h.t<=0){h.ph='seek';h.t=100;}if(h.t<=0||!hid.length||!h.sk.length){h.ph='end';toast(hid.length?'Time is up! '+hid.length+' still hidden.':'Everyone was found!',4000);}}
  if(tickN%5===0){const L=ids.map(i=>hostPlayers[i]).filter(p=>p.zone==='race'||p.rf).map(p=>({n:p.name,d:p.rd||0,time:p.rf||0,c:p.look[1]}));const on=round.rc&&L.some(q=>!q.time)&&L.length;$('rbar').classList.toggle('hide',!on);if(on)$('rbar').innerHTML=barHTML(L);$('ths').textContent=h&&h.ph!=='end'?'🙈 '+(h.ph==='hide'?'Hiding':'Seeking')+' '+Math.ceil(h.t)+'s (tap to end)':'🙈 Hide and seek';}}
-const playCfg=()=>{const h=round.hs;return {pz:Object.keys(hostPlayers).filter(i=>held.has(holdKey(hostPlayers[i].name,i))),sh:shutNow(),rc:round.rc,pl:round.play,bl:round.bl,h:h?[h.id,h.ph,Math.max(0,Math.ceil(h.t)),h.sk,h.fd]:null};};
+const playCfg=()=>{const h=round.hs;return {bk:tBrk,pz:Object.keys(hostPlayers).filter(i=>held.has(holdKey(hostPlayers[i].name,i))),sh:shutNow(),rc:round.rc,pl:round.play,bl:round.bl,h:h?[h.id,h.ph,Math.max(0,Math.ceil(h.t)),h.sk,h.fd]:null};};
 $('trace').onclick=()=>{if(!Object.keys(hostPlayers).length){toast('Wait until a student joins.');return;}if(round.boss)round.boss.on=false;if(round.hs)round.hs.ph='end';Object.values(hostPlayers).forEach(p=>{p.rd=0;p.rf=0;});round.rc++;toast('Race started!');};
 $('ths').onclick=()=>{const h=round.hs,ids=Object.keys(hostPlayers);if(h&&h.ph!=='end'){h.ph='end';return;}if(ids.length<2){toast('You need at least 2 students.');return;}if(round.boss)round.boss.on=false;round.hid=(round.hid||0)+1;const n=ids.length>5?2:1;let q=ids.filter(i=>!hostPlayers[i].was);if(q.length<n){ids.forEach(i=>hostPlayers[i].was=0);q=ids;}const sk=shuffle(q).slice(0,n);sk.forEach(i=>hostPlayers[i].was=1);round.hs={id:round.hid,ph:'hide',t:22,sk,fd:[],in:ids};$('twatch').value='hub';toast('Seeker: '+sk.map(i=>hostPlayers[i].name).join(' and '),4000);};
 $('tplay').onchange=e=>{round.play=e.target.checked;playOk=round.play;};
@@ -2297,13 +2306,23 @@ function hqHost(){if(hqPeer)try{hqPeer.destroy();}catch(e){}let p;try{p=hqPeer=n
  p.on('open',()=>hqBusy=false);p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}});
  p.on('error',e=>{if(p!==hqPeer)return;if(e.type==='unavailable-id')hqBusy=true;if(e.type==='unavailable-id'||p.destroyed)setTimeout(hqHost,8000);});
  p.on('connection',c=>{if(Object.keys(SOLO).length>=60){c.close();return;}const bye=()=>{if(SOLO[c.peer]&&SOLO[c.peer].c===c)delete SOLO[c.peer];};
-  c.on('data',d=>{if(!d||d.t!=='solo')return;SOLO[c.peer]={c,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);});}
-function hqSend(q,id){try{if(q.c.open)q.c.send({t:'ctl',pa:soloPause||held.has(holdKey(q.name,id)),sh:shutNow()});}catch(e){}}
+  c.on('data',d=>{if(!d||d.t!=='solo')return;SOLO[c.peer]={c,inv:SOLO[c.peer]?SOLO[c.peer].inv:0,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);});}
+function hqSend(q,id){try{if(q.c.open)q.c.send({t:'ctl',pa:soloPause||held.has(holdKey(q.name,id)),sh:shutNow(),bk:tBrk,iv:Date.now()<(q.inv||0)&&S.code?S.code:0,vn:q.inv||0});}catch(e){}}
 function hqTick(){for(const i in SOLO){if(Date.now()-SOLO[i].t>12000){try{SOLO[i].c.close();}catch(e){}delete SOLO[i];}else hqSend(SOLO[i],i);}}
 const holdBtn=(name,id)=>{const k=holdKey(name,id),on=held.has(k);return `<button class="hold ${on?'green':'plain'}" data-h="${esc(k)}" aria-label="${on?'Resume':'Pause'} ${esc(name)}">${on?'▶':'⏸'}</button>`;};
 function setHtml(e,h){if(e.lastH!==h){e.lastH=h;e.innerHTML=h;}} // redraw only when something changed, so buttons are easy to tap
 function drawSolo(){const L=Object.keys(SOLO),sh=shutNow();$('tsoloN').textContent='Playing alone ('+L.length+')';$('tspause').textContent=soloPause?'▶ Resume all':'⏸ Pause all';$('tspause').className=soloPause?'green':'red';$('tshut').textContent=sh?'🔓 Open the game':'🔒 Close the game';$('tshut').className=sh?'green':'red';
- setHtml($('tsolo'),(sh?'<div class="shut">🔒 Closed until you open it, or until midnight.</div>':'')+(hqBusy?'<small>Another teacher page is open. Use that page, or close it and wait a few seconds.</small>':L.length?'<table>'+L.map(i=>{const q=SOLO[i];return `<tr><td>${esc(q.name)} (G${q.grade})</td><td>${ZN[q.zone]}</td><td>${holdBtn(q.name,i)}</td></tr>`;}).join('')+'</table>':'<small>Nobody is playing alone now.</small>'));}
+ setHtml($('tsolo'),(sh?'<div class="shut">🔒 Closed until you open it, or until midnight.</div>':'')+(hqBusy?'<small>Another teacher page is open. Use that page, or close it and wait a few seconds.</small>':L.length?'<table>'+L.map(i=>{const q=SOLO[i];return `<tr><td>${esc(q.name)} (G${q.grade})</td><td>${ZN[q.zone]}</td><td><button class="hold ${Date.now()<(q.inv||0)?'green':'blue'}" data-v="${esc(i)}" aria-label="Invite ${esc(q.name)}">📣</button> ${holdBtn(q.name,i)}</td></tr>`;}).join('')+'</table>':'<small>Nobody is playing alone now.</small>'));}
+// ----- invite a student who plays alone, or remove someone from the class room -----
+let tBrk=30;if(TEACH){const v=store('abw_tbrk');tBrk=v===1?0:[20,30,45,60].includes(v)?v:30;}$('tbrk').value=tBrk;$('tbrk').onchange=e=>{tBrk=+e.target.value;store('abw_tbrk',tBrk||1);hqTick();toast(tBrk?'Break reminder after '+tBrk+' minutes.':'Break reminder is off.');};
+const gone=new Set();let xArm='',xT=0; // removed names
+function invite(i){const q=SOLO[i];if(q){q.inv=Date.now()+60000;gone.delete(holdKey(q.name,i));held.delete(holdKey(q.name,i));hqSend(q,i);}}
+$('tinv').onclick=()=>{const L=Object.keys(SOLO);L.forEach(invite);drawSolo();toast(L.length?'Invited '+L.length+(L.length>1?' students.':' student.')+' They can tap Join.':'Nobody is playing alone now.');};
+$('tsolo').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-v]');if(!b)return;e.preventDefault();const q=SOLO[b.dataset.v];invite(b.dataset.v);drawSolo();if(q)toast('Invited '+q.name+'.');});
+const kickBtn=id=>{const a=xArm===id&&Date.now()<xT;return `<button class="hold ${a?'red':'plain'}" data-x="${esc(id)}" aria-label="Remove">${a?'Remove?':'✖'}</button>`;};
+$('tlist').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-x],[data-b]');if(!b)return;e.preventDefault();if(b.dataset.b){gone.delete(b.dataset.b);drawTeacher();return;}const i=b.dataset.x,p=hostPlayers[i],c=conns[i];if(!p)return;if(xArm!==i||Date.now()>xT){xArm=i;xT=Date.now()+4000;drawTeacher();return;} // tap twice, so nobody is removed by accident
+ xArm='';gone.add(holdKey(p.name,i));try{c.send({t:'kick'});}catch(x){}byeRoom(i);setTimeout(()=>{try{c.close();}catch(x){}},600);toast(p.name+' was removed.');drawTeacher();});
+const goneHtml=()=>gone.size?'<small>Removed: '+[...gone].map(n=>`${esc(n.length>14?'Player':n)} <button class="hold plain" data-b="${esc(n)}">Let back in</button>`).join(' ')+'</small>':'';
 ['tlist','tsolo'].forEach(k=>$(k).addEventListener('pointerdown',e=>{const b=e.target.closest('[data-h]');if(!b)return;e.preventDefault();const n=b.dataset.h;if(held.has(n))held.delete(n);else held.add(n);hqTick();drawTeacher();}));
 $('tspause').onclick=()=>{soloPause=!soloPause;hqTick();drawSolo();toast(soloPause?'Students playing alone are paused.':'Students playing alone can play again.');};
 $('tshut').onclick=()=>{shutT=shutNow()?0:midnight();store('abw_tshut',shutT);hqTick();drawSolo();toast(shutT?'The game is closed for students playing alone. Your class room still works.':'The game is open again.',4000);};
@@ -2311,7 +2330,7 @@ $('tshut').onclick=()=>{shutT=shutNow()?0:midnight();store('abw_tshut',shutT);hq
 let hqS=null,hqC=null,hqHeard=0,hqPa=false,hqTry=0;
 const shutS=()=>{const t=store('abw_shut');return t>Date.now()&&t<Date.now()+864e5;};
 function saveShut(v){v=num(v);if(v!==store('abw_shut'))store('abw_shut',v);}
-function hqStop(){const p=hqS;hqS=hqC=null;hqPa=false;if(p)try{p.destroy();}catch(e){}}
+function hqStop(){inv='';const p=hqS;hqS=hqC=null;hqPa=false;if(p)try{p.destroy();}catch(e){}}
 function hqCall(){ // runs every 2 seconds in the student's game
  if(TEACH||typeof Peer==='undefined')return;if(S.mode!=='solo'){if(hqS)hqStop();return;}const now=Date.now();
  if(hqC&&hqC.open){if(now-hqHeard>10000){try{hqC.close();}catch(e){}hqC=null;}else try{hqC.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}}
@@ -2319,11 +2338,89 @@ function hqCall(){ // runs every 2 seconds in the student's game
  if(hqPa&&now-hqHeard>60000)hqPa=false; // the teacher's page has been gone for a minute: do not leave a student stuck
  soloGate();}
 function hqLink(){const p=hqS,c=p.connect(HQ);if(!c)return;c.on('open',()=>{if(p!==hqS){c.close();return;}hqC=c;hqHeard=Date.now();try{c.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}});
- c.on('data',d=>{if(p!==hqS||!d||d.t!=='ctl')return;hqHeard=Date.now();hqPa=!!d.pa;saveShut(d.sh);soloGate();});c.on('close',()=>{if(hqC===c)hqC=null;});}
+ c.on('data',d=>{if(p!==hqS||!d||d.t!=='ctl')return;hqHeard=Date.now();hqPa=!!d.pa;saveShut(d.sh);setBrk(d.bk);soloGate();hqInv(typeof d.iv==='string'&&/^[A-Z0-9]{4}$/.test(d.iv)?d.iv:'',num(d.vn));});c.on('close',()=>{if(hqC===c)hqC=null;});}
+let inv='',kicked=false,invN=0;function hqInv(c,n){if(c===inv&&n===invN)return;const again=!c&&!inv;inv=c;invN=n;if(again)return;$('pJoin').textContent='Join my class';if(!c){netBadge();return;}kicked=false;SND.win();if(S.paused||modalOpen||run||raid||cine||dun)toast('📣 Your teacher is inviting you! Tap the Join button at the top.',5000);else askInv();netBadge();} // the invitation does not interrupt a fight
+function askInv(){openModal('📣 Your teacher is inviting you!','#0f9d58');$('mBody').innerHTML='<div class="q">Your class is playing together now.</div><button class="big green" id="jy">Join my class</button><button class="big plain" id="jn">Not now</button>';$('jy').onclick=joinInv;$('jn').onclick=closeModal;}
+function joinInv(){const c=inv;closeModal();if(!c)return;toast('Joining…',2500);if(run)endRun();connectRoom(c,null);}
+$('net').onclick=()=>{if(S.mode==='solo'&&inv&&!modalOpen&&!cine)askInv();};
 const PAUSE_TXT=$('pTxt').innerHTML;
-function soloGate(){if(S.mode!=='solo')return;const sh=shutS(),on=sh||hqPa;$('pTxt').innerHTML=sh?'🔒 The game is closed now.<br>Your teacher will open it again.':PAUSE_TXT;$('pJoin').classList.toggle('hide',!on);if(on!==S.paused){S.paused=on;$('pause').classList.toggle('hide',!on);if(on){closeModal();for(const k in keys)keys[k]=false;}}}
+function soloGate(){if(S.mode!=='solo')return;const sh=shutS(),rs=restLeft(),on=!!(sh||hqPa||rs);$('pTxt').innerHTML=sh?'🔒 The game is closed now.<br>Your teacher will open it again.':hqPa||!rs?PAUSE_TXT:'⏰ Break time! '+Math.floor(rs/60000)+':'+String(Math.floor(rs/1000)%60).padStart(2,'0')+'<br><small>Stretch, drink some water and look far away.</small>';$('pJoin').classList.toggle('hide',!on);if(on!==S.paused){S.paused=on;$('pause').classList.toggle('hide',!on);if(on){closeModal();for(const k in keys)keys[k]=false;}}}
 function classGate(){$('pTxt').innerHTML=PAUSE_TXT;$('pJoin').classList.add('hide');} // inside a class room the normal pause words are used
-$('pJoin').onclick=()=>location.reload(); // back to the start page, where the room code can be typed
+$('pJoin').onclick=()=>{if(inv)joinInv();else location.reload();}; // back to the start page, where the room code can be typed
+
+/* ---------- 15M. PLAY ANYWHERE (v12): tap to walk, take progress home, break timer, practise my mistakes ---------- */
+// ----- TAP TO WALK: tap or click the ground and the character walks there. Taps near an answer or a door go straight to it. -----
+let goal=null;const ray=new THREE.Raycaster(),tapV=new THREE.Vector3(),tapRing=new THREE.Mesh(new THREE.RingGeometry(.55,.8,28),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));tapRing.rotation.x=-Math.PI/2;tapRing.visible=false;scene.add(tapRing);
+const scrD=(x,y,z,sx,sy)=>{tapV.set(x,y,z).project(cam);return tapV.z>1?1e9:Math.hypot((tapV.x+1)/2*innerWidth-sx,(1-tapV.y)/2*innerHeight-sy);};
+const tapOk=()=>S.tapw&&me&&(S.mode==='solo'||S.mode==='student')&&!modalOpen&&!S.paused&&!cine&&!run&&!P.fly&&!(raid&&raid.sig)&&!hsFreeze();
+function tapWalk(sx,sy){if(!tapOk())return;let T=null,b=70;
+ orbs.forEach(o=>{const y=(o.g.position.y||0);[1.2,3].forEach(h=>{const d=scrD(o.x,y+h,o.z,sx,sy);if(d<b){b=d;T={x:o.x,z:o.z,y:0,stop:.2};}});});
+ if(!T){b=55;inter.forEach(n=>{const q=me.position;if(Math.hypot(n.x-q.x,n.z-q.z)>70||!n.label())return;const d=scrD(n.x,1.4,n.z,sx,sy);if(d<b){b=d;T={x:n.x,z:n.z,stop:Math.max(.5,n.r*.6)};}});}
+ if(!T){ray.setFromCamera({x:sx/innerWidth*2-1,y:1-sy/innerHeight*2},cam);const o=ray.ray.origin,d=ray.ray.direction;for(let t=2;t<95;t+=.35){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t,g=groundAt(x,z,y+.35);if(g&&g.y>=y-.35){T={x,z,y:g.y,stop:.35};break;}}}
+ if(!T)return;const g=groundAt(T.x,T.z,(T.y||me.position.y)+1);T.y=g?g.y:me.position.y;T.best=1e9;T.t=0;T.tries=0;T.way=T.y-me.position.y<3&&!P.air?findWay(me.position,T):null;goal=T;tapRing.position.set(T.x,T.y+.12,T.z);tapRing.visible=true;}
+// ----- FIND THE WAY: looks for a path around houses and over bridges, on a grid of 1-metre squares (A* search) -----
+const wallHit=(x,z,y,m)=>walls.some(w=>!(y>w.y-.3||(w.y0&&y<w.y0-1.5)||(w.boss&&!raid))&&(x-w.x)**2+(z-w.z)**2<(w.r+m)**2);
+function stepTo(x,z,y,m){const g=groundAt(x,z,y);return g&&Math.abs(g.y-y)<.6&&!wallHit(x,z,g.y,m)?g.y:null;}
+function lineOk(a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/.5);let y=a.y;for(let i=1;i<=n;i++){y=stepTo(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,y,.5);if(y===null)return false;}return Math.abs(y-b.y)<.7;}
+function findWay(p,T){const s={x:p.x,y:p.y,z:p.z};if(lineOk(s,T))return null; // a straight walk is fine
+ const seen=new Map(),heap=[],key=(i,j)=>i*4096+j,H=(x,z)=>Math.hypot(T.x-x,T.z-z);
+ const push=n=>{let i=heap.push(n)-1;while(i){const k=(i-1)>>1;if(heap[k].f<=n.f)break;heap[i]=heap[k];i=k;}heap[i]=n;},pull=()=>{const top=heap[0],n=heap.pop();if(heap.length){let i=0;for(;;){let k=2*i+1;if(k>=heap.length)break;if(k+1<heap.length&&heap[k+1].f<heap[k].f)k++;if(heap[k].f>=n.f)break;heap[i]=heap[k];i=k;}heap[i]=n;}return top;};
+ let best={i:0,j:0,x:s.x,z:s.z,y:s.y,g:0,h:H(s.x,s.z),up:null};best.f=best.h;push(best);seen.set(0,0);
+ for(let c=0;heap.length&&c<9000;c++){const n=pull();if(n.done)continue;if(n.g>seen.get(key(n.i,n.j)))continue;if(n.h<best.h)best=n;if(n.h<.9&&Math.abs(n.y-T.y)<.8)break;
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const i=n.i+a,j=n.j+b,g=n.g+(a&&b?1.414:1),k=key(i,j),o=seen.get(k);if(o!==undefined&&o<=g)continue;const x=s.x+i,z=s.z+j,y=stepTo(x,z,n.y,.55);if(y===null||(a&&b&&(stepTo(s.x+n.i,z,n.y,.5)===null||stepTo(x,s.z+n.j,n.y,.5)===null)))continue;seen.set(k,g);const h=H(x,z);push({i,j,x,z,y,g,h,f:g+h,up:n});}}
+ if(best.h>Math.max(4.5,T.stop+2)||best.g<1)return null; // no way on foot: walk straight and try to jump
+ const L=[];for(let n=best;n;n=n.up)L.unshift(n);if(best.h>T.stop){if(best.h<.95&&lineOk(best,T))L.push({x:T.x,y:T.y,z:T.z});else{T.x=best.x;T.z=best.z;T.y=best.y;T.stop=.4;}} // the tap was on a tree or a house: stop next to it
+ const W=[];let a=0;while(a<L.length-1){let b=L.length-1;while(b>a+1&&!lineOk(L[a],L[b]))b=b-a>12?a+((b-a)>>1):b-1;W.push(L[b]);a=b;}return W;}
+function tapStop(){goal=null;tapRing.visible=false;}
+// gives the walking direction for this moment, or null when there is nowhere to go
+function tapDir(dt,busyKeys){if(!goal)return null;if(busyKeys||!tapOk()){tapStop();return null;}
+ const G=goal,p=me.position;while(G.way&&G.way.length>1&&Math.hypot(G.way[0].x-p.x,G.way[0].z-p.z)<.6){G.way.shift();G.best=1e9;G.t=0;}
+ const T=G.way&&G.way.length>1?Object.assign(G.sub=G.sub||{},{x:G.way[0].x,y:G.way[0].y,z:G.way[0].z,stop:0}):G;let dx=T.x-p.x,dz=T.z-p.z;const d=Math.hypot(dx,dz);tapRing.scale.setScalar(1+Math.sin(clock*7)*.12);if(d<T.stop&&Math.abs(p.y-T.y)<1.4){tapStop();return null;}dx/=d||1;dz/=d||1;
+ if(!G.way)for(const w of walls){if(p.y>w.y-.3||(w.y0&&p.y<w.y0-1.5)||(w.boss&&!raid))continue;const ex=w.x-p.x,ez=w.z-p.z,R=w.r+.9,f=ex*dx+ez*dz,s=ex*dz-ez*dx;if(f>0&&f<R+1.4&&f<d&&Math.abs(s)<R){const k=(s>0?-1:1)*1.3;dx+=dz*k;dz-=dx*k;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;break;}} // walk around trees and houses
+ G.t+=dt;if(d<G.best-.25){G.best=d;G.t=0;}if(G.t>1.1){G.t=0;if(G.tries++){tapStop();return null;}if(!P.air)P.buf=.14;} // stuck: one hop, then give up
+ if(!P.air&&G.way){if(T.y>p.y+.6)P.buf=.14;}
+ else if(!P.air){const far=!groundAt(p.x+dx*1.25,p.z+dz*1.25,p.y+.3);if((far&&d<8.5)||(T.y>p.y+.5&&d<4.6))P.buf=.14;else if(far){tapStop();toast('Tap the bridge to cross.',1500);return null;}} // jump to a platform that is near, but never walk off the edge
+ else if(P.vy<1&&P.jumps<2&&(d>2||p.y<T.y+.4))P.buf=.14;
+ if(!(raid&&raid.on)&&C.hold<=0&&d>1.2)C.yaw=lerpA(C.yaw,Math.atan2(-dx,-dz),Math.min(1,dt*1.7)); // the camera follows by itself
+ const k=P.air&&d<1.2?d/1.2:1;return {x:dx*k,z:dz*k};}
+// ----- PRACTISE MY MISTAKES: a question answered wrong comes back later, until it is right 2 times -----
+const missOf=q=>S.miss.find(m=>m.q===q.q&&m.s===q.s);
+function noteMiss(q){if(!q||!q.opts||q.noted)return;q.noted=true;const m=missOf(q);if(m){m.n=0;return;}S.miss.push({s:q.s,q:q.q,o:[...q.opts.filter(o=>o.c),...q.opts.filter(o=>!o.c)].slice(0,3).map(o=>String(o.t)),n:0});if(S.miss.length>30)S.miss.shift();save();}
+function noteRight(q,first){if(!q||!first||q.noted)return;q.noted=true;const m=missOf(q);if(!m)return;m.n++;if(m.n>=2){S.miss.splice(S.miss.indexOf(m),1);addCoins(15);pop('YOU LEARNED IT! +15','#7dffb0');}save();}
+let missLast='';function missQ(subj){const L=S.miss.filter(m=>m.s===subj&&m.q!==missLast);if(!L.length||Math.random()>.2)return null;const m=pick(L);missLast=m.q;return {s:m.s,q:m.q,opts:shuffle(m.o.map((t,i)=>({t,c:i===0})))};}
+function openMiss(){const L=S.miss.slice().sort((a,b)=>a.n-b.n).slice(0,8);if(!L.length){openModal('My mistakes','#0f766e');$('mBody').innerHTML='<div class="q">Nothing to practise! 🎉<br><small>When you get a question wrong, it is kept here so you can try it again.</small></div><button class="big green" id="ok">Great!</button>';$('ok').onclick=closeModal;return;}
+ let i=0;const next=()=>{if(i>=L.length){openModal('Well done!','#0f766e');$('mBody').innerHTML=`<div class="q">You practised ${L.length} question${L.length>1?'s':''}!<br><small>${S.miss.length?'Get each one right 2 times to clear it. '+S.miss.length+' left.':'All clear. Amazing!'}</small></div><button class="big green" id="ok">Done</button>`;$('ok').onclick=closeModal;SND.win();return;}
+  const m=L[i++];quickQ(`Practise ${i} of ${L.length}`,next,{s:m.s,q:m.q,opts:shuffle(m.o.map((t,k)=>({t,c:k===0})))});};next();}
+const fixMiss=a=>(Array.isArray(a)?a:[]).filter(m=>m&&SUBJ.includes(m.s)&&typeof m.q==='string'&&Array.isArray(m.o)&&m.o.length===3&&m.o.every(t=>typeof t==='string'&&t)).slice(0,30).map(m=>({s:m.s,q:m.q.slice(0,200),o:m.o.map(t=>t.slice(0,60)),n:clamp(num(m.n)|0,0,1)}));
+// ----- BREAK TIMER: for students who play alone. Minutes are set by the teacher (0 = off) -----
+const BRKS=[0,20,30,45,60],use={s:0,at:0,ext:0,w:0};try{const u=JSON.parse(localStorage.getItem('abw_use')||'null');if(u&&Date.now()-num(u.at)<600000){use.s=clamp(num(u.s),0,36000);use.ext=num(u.ext)?1:0;}}catch(e){} // 10 minutes away counts as a break
+const restLeft=()=>{const t=store('abw_rest')-Date.now();return t>0&&t<360000?t:0;};
+function setBrk(v){v=num(v);if(BRKS.includes(v)&&v!==S.brk){S.brk=v;save();}}
+function startRest(){store('abw_rest',Date.now()+300000);use.s=0;use.ext=0;keepUse();closeModal();if(home)setEdit(false);soloGate();SND.lvl();}
+function keepUse(){try{localStorage.setItem('abw_use',JSON.stringify({s:Math.round(use.s),ext:use.ext,at:Date.now()}));}catch(e){}}
+function stepBreak(dt){if(S.mode!=='solo'&&S.mode!=='student')return;if(!S.paused)use.s+=dt;use.w+=dt;if(use.w>10){use.w=0;keepUse();}
+ if(S.mode!=='solo'||!S.brk||use.s<S.brk*60||S.paused||modalOpen||raid||run||cine||dun||orbC||tw.cp)return; // never in the middle of a fight or a question
+ if(use.ext){startRest();return;}use.ext=1;use.s=S.brk*60-300;keepUse(); // the first time they may choose 5 more minutes
+ openModal('⏰ Time for a break!','#0b74cc');$('mBody').innerHTML=`<div class="q">You played for ${S.brk} minutes.<br><small>Stand up, stretch, drink some water and look far away. Your game is saved.</small></div><button class="big green" id="rs">Take a 5-minute break</button><button class="big plain" id="mo">5 more minutes</button>`;$('rs').onclick=startRest;$('mo').onclick=closeModal;SND.lvl();}
+// ----- TAKE MY PROGRESS HOME: the whole saved game is packed into a link (and a QR code). No account, no server. -----
+const SITE='https://angelsbudkjginstructor-pixel.github.io/angelsbudworld/',b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pipe=async(u,T,k)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T(k))).arrayBuffer());
+async function packSave(){const o={};KEEP.forEach(k=>o[k]=S[k]);o.miss=S.miss.slice(-10);const u=new TextEncoder().encode(JSON.stringify(o));return window.CompressionStream?'z'+b64(await pipe(u,CompressionStream,'deflate-raw')):'p'+b64(u);}
+async function openPack(t){t=String(t||'').trim();const m=t.match(/save=([zp][\w-]+)/)||t.match(/^([zp][\w-]{40,})$/);if(!m||m[1].length>40000)return null;try{let u=unb64(m[1].slice(1));if(m[1][0]==='z')u=await pipe(u,DecompressionStream,'deflate-raw');if(u.length>200000)return null;const j=JSON.parse(new TextDecoder().decode(u));return j&&typeof j==='object'&&typeof j.coins==='number'&&typeof j.xp==='number'?j:null;}catch(e){return null;}}
+const rdS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+function useSave(j){try{const old=localStorage.getItem('abw3');if(old)localStorage.setItem('abw3_before',old);localStorage.setItem('abw3',JSON.stringify(j));noSave=true;location.replace(location.pathname+(TEACH?'?teacher':''));}catch(e){toast('This device could not save the game.');}}
+const lvOf=x=>levelOf(num(x));
+function askBring(j){const c=rdS('abw3'),row=(t,q)=>`<div class="sv"><b>${t}</b><br>${esc(clean(q.name,14)||'Player')}<br>Level ${lvOf(q.xp)}<br>🪙 ${Math.floor(num(q.coins)).toLocaleString('en')}<br>🐾 ${Object.keys(q.pets||{}).length} pets</div>`;openModal('Bring in this saved game?','#0b74cc');
+ $('mBody').innerHTML=`<div class="row" style="flex-wrap:nowrap">${c?row('On this device now',c)+'<div style="font-size:34px;align-self:center">➡️</div>':''}${row('Saved game',j)}</div><p>${c?(num(c.xp)>num(j.xp)?'<b style="color:#c2263d">Careful: the game on this device is further ahead.</b> ':'')+'The saved game will replace the one on this device. You can undo this in Settings.':'Your pets, home and coins will be here.'}</p><button class="big green" id="ys">Yes, use the saved game</button><button class="big plain" id="nn">No, keep this one</button>`;
+ $('ys').onclick=()=>useSave(j);$('nn').onclick=()=>{closeModal();history.replaceState(null,'',location.pathname+location.search);};}
+let qrL=null;const loadQR=()=>qrL||(qrL=new Promise(r=>{const s=document.createElement('script');s.src='qr.js';s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s);}));
+async function openCarry(){openModal('Take my progress home','#0b74cc');$('mBody').innerHTML='<div class="q">Getting ready…</div>';const url=SITE+'#save='+await packSave();if(!modalOpen)return;
+ $('mBody').innerHTML=`<div id="qr"></div><p id="qrT" class="hide">Scan this with a phone or tablet camera, then open the link.</p><button class="big green" id="cp">Copy my save link</button><p>Paste the link in Google Classroom, WhatsApp or an email to yourself. Open it on your other device. It holds your game as it is <b>now</b>, so make a new one each time.</p><label for="pl">Have a save link? Paste it here</label><div class="row" style="flex-wrap:nowrap"><input id="pl" placeholder="Paste link" autocomplete="off"><button class="blue" id="pg">Bring in</button></div>${localStorage.getItem('abw3_before')?'<button class="big plain" id="un">Undo the last bring-in</button>':''}<div class="msg" id="msg"></div>`;
+ $('cp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(url);ok=true;}catch(e){const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy');}catch(x){}t.remove();}$('msg').textContent=ok?'✅ Copied! Now paste it somewhere safe.':'Could not copy by itself. Select the link in the box and copy it.';if(!ok){$('pl').value=url;$('pl').select();}};
+ $('pg').onclick=async()=>{const j=await openPack($('pl').value);if(j)askBring(j);else $('msg').textContent='That link does not work. Copy the whole link and try again.';};if($('un'))$('un').onclick=()=>{const j=rdS('abw3_before');if(j)askBring(j);};
+ if(url.length<1000&&await loadQR()&&$('qr')&&typeof qrcode==='function')try{const q=qrcode(0,'L');q.addData(url,'Byte');q.make();const n=q.getModuleCount(),k=8,c=document.createElement('canvas');c.width=c.height=(n+8)*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((b+4)*k,(a+4)*k,k,k);c.style.cssText='width:min(100%,460px);border-radius:14px';$('qr').appendChild(c);$('qrT').classList.remove('hide');}catch(e){}}
+async function checkLink(){if(!/save=/.test(location.hash))return;const j=await openPack(location.hash);if(j)askBring(j);else{$('menuMsg').textContent='This save link does not work. Copy the whole link and try again.';history.replaceState(null,'',location.pathname+location.search);}}
+addEventListener('hashchange',checkLink);$('bCarry').onclick=openCarry;
 
 /* ---------- 16. ONLINE ROOM (free, no server of our own: PeerJS) ---------- */
 let peer=null,conn=null,sendTimer=0,tickN=0;
@@ -2351,7 +2448,7 @@ function startTeacher(){if(noNet())return;S.mode='teacher';const A='ABCDEFGHJKLM
 function sendQs(c){try{if(c.open)c.send({t:'q',list:customQ});}catch(e){}}
 function hostData(c,d){if(conns[c.peer]!==c)return; // a message from someone who already left
  if(d&&d.t==='hello'&&d.old&&d.old!==c.peer){const o=String(d.old),q=hostPlayers[o];if(q&&conns[o]&&Array.isArray(d.l)&&q.name===(clean(d.l[0],14)||'Player')){const oc=conns[o];byeRoom(o);try{oc.close();}catch(e){}}} // same student coming back: remove the old copy
- if(hostExtra(c,d))return; // safety: only simple numbers and short clean text get in
+ if(d&&d.t==='hello'&&gone.has(clean(Array.isArray(d.l)?d.l[0]:'',14))){try{c.send({t:'kick'});}catch(e){}byeRoom(c.peer);setTimeout(()=>{try{c.close();}catch(e){}},600);return;}if(hostExtra(c,d))return; // safety: only simple numbers and short clean text get in
  if(!d||(d.t!=='u'&&d.t!=='hello'))return;const p=hostPlayers[c.peer]||(hostPlayers[c.peer]={score:0,st:[0,0,0,0,0,0,0,0],bh:0}),l=Array.isArray(d.l)?d.l:[];
  p.look=[clean(l[0],14)||'Player',num(l[1]),num(l[2]),clamp(num(l[3])|0,0,4),num(l[4]),HATS.some(h=>h[0]===l[5])?l[5]:'none',TRAILS.some(h=>h[0]===l[6])?l[6]:'none'];p.name=p.look[0];p.grade=clamp(num(d.g)|0,1,7);
  p.x=clamp(num(d.x),-640,620);p.y=clamp(num(d.y),-40,120);p.z=clamp(num(d.z),-900,140);p.ry=num(d.ry);p.e=clamp(num(d.e)|0,-1,EMOTES.length+3);p.es=num(d.es)|0;p.zone=['hub','run','boss','tower','garden','eggs','arcade','temple','dungeon','home','race'].includes(d.zn)?d.zn:'hub';p.ride=RIDES.some(h=>h[0]===d.rd)?d.rd:'none';const ge=Array.isArray(d.ge)?d.ge:[];p.gear=(ARMORS.some(h=>h[0]===ge[0])?ge[0]:'none')+'.'+(BLASTERS.some(h=>h[0]===ge[1])?ge[1]:'none');hostPlay(p,c,d);p.pets=(Array.isArray(d.p)?d.p:[]).filter(k=>PETS[k]).slice(0,3).join('.');
@@ -2370,7 +2467,7 @@ function hostTick(){const nowT=performance.now(),dt=lastTick?Math.min(2,(nowT-la
  Object.keys(conns).forEach(i=>{try{if(conns[i].open)conns[i].send(m);}catch(e){}});updateRemotes(arr.filter(r=>r[16]!=='run'&&r[16]!=='dungeon'&&r[16]!=='home'&&r[16]!=='race'),'');if(++tickN%6===0)drawTeacher();}
 const ZN={hub:'Town',run:'Brain Run',boss:'Boss',tower:'Tower',garden:'Garden',eggs:'Eggs',arcade:'Arcade',temple:'Temple',dungeon:'In temple',home:'Home',race:'Race'};
 function drawTeacher(){const R=Object.values(hostPlayers).sort((a,b)=>b.score-a.score),b=round.boss;$('tboss').textContent=b&&b.on?BOSSES[b.k].e+' Boss health: '+b.hp+' / '+b.max+' (tap to end)':'🤖 Start class boss raid';$('tstart').textContent=round.on?'⏱ '+Math.floor(round.left/60)+':'+String(Math.floor(round.left%60)).padStart(2,'0'):'▶ Start round';
- drawSolo();const ID=p=>Object.keys(hostPlayers).find(i=>hostPlayers[i]===p);setHtml($('tlist'),R.length?'<table><tr><th>Name</th><th>⭐</th><th>Right</th><th>Needs help</th><th>Where</th><th></th></tr>'+R.map(p=>{let c=0,w=0,weak='',wa=.6;for(let k=0;k<4;k++){const a=p.st[k*2],z=p.st[k*2+1];c+=a;w+=z;if(a+z>=3&&a/(a+z)<wa){wa=a/(a+z);weak=SUBJ_NAME[SUBJ[k]].split(' ')[0];}}return `<tr><td>${esc(p.name)} (G${p.grade})</td><td>${p.score}</td><td>${c+w?Math.round(100*c/(c+w))+'%':'-'}</td><td>${weak}</td><td>${ZN[p.zone]}</td><td>${holdBtn(p.name,ID(p))}</td></tr>`;}).join('')+'</table>':'<small>Waiting for students. They type the room code and tap Join.</small>');}
+ drawSolo();const ID=p=>Object.keys(hostPlayers).find(i=>hostPlayers[i]===p);setHtml($('tlist'),(R.length?'<table><tr><th>Name</th><th>⭐</th><th>Right</th><th>Needs help</th><th>Where</th><th></th></tr>'+R.map(p=>{let c=0,w=0,weak='',wa=.6;for(let k=0;k<4;k++){const a=p.st[k*2],z=p.st[k*2+1];c+=a;w+=z;if(a+z>=3&&a/(a+z)<wa){wa=a/(a+z);weak=SUBJ_NAME[SUBJ[k]].split(' ')[0];}}return `<tr><td>${esc(p.name)} (G${p.grade})</td><td>${p.score}</td><td>${c+w?Math.round(100*c/(c+w))+'%':'-'}</td><td>${weak}</td><td>${ZN[p.zone]}</td><td>${holdBtn(p.name,ID(p))} ${kickBtn(ID(p))}</td></tr>`;}).join('')+'</table>':'<small>Waiting for students. They type the room code and tap Join.</small>')+goneHtml());}
 function downloadCSV(){const safe=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';},acc=(s,k)=>s[k*2]+s[k*2+1]?Math.round(100*s[k*2]/(s[k*2]+s[k*2+1])):'';
  const rows=[['Name','Grade','Score','Correct','Wrong','Math %','English %','BM %','Sejarah/Science %']];Object.values(hostPlayers).forEach(p=>{let c=0,w=0;for(let k=0;k<4;k++){c+=p.st[k*2];w+=p.st[k*2+1];}rows.push([p.name,p.grade,p.score,c,w,acc(p.st,0),acc(p.st,1),acc(p.st,2),acc(p.st,3)]);});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\n')],{type:'text/csv'}));a.download='angels-bud-world-results.csv';document.body.appendChild(a);a.click();a.remove();}
@@ -2383,13 +2480,13 @@ function connectRoom(code,back){clearTimeout(backT);if(peer)try{peer.destroy();}
  const giveUp=setTimeout(()=>{if(back)again();else if(S.mode==='menu')$('menuMsg').textContent='Could not connect. Check the code, or the school Wi-Fi may be blocking it.';},back?10000:12000);
  pr.on('open',id=>{if(peer!==pr)return;S.id=id;const cn=conn=pr.connect(PREFIX+code);let stop=null,heard=0,closed=false;
   cn.on('open',()=>{if(peer!==pr)return;opened=true;clearTimeout(giveUp);S.mode='student';S.code=code;S.back=false;hqStop();classGate();if(S.paused){S.paused=false;$('pause').classList.add('hide');}if(back)toast('You are back in the class!',2500);else enter();sendMe('hello',back&&back.old);shareHome();netBadge();keepAwake();heard=Date.now();stop=steady(()=>{sendMe('u');if(Date.now()-heard>9000)gone();},100);});
-  cn.on('data',d=>{heard=Date.now();if(!d||closed)return;if(d.t==='s')applySnap(d);else if(['vh','liked','got'].includes(d.t))playMsg(d);else if(d.t==='q'&&Array.isArray(d.list))customQ=d.list.filter(validQ).slice(0,100);});
+  cn.on('data',d=>{heard=Date.now();if(!d||closed)return;if(d.t==='kick'){kicked=true;gone();return;}if(d.t==='s')applySnap(d);else if(['vh','liked','got'].includes(d.t))playMsg(d);else if(d.t==='q'&&Array.isArray(d.list))customQ=d.list.filter(validQ).slice(0,100);});
   const gone=()=>{if(closed)return;closed=true;if(stop)stop();try{cn.close();}catch(e){}if(S.mode!=='student'||peer!==pr)return;S.mode='solo';S.roundOn=false;S.focus='all';S.tGrade=0;S.tCalm=false;S.tSnd=0;setVol();S.paused=false;customQ=[];$('pause').classList.add('hide');hsClean();S.list=[];S.rc=undefined;S.hsSeen=undefined;S.ballN=undefined;playOk=true;if(run&&run.race)endRun();$('lb').classList.add('hide');if(raid&&raid.online)stopRaid();lastB={id:-1,h:0,f:0};updateRemotes([],'');hud();
-   S.back=true;netBadge();toast('Connection lost. Going back to your class…',4000);const old=S.id;backT=setTimeout(()=>connectRoom(code,{old,until:Date.now()+BACK_MS}),1000);};
+   if(kicked){netBadge();toast('Your teacher took you out of the class room. You can play alone.',6000);return;}S.back=true;netBadge();toast('Connection lost. Going back to your class…',4000);const old=S.id;backT=setTimeout(()=>connectRoom(code,{old,until:Date.now()+BACK_MS}),1000);};
   cn.on('close',()=>{if(opened)gone();else again();});});
  pr.on('error',e=>{if(back){again();return;}if(opened)return;clearTimeout(giveUp);$('menuMsg').textContent=e.type==='peer-unavailable'?'Room not found. Check the code.':'Network problem: '+e.type;});}
 // small sign at the top: is this student in the class or alone?
-function netBadge(){const n=$('net');n.className='pill '+(S.mode==='student'?'on':S.back?'wait':'solo');n.textContent=S.mode==='student'?'🟢 Class '+S.code:S.back?'🟠 Reconnecting…':'Playing alone';}
+function netBadge(){const n=$('net');n.className='pill '+(S.mode==='student'?'on':S.back?'wait':'solo');n.textContent=S.mode==='student'?'🟢 Class '+S.code:S.back?'🟠 Reconnecting…':inv&&!kicked?'📣 Join your class':'Playing alone';if(S.mode==='solo'&&!S.back&&inv&&!kicked)n.className='pill inv';}
 // keep the screen on: a sleeping teacher screen closes the room
 let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!document.hidden)wake=await navigator.wakeLock.request('screen');}catch(e){}}
 let hidT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidT=Date.now();return;}if(S.mode!=='teacher'&&S.mode!=='student')return;keepAwake();if(S.mode==='teacher'&&Date.now()-hidT>8000)toast('Keep this page open. Students are coming back, please wait a few seconds.',6000);});
@@ -2400,7 +2497,7 @@ let lastB={id:-1,h:0,f:0};
 function applySnap(d){const c=d.c||{},was=S.roundOn;S.focus=['all'].concat(SUBJ).includes(c.f)?c.f:'all';S.tGrade=clamp(num(c.g)|0,0,7);S.tCalm=!!c.ca;{const v=clamp(num(c.sn)|0,0,2);if(v!==(S.tSnd||0)){S.tSnd=v;setVol();toast('Teacher set the sound: '+SNDN[v],1800);}}S.roundOn=!!c.on;S.left=num(c.left);if(c.rid!==S.roundId){if(S.roundId!==-1)toast('Round started! Get as many stars as you can.',3000);S.roundId=c.rid;S.roundScore=0;S.st=[0,0,0,0,0,0,0,0];}
  const L=(Array.isArray(d.p)?d.p:[]).filter(r=>Array.isArray(r)&&r.length>16).slice(0,40);playSnap(c,L);updateRemotes(L.filter(rowSeen),S.id);const top=L.slice().sort((a,b)=>num(b[12])-num(a[12])).slice(0,5);
  $('lb').classList.toggle('hide',!S.roundOn);$('lb').innerHTML='<b>Top players</b><br>'+top.map((r,i)=>(i+1)+'. '+esc(clean(r[1],14))+' ⭐'+num(r[12])).join('<br>');
- const pa=!!c.pa||(Array.isArray(c.pz)&&c.pz.includes(S.id));saveShut(c.sh);if(pa!==S.paused){classGate();S.paused=pa;$('pause').classList.toggle('hide',!S.paused);if(S.paused)closeModal();}
+ const pa=!!c.pa||(Array.isArray(c.pz)&&c.pz.includes(S.id));saveShut(c.sh);setBrk(c.bk);if(pa!==S.paused){classGate();S.paused=pa;$('pause').classList.toggle('hide',!S.paused);if(S.paused)closeModal();}
  if(c.gs!==S.gs){if(S.gs!==null){closeModal();goTo('hub');toast('Your teacher called everyone to the town.',3000);}S.gs=c.gs;}if(c.mid!==S.mid){if(S.mid!==null)toast('📣 '+clean(c.mt,80),6000);S.mid=c.mid;}
  const b=Array.isArray(c.b)?c.b:null;if(b){if(b[3]&&b[0]!==lastB.id){lastB={id:b[0],h:0,f:0};closeModal();startRaid(num(b[1]),b[0],num(b[4]),num(b[5]));raid.max=num(b[2])||1;raid.sg=num(b[6]);drawBoss();}if(raid&&raid.online&&raid.id===b[0]){lastB.h=raid.hits;lastB.f=raid.fail;raid.max=num(b[2])||1;raid.n1=num(b[8])||1;if(!raid.sig)raid.ch=num(b[7]);if(raid.on&&b[3]&&num(b[6])!==raid.sg&&raid.t>4){raid.sg=num(b[6]);raid.want=1;}if(raid.want&&raid.on&&!raid.sig&&raid.stun<=0){raid.want=0;startSig();}if(raid.on&&raid.hp!==b[1]){raid.hp=num(b[1]);shieldUp();drawBoss();}if(!b[3]&&raid.on){if(b[1]<=0)killBoss();else stopRaid();}}}
  if(was&&!S.roundOn&&top.length&&!S.paused){if(run)endRun();openModal('Round finished','#5b34c9');$('mBody').innerHTML='<div class="q">Your score: ⭐ '+S.roundScore+'</div><div style="font-size:23px;text-align:center;line-height:1.7;font-weight:600">'+top.slice(0,3).map((r,i)=>['🥇','🥈','🥉'][i]+' '+esc(clean(r[1],14))+' ⭐'+num(r[12])).join('<br>')+'</div><button class="big green" id="ok">Keep playing</button>';$('ok').onclick=closeModal;SND.win();}hud();}
@@ -2428,8 +2525,8 @@ let joy={x:0,y:0},jumpQ=0;
 function stepPlayer(dt,t){const p=me.position,U=me.userData;let ix=0,iz=0;const can=!modalOpen&&!S.paused&&!cine&&!hsFreeze()&&!(raid&&raid.sig)&&!(raid&&raid.stun>0);
  const fight=!!(raid&&raid.on),tk=can?(keys.arrowright?1:0)-(keys.arrowleft?1:0):0; // LEFT / RIGHT arrows turn the view (no mouse needed). In a boss fight they step sideways to dodge.
  if(fight){ix+=tk;C.turn=0;}else{C.turn=(C.turn||0)+(tk*2.1-(C.turn||0))*Math.min(1,dt*9);if(Math.abs(C.turn)>.01){C.yaw-=C.turn*dt;C.hold=Math.max(C.hold,.15);}}
- if(can){if(keys.a)ix--;if(keys.d)ix++;if(keys.w||keys.arrowup)iz--;if(keys.s||keys.arrowdown)iz++;ix+=joy.x;iz+=joy.y;}
- const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L;}const c=Math.cos(C.yaw),s=Math.sin(C.yaw),sm=CFG.speed*rideMul()*(1+pow('speed'))*(raid&&raid.slow&&!P.air?.42:1),wx=(ix*c+iz*s)*sm,wz=(-ix*s+iz*c)*sm,ac=Math.min(1,dt*(P.air?6:14)*(raid&&raid.on&&TRAITS[raid.k].ice&&!calm()?.17:1));
+ if(can){if(keys.a)ix--;if(keys.d)ix++;if(keys.w||keys.arrowup)iz--;if(keys.s||keys.arrowdown)iz++;ix+=joy.x;iz+=joy.y;}const tg=tapDir(dt,Math.hypot(ix,iz)>.1||!can);
+ const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L;}const c=Math.cos(C.yaw),s=Math.sin(C.yaw),sm=CFG.speed*rideMul()*(1+pow('speed'))*(raid&&raid.slow&&!P.air?.42:1),wx=(tg?tg.x:ix*c+iz*s)*sm,wz=(tg?tg.z:-ix*s+iz*c)*sm,ac=Math.min(1,dt*(P.air?6:14)*(raid&&raid.on&&TRAITS[raid.k].ice&&!calm()?.17:1));
  if(P.fly){P.vx=P.fly.vx;P.vz=P.fly.vz;puff(p.x,p.y+1,p.z,pick(PARTY),{g:1,life:1,s:.35});}else{P.vx+=(wx-P.vx)*ac;P.vz+=(wz-P.vz)*ac;}
  // the camera turns slowly by itself, so arrow keys are enough to play
  if(L>.1&&C.hold<=0&&iz<.5)C.yaw-=ix*dt*1.15;
@@ -2475,7 +2572,7 @@ function stepArrow(t){const q=S.quests[0];let show=S.mode!=='menu'&&S.mode!=='te
 let clock=0,last=0,fpsT=0,fpsN=0;
 function step(dt){clock+=dt;stepLock();const t=clock;swayU.value=t;
  if(!S.paused){if(run)stepRun(dt,t);else{if(world.visible)ticks.forEach(f=>f(dt,t));stepTower(dt,t);
-   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepMyth(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
+   if(S.mode==='solo'||S.mode==='student'){stepPlayer(dt,t);if(cine)stepCine(dt,t);stepOrbs(t);stepRaid(dt,t);if(dun)stepDun(dt,t);if(home)stepHome(dt,t);stepPlay(dt);stepMyth(dt);stepBreak(dt);stepEvents(dt,t);}else{animAvatar(me,t,dt,0,false,0);if(S.mode==='menu')me.rotation.y=.2;}
    if(S.mode==='teacher'){bossM.position.y+=((round.boss&&round.boss.on?0:-5.6)-bossM.position.y)*dt*2;if(bossM.userData.anim)bossM.userData.anim(t);}
    coins.forEach(o=>{if(o.t>0){o.t-=dt;if(o.t<=0)o.g.visible=true;}else{o.g.rotation.y+=dt*2.6;o.g.position.y=o.y+Math.sin(t*2.5+o.x)*.14;}});}
   follow(petG,me.position,me.rotation.y,dt,t);stepParts(dt);}
@@ -2494,7 +2591,7 @@ document.addEventListener('click',e=>{audio();if(AC&&AC.state==='suspended')AC.r
 // The pointer also comes back by itself for windows, boss questions and decorating, and locks again afterwards.
 const ML={auto:false,own:false,ask:0};
 const isLock=()=>document.pointerLockElement===canvas;
-const lockOk=()=>S.lock&&me&&(S.mode==='solo'||S.mode==='student')&&!modalOpen&&!S.paused&&!cine&&!run&&!(raid&&raid.sig)&&!(home&&(home.edit||home.visit));
+const lockOk=()=>S.lock&&!S.tapw&&me&&(S.mode==='solo'||S.mode==='student')&&!modalOpen&&!S.paused&&!cine&&!run&&!(raid&&raid.sig)&&!(home&&(home.edit||home.visit));
 function askLock(){if(!canvas.requestPointerLock||isLock())return;ML.ask=clock;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}} // if the browser says no, hold and drag still works
 function freeLock(back){ML.auto=back;if(isLock()){ML.own=true;document.exitPointerLock();}}
 document.addEventListener('pointerlockchange',()=>{const on=isLock();if(on)ML.auto=false;ML.own=false;$('lockTip').classList.toggle('hide',!on);});
@@ -2503,9 +2600,9 @@ function stepLock(){const ok=lockOk();if(isLock()&&!ok)freeLock(true);else if(!i
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();freeLock(false);});
 document.addEventListener('mousedown',e=>{if(e.button===2&&isLock())freeLock(false);});
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&lockOk())askLock();});
-{let dr=null;canvas.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false};if(!isLock())try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
+{let dr=null;canvas.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,done:false,t:performance.now(),b:e.button};if(!isLock())try{canvas.setPointerCapture(e.pointerId);}catch(x){}});
  canvas.addEventListener('pointermove',e=>{if(!dr)return;if(run){const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(!dr.done&&(Math.abs(dx)>36||dy<-36)){dr.done=true;runKey(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):'j');}return;}C.yaw-=clamp(e.clientX-dr.x,-50,50)*.0045;C.pitch=clamp(C.pitch+clamp(e.clientY-dr.y,-50,50)*.0022,.08,1.25);C.hold=1.6;dr.x=e.clientX;dr.y=e.clientY;});
- const up=()=>{if(dr&&run&&!dr.done)runKey('j');dr=null;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>dr=null);canvas.addEventListener('wheel',e=>{C.dist=clamp(C.dist+e.deltaY*.012,6,S.mode==='teacher'?90:20);},{passive:true});
+ const up=e=>{if(dr&&run&&!dr.done)runKey('j');else if(dr&&!run&&!dr.b&&performance.now()-dr.t<450&&Math.hypot(e.clientX-dr.sx,e.clientY-dr.sy)<12)tapWalk(e.clientX,e.clientY);dr=null;};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',()=>dr=null);canvas.addEventListener('wheel',e=>{C.dist=clamp(C.dist+e.deltaY*.012,6,S.mode==='teacher'?90:20);},{passive:true});
  const j=$('joy'),k=$('knob');let on=false;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-65)/48,y=(e.clientY-r.top-65)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}joy={x,y};k.style.transform=`translate(${x*34}px,${y*34}px)`;};
  j.addEventListener('pointerdown',e=>{on=true;j.setPointerCapture(e.pointerId);mv(e);if(run)runKey(joy.x<-.3?'l':joy.x>.3?'r':'');});j.addEventListener('pointermove',e=>on&&mv(e));const end=()=>{on=false;joy={x:0,y:0};k.style.transform='';};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);
  $('bJump').addEventListener('pointerdown',e=>{e.preventDefault();audio();jump();});}
@@ -2527,8 +2624,8 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
   if(S.mode!=='menu')return;$('iPin').value='';say('');read();startTeacher();};
  const ok=f=>()=>{if(hs&&hs.on){toast('Finish hide and seek first!');return;}if(!modalOpen&&!S.paused&&!cine&&!run)f();else if(run)toast('Finish your run first!');};$('bMap').onclick=ok(openMap);$('bPets').onclick=ok(openPets);$('bSet').onclick=ok(openSettings);$('act').onclick=useAct;$('bRide').onclick=toggleRide;addEventListener('pagehide',saveNow);}
 load();setQ(2);menuInit();
-steady(hqCall,2000);
-if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,seasonsNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,pickQ,genQ,mathX,MATHX,BANK,GEN,WORDS,SPELL,picture,freePics,goIn,useHouse,fixHome,cosyStars,pow,PETS,MYTH,FURN,HOUSES,hatch,oddsNow,INSIDE,ACT,giveFx,SFX,SND,muted,useAC:c=>{AC=c;nBuf=null;master=c.createDynamicsCompressor();volG=c.createGain();master.connect(volG);volG.connect(c.destination);},startRace,danceNow,throwNow,hsKey,ball:fball,HS:()=>hs,snow,info:()=>renderer.info.render,world,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests
+steady(hqCall,2000);steady(()=>{if(S.mode==='solo'&&restLeft())soloGate();},1000);checkLink();
+if(window.ABW_TEST)window.__abw={S,P,C,G:()=>({me,run,raid,orbs,orbC,cine,Qn,dun,ev,tw,modalOpen,remotes}),step,render:()=>renderer.render(scene,cam),keys,jump,runKey,useAct,goTo,startRun,startRaid,plats,round,hostPlayers,pickQ,openShop,openPets,openBosses,usePotion,startHome,decoKey,setEdit,seasonNow,seasonsNow,SEASONS,FURN,H:()=>home,startSig,sigAnswer,classHp,setBoss,BOSSES,ATK,greet,C,findWay,stepBreak,tapWalk,goal:()=>goal,inter,orbsL:()=>orbs,scrPos:(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z];},use,startRest,packSave,openPack,openMiss,noteMiss,KEEP,pickQ,genQ,mathX,MATHX,BANK,GEN,WORDS,SPELL,picture,freePics,goIn,useHouse,fixHome,cosyStars,pow,PETS,MYTH,FURN,HOUSES,hatch,oddsNow,INSIDE,ACT,giveFx,SFX,SND,muted,useAC:c=>{AC=c;nBuf=null;master=c.createDynamicsCompressor();volG=c.createGain();master.connect(volG);volG.connect(c.destination);},startRace,danceNow,throwNow,hsKey,ball:fball,HS:()=>hs,snow,info:()=>renderer.info.render,world,startDun,toggleRide,setEv:k=>{evT=k},inter,setQ}; // used only by our automatic tests
 else requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.load)document.fonts.load('600 40px Fredoka').catch(()=>{});
 })();

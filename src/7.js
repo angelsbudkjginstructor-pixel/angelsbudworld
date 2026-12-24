@@ -115,7 +115,7 @@ function drawBan(done){const b=$('ban');if(!Qn){b.classList.add('hide');return;}
  b.querySelector('.spk').onclick=()=>speak(Qn.q.split(' / ')[0]+'. '+Qn.opts.map((o,i)=>'ABC'[i]+', '+o.t.split(' / ')[0]).join('. '),Qn.s);b.classList.remove('hide');}
 function hideQ(){Qn=null;drawBan();}
 function tryAns(i){ // the player touched answer i. Returns true if correct.
- if(!Qn||Qn.dead.includes(i))return false;if(i===Qn.ci){reward(Qn.s,!Qn.miss);drawBan(true);return true;}Qn.miss++;Qn.dead.push(i);answered(Qn.s,false);drawBan();return false;}
+ if(!Qn||Qn.dead.includes(i))return false;if(i===Qn.ci){noteRight(Qn,!Qn.miss);reward(Qn.s,!Qn.miss);drawBan(true);return true;}Qn.miss++;noteMiss(Qn);Qn.dead.push(i);answered(Qn.s,false);drawBan();return false;}
 function clearOrbs(){orbs.forEach(o=>drop(o.g));orbs=[];orbC=null;}
 // "dir" puts the three orbs side by side in that direction and turns the camera to them
 function askOrbs(x,z,r,onRight,onWrong,rot,quiet,dir){clearOrbs();setQ2(newQ());orbC={x,z,r,onRight,onWrong,quiet};

@@ -18,13 +18,14 @@
     <div class="row" style="margin-top:9px"><button id="tstart" class="green">▶ Start round</button><button id="tstop">■ Stop</button><button id="tpause" class="red">⏸ Pause class</button><button id="tgather" class="blue">Gather everyone</button><select id="tbossk" aria-label="Class boss"></select><select id="tlv" aria-label="Boss level"><option value="0">🟢 Normal</option><option value="1">🟠 Hard</option><option value="2">🔴 Nightmare</option></select><button id="tboss" style="flex:1 0 100%">🤖 Start class boss raid</button></div>
     <div class="row" style="margin-top:7px"><button id="trace" class="blue">🏁 Class race</button><button id="ths" class="green">🙈 Hide and seek</button></div>
     <label><input type="checkbox" id="tplay" checked>Allow football and snowballs</label>
+    <label for="tbrk">Break reminder at home</label><select id="tbrk"><option value="0">Off</option><option value="20">After 20 minutes</option><option value="30">After 30 minutes</option><option value="45">After 45 minutes</option><option value="60">After 60 minutes</option></select>
     <label for="tsnd">Student sound</label><select id="tsnd"><option value="0">🔊 All sound</option><option value="1">🔉 Quiet (no music, soft effects)</option><option value="2">🔇 Silent</option></select>
     <label><input type="checkbox" id="tcalm">Calm mode for everyone (slower, no rush)</label>
     <label>Watch</label><select id="twatch"><option value="hub">Town</option><option value="boss">Boss arena</option><option value="garden">Garden</option><option value="eggs">Egg island</option><option value="tower">Sky Tower</option><option value="temple">Lost Temple</option></select>
   </details>
   <details><summary>Announce</summary><select id="tmsg"><option>Time to stop and look at the teacher.</option><option>Great job, everyone!</option><option>Please come back to the town.</option><option>Two more minutes left!</option><option>Be kind and play fair.</option><option>Time to pack up.</option></select><button id="tsend" class="blue" style="margin-top:8px">Send to students</button></details>
   <details><summary>My own questions</summary><small>One per line: <b>subject|question|correct|wrong1|wrong2</b><br>Subjects: math, english, bm, sej</small><textarea id="tq" placeholder="english|Plural of mouse?|mice|mouses|mices"></textarea><div class="row"><button id="tqadd" class="green">Add</button><button id="tqclear" class="plain">Clear all</button></div><small id="tqinfo"></small></details>
-  <details open><summary id="tsoloN">Playing alone (0)</summary><div id="tsolo"></div><div class="row" style="margin-top:8px"><button id="tspause" class="red">⏸ Pause all</button><button id="tshut" class="red">🔒 Close the game</button></div></details>
+  <details open><summary id="tsoloN">Playing alone (0)</summary><div id="tsolo"></div><div class="row" style="margin-top:8px"><button id="tinv" class="blue">📣 Invite all</button><button id="tspause" class="red">⏸ Pause all</button><button id="tshut" class="red">🔒 Close the game</button></div></details>
   <details open><summary>Students in my class</summary><div id="tlist"></div><button id="tcsv" class="plain" style="margin-top:8px">Download results (CSV)</button></details>
 </div>
 <div id="logo">Angels Bud<br><span>World</span></div>
@@ -37,6 +38,7 @@
   <label for="iGrade">Your grade</label><select id="iGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
   <button class="big green" id="bSolo">▶ Play</button>
   <label for="iCode">Join your class</label><div class="row" style="flex-wrap:nowrap"><input id="iCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase" autocomplete="off"><button class="blue" id="bJoin">Join</button></div>
+  <button class="big plain" id="bCarry" style="font-size:16px">💾 I have a saved game</button>
   </div>
   <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><p id="menuMsg"></p>
 </div></div>
