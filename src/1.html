@@ -7,7 +7,7 @@
 <div id="sig" class="hide"></div><div id="pots" class="hide"></div><div id="deco" class="hide"></div><div id="rbar" class="hide"></div><div id="lk" class="hide"></div><div id="hsb" class="hide"></div><div id="hsc" class="hide"></div><div id="ink" class="hide"></div>
 <button id="act" class="hide"></button><div id="fun" class="hide"><button id="bDance" aria-label="Dance"><kbd>G</kbd>🕺</button><button id="bSnow" aria-label="Throw a snowball"><kbd>Q</kbd>❄️</button></div><div id="emotes" class="hide"></div>
 <div id="joy"><div id="knob"></div></div><button id="bJump">JUMP</button>
-<div id="pause" class="hide">⏸ Your teacher paused the game.<br>Please look at your teacher.</div>
+<div id="pause" class="hide"><div><div id="pTxt">⏸ Your teacher paused the game.<br>Please look at your teacher.</div><button class="big green hide" id="pJoin">Join my class</button></div></div>
 <div id="modal" class="hide"><div id="mbox"></div></div>
 <div id="tpanel" class="hide">
   <h3>Teacher panel</h3><div>Room code</div><div class="code" id="tcode">…</div>
@@ -24,7 +24,8 @@
   </details>
   <details><summary>Announce</summary><select id="tmsg"><option>Time to stop and look at the teacher.</option><option>Great job, everyone!</option><option>Please come back to the town.</option><option>Two more minutes left!</option><option>Be kind and play fair.</option><option>Time to pack up.</option></select><button id="tsend" class="blue" style="margin-top:8px">Send to students</button></details>
   <details><summary>My own questions</summary><small>One per line: <b>subject|question|correct|wrong1|wrong2</b><br>Subjects: math, english, bm, sej</small><textarea id="tq" placeholder="english|Plural of mouse?|mice|mouses|mices"></textarea><div class="row"><button id="tqadd" class="green">Add</button><button id="tqclear" class="plain">Clear all</button></div><small id="tqinfo"></small></details>
-  <details open><summary>Students</summary><div id="tlist"></div><button id="tcsv" class="plain" style="margin-top:8px">Download results (CSV)</button></details>
+  <details open><summary id="tsoloN">Playing alone (0)</summary><div id="tsolo"></div><div class="row" style="margin-top:8px"><button id="tspause" class="red">⏸ Pause all</button><button id="tshut" class="red">🔒 Close the game</button></div></details>
+  <details open><summary>Students in my class</summary><div id="tlist"></div><button id="tcsv" class="plain" style="margin-top:8px">Download results (CSV)</button></details>
 </div>
 <div id="logo">Angels Bud<br><span>World</span></div>
 <div id="menu"><div class="card">
