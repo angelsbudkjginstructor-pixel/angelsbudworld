@@ -23,7 +23,7 @@ const http = require('http'), crypto = require('crypto'), { WebSocketServer } = 
 const rooms = new Map();      // room name -> { ws: teacher, key, students: Map(id -> ws) }
 let gone = 0; // bytes sent to devices that already left
 const sentBytes = () => { let n = gone; wss.clients.forEach(w => { n += w.sock ? w.sock.bytesWritten : 0; }); return n; };
-const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }); r.end('Angels Bud helper is awake. Data sent since it woke up: ' + (sentBytes() / 1048576).toFixed(1) + ' MB'); });
+const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }); r.end('Angels Bud helper is awake. Data sent since it woke up: ' + (sentBytes() / 1048576).toFixed(3) + ' MB'); });
 const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_BYTES, perMessageDeflate: { threshold: 64, concurrencyLimit: 4, zlibDeflateOptions: { level: 6, memLevel: 7 } } });
 
 server.on('upgrade', (req, sock, head) => {
