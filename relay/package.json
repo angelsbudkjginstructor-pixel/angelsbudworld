@@ -1,0 +1,10 @@
+{
+  "name": "angelsbud-helper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Passes game messages between a teacher and students whose Wi-Fi blocks direct connections",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "8.18.0" }
+}
