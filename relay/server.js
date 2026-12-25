@@ -21,15 +21,18 @@ const MAX_PER_10S = 400;      // messages from one device in 10 seconds
 /* ---------- 2. START ---------- */
 const http = require('http'), crypto = require('crypto'), { WebSocketServer } = require('ws');
 const rooms = new Map();      // room name -> { ws: teacher, key, students: Map(id -> ws) }
-const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }); r.end('Angels Bud helper is awake'); });
-const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_BYTES, perMessageDeflate: { threshold: 512, concurrencyLimit: 4 } });
+let gone = 0; // bytes sent to devices that already left
+const sentBytes = () => { let n = gone; wss.clients.forEach(w => { n += w.sock ? w.sock.bytesWritten : 0; }); return n; };
+const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }); r.end('Angels Bud helper is awake. Data sent since it woke up: ' + (sentBytes() / 1048576).toFixed(1) + ' MB'); });
+const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_BYTES, perMessageDeflate: { threshold: 64, concurrencyLimit: 4, zlibDeflateOptions: { level: 6, memLevel: 7 } } });
 
 server.on('upgrade', (req, sock, head) => {
   sock.on('error', () => {});
   if (!ORIGINS.includes(req.headers.origin || '') || wss.clients.size >= MAX_ALL) { sock.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return; }
   wss.handleUpgrade(req, sock, head, ws => {
     let u; try { u = new URL(req.url, 'http://x'); } catch (e) { ws.close(4000); return; }
-    ws.alive = true; ws.n = 0;
+    ws.alive = true; ws.n = 0; ws.sock = sock;
+    ws.on('close', () => { gone += sock.bytesWritten; });
     ws.on('pong', () => { ws.alive = true; });
     ws.on('error', () => {});
     const host = u.searchParams.get('host'), join = u.searchParams.get('join');
