@@ -10,10 +10,11 @@ let soloPause=false,shutT=TEACH?store('abw_tshut'):0,hqBusy=false,hqPeer=null;
 const shutNow=()=>shutT>Date.now()?shutT:0;
 // ----- teacher side -----
 function hqHost(){if(hqPeer)try{hqPeer.destroy();}catch(e){}let p;try{p=hqPeer=new Peer(HQ,PEER_OPTS);}catch(e){return;}
- p.on('open',()=>hqBusy=false);p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}});
+ p.on('open',()=>{hqBusy=false;if(!hqWs)hqWs=wsHost(HQ,hqConn);});p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}});
  p.on('error',e=>{if(p!==hqPeer)return;if(e.type==='unavailable-id')hqBusy=true;if(e.type==='unavailable-id'||p.destroyed)setTimeout(hqHost,8000);});
- p.on('connection',c=>{if(Object.keys(SOLO).length>=60){c.close();return;}const bye=()=>{if(SOLO[c.peer]&&SOLO[c.peer].c===c)delete SOLO[c.peer];};
-  c.on('data',d=>{if(hostRemote(c,d))return;if(d&&SOLO[c.peer]&&hostLevel(d,SOLO[c.peer].name))return;if(!d||d.t!=='solo')return;if(!SOLO[c.peer])setTimeout(()=>sendLv(c),400);SOLO[c.peer]={c,inv:SOLO[c.peer]?SOLO[c.peer].inv:0,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);});}
+ p.on('connection',hqConn);}
+let hqWs=null;const hqConn=c=>{if(Object.keys(SOLO).length>=60){c.close();return;}const bye=()=>{if(SOLO[c.peer]&&SOLO[c.peer].c===c)delete SOLO[c.peer];};
+  c.on('data',d=>{if(hostRemote(c,d))return;if(d&&SOLO[c.peer]&&hostLevel(d,SOLO[c.peer].name))return;if(!d||d.t!=='solo')return;if(!SOLO[c.peer])setTimeout(()=>sendLv(c),400);SOLO[c.peer]={c,inv:SOLO[c.peer]?SOLO[c.peer].inv:0,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);};
 function hqSend(q,id){try{if(q.c.open)q.c.send({t:'ctl',pa:soloPause||held.has(holdKey(q.name,id)),sh:shutNow(),bk:tBrk,iv:Date.now()<(q.inv||0)&&S.code?S.code:0,vn:q.inv||0});}catch(e){}}
 function hqTick(){for(const i in SOLO){if(Date.now()-SOLO[i].t>12000){try{SOLO[i].c.close();}catch(e){}delete SOLO[i];}else hqSend(SOLO[i],i);}}
 const holdBtn=(name,id)=>{const k=holdKey(name,id),on=held.has(k);return `<button class="hold ${on?'green':'plain'}" data-h="${esc(k)}" aria-label="${on?'Resume':'Pause'} ${esc(name)}">${on?'▶':'⏸'}</button>`;};
@@ -37,15 +38,15 @@ $('tshut').onclick=()=>{shutT=shutNow()?0:midnight();store('abw_tshut',shutT);hq
 let hqS=null,hqC=null,hqHeard=0,hqPa=false,hqTry=0;
 const shutS=()=>{const t=store('abw_shut');return t>Date.now()&&t<Date.now()+864e5;};
 function saveShut(v){v=num(v);if(v!==store('abw_shut'))store('abw_shut',v);}
-function hqStop(){inv='';const p=hqS;hqS=hqC=null;hqPa=false;if(p)try{p.destroy();}catch(e){}}
+function hqStop(){inv='';const p=hqS;const c=hqC;hqS=hqC=null;hqPa=false;if(c&&c.ws)c.close();killPeer(p);}
 function hqCall(){ // runs every 2 seconds in the student's game
  if(TEACH||typeof Peer==='undefined')return;if(S.mode!=='solo'){if(hqS)hqStop();return;}const now=Date.now();
  if(hqC&&hqC.open){if(now-hqHeard>10000){try{hqC.close();}catch(e){}hqC=null;}else try{hqC.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}}
- else if(now>hqTry){hqTry=now+12000;if(!hqS||hqS.destroyed||hqS.disconnected){if(hqS)try{hqS.destroy();}catch(e){}const p=hqS=new Peer(undefined,PEER_OPTS);p.on('open',()=>{if(p===hqS)hqLink();});p.on('error',()=>{});}else hqLink();}
+ else if(now>hqTry){hqTry=now+(wsLast()?15000:12000);if(!hqS||hqS.destroyed||hqS.disconnected){killPeer(hqS);const p=hqS=new Peer(undefined,PEER_OPTS);p.on('open',()=>{if(p===hqS)hqLink();});p.on('error',e=>{if(e.type==='peer-unavailable'&&p.dialStop)p.dialStop();});}else hqLink();}
  if(hqPa&&now-hqHeard>60000)hqPa=false; // the teacher's page has been gone for a minute: do not leave a student stuck
  soloGate();}
-function hqLink(){const p=hqS,c=p.connect(HQ);if(!c)return;c.on('open',()=>{if(p!==hqS){c.close();return;}hqC=c;hqHeard=Date.now();try{c.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}});
- c.on('data',d=>{if(p===hqS&&d&&d.t==='lvs'){hqHeard=Date.now();gotLevels(d);return;}if(p!==hqS||!d||d.t!=='ctl')return;hqHeard=Date.now();hqPa=!!d.pa;saveShut(d.sh);setBrk(d.bk);soloGate();hqInv(typeof d.iv==='string'&&/^[A-Z0-9]{4}$/.test(d.iv)?d.iv:'',num(d.vn));});c.on('close',()=>{if(hqC===c)hqC=null;});}
+function hqLink(){const p=hqS;dial(p,HQ,c=>{if(p!==hqS){c.close();return;}hqC=c;hqHeard=Date.now();try{c.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}
+ c.on('data',d=>{if(p===hqS&&d&&d.t==='lvs'){hqHeard=Date.now();gotLevels(d);return;}if(p!==hqS||!d||d.t!=='ctl')return;hqHeard=Date.now();hqPa=!!d.pa;saveShut(d.sh);setBrk(d.bk);soloGate();hqInv(typeof d.iv==='string'&&/^[A-Z0-9]{4}$/.test(d.iv)?d.iv:'',num(d.vn));});c.on('close',()=>{if(hqC===c)hqC=null;});});}
 let inv='',kicked=false,invN=0;function hqInv(c,n){if(c===inv&&n===invN)return;const again=!c&&!inv;inv=c;invN=n;if(again)return;$('pJoin').textContent='Join my class';if(!c){netBadge();return;}kicked=false;SND.win();if(S.paused||modalOpen||run||raid||cine||dun)toast('📣 Your teacher is inviting you! Tap the Join button at the top.',5000);else askInv();netBadge();} // the invitation does not interrupt a fight
 function askInv(){openModal('📣 Your teacher is inviting you!','#0f9d58');$('mBody').innerHTML='<div class="q">Your class is playing together now.</div><button class="big green" id="jy">Join my class</button><button class="big plain" id="jn">Not now</button>';$('jy').onclick=joinInv;$('jn').onclick=closeModal;}
 function joinInv(){const c=inv;closeModal();if(!c)return;toast('Joining…',2500);if(run)endRun();connectRoom(c,null);}

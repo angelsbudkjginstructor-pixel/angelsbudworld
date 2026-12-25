@@ -14,7 +14,7 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 
 4. **Student levels:** when a student sends a level, check the map and the questions, then tap **Approve** or **Not yet**. Nobody else sees it before that. Approved levels are kept in the browser you use, so always open the teacher link on the same computer.
 5. **Laptop and phone together:** on the laptop open **📱 Use my phone too** and tap **Show a link code**. On the phone open the teacher link, type the PIN, tap **Control this class** and type the code. Next time no code is needed. The laptop page must stay open, because the class runs there.
-6. **A student cannot join:** the message on the student's screen says why (wrong code, no game server, or a Wi-Fi that blocks the class room). On a blocking Wi-Fi the game goes through a free relay by itself (see `src/net.js`). If the message shows `relay ✘`, use another Wi-Fi or a hotspot.
+6. **A student cannot join:** the message on the student's screen says why (wrong code, no game server, or a Wi-Fi that blocks the class room). On a blocking Wi-Fi the game uses our helper server by itself after about 5 seconds. If the message shows `helper ✘`, wait one minute (it may be waking up) and try again.
 
 ## Handover notes
 - `index.html` is the whole game. This is the file students play.
@@ -26,3 +26,8 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 - Progress is saved on each student's own computer. No student data is stored online.
 
 Prepared by Hafifi-115 KJG, Angels Bud Academy
+
+## Helper server (`relay/`)
+- Runs on Render (free plan) as **angelsbud-helper**: https://angelsbud-helper.onrender.com . Opening that page shows if it is awake and how much data it sent.
+- Only students whose Wi-Fi blocks the class room use it. It saves nothing and only accepts our game's website (`ORIGINS` in `relay/server.js`).
+- Free limits are shared with the other Render projects in the same account.

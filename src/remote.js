@@ -41,11 +41,11 @@ if(TEACH)steady(()=>{if(remoteOn)return;remoteTick();if(S.mode==='teacher'&&++re
 let rp=null,rc=null,rSeen=0,rNonce='',rToast='',rStop=false,rState='';
 const rMsg=t=>$('menuMsg').textContent=t;
 // after the right PIN: is a class already open on another device?
-function askRemote(start){if(typeof Peer==='undefined'||!window.crypto||!crypto.subtle){start();return;}rMsg('Checking your other devices…');let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);rClose();rMsg('');start();},tm=setTimeout(go,7000);
+function askRemote(start){if(typeof Peer==='undefined'||!window.crypto||!crypto.subtle){start();return;}rMsg('Checking your other devices…');let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);rClose();rMsg('');start();},tm=setTimeout(go,14000);
  rOpen(()=>{if(done)return;done=true;clearTimeout(tm);rMsg('');rChoose(start);},go);}
-function rClose(){const p=rp;rp=rc=null;if(p)try{p.destroy();}catch(e){}}
-function rOpen(ready,fail){rClose();const p=rp=new Peer(undefined,PEER_OPTS);p.on('error',()=>{if(p===rp&&fail)fail();});p.on('open',()=>{if(p!==rp)return;const c=p.connect(HQ);if(!c)return;c.on('open',()=>{if(p!==rp)return;rc=c;rSeen=Date.now();rNonce=rhex(16);const m=rget('abw_rkey').slice(-1)[0];c.send({t:'rhi',id:m?m.id:'',n:rNonce});});
-  c.on('data',d=>{if(p!==rp||!d)return;rSeen=Date.now();rGot(c,d,ready);});c.on('close',()=>{if(rc===c)rc=null;});});}
+function rClose(){const p=rp,c=rc;rp=rc=null;if(c&&c.ws)c.close();killPeer(p);}
+function rOpen(ready,fail){rClose();const p=rp=new Peer(undefined,PEER_OPTS);p.on('error',e=>{if(p!==rp)return;if(e.type==='peer-unavailable'&&p.dialStop)p.dialStop();if(fail)fail();});p.on('open',()=>{if(p!==rp||p.dialStop)return;dial(p,HQ,c=>{if(p!==rp){c.close();return;}rc=c;rSeen=Date.now();rNonce=rhex(16);const m=rget('abw_rkey').slice(-1)[0];c.send({t:'rhi',id:m?m.id:'',n:rNonce});
+  c.on('data',d=>{if(p!==rp||!d)return;rSeen=Date.now();rGot(c,d,ready);});c.on('close',()=>{if(rc===c)rc=null;});});});}
 let rAsk='';function rGot(c,d,ready){const m=rget('abw_rkey').slice(-1)[0];
  if(d.t==='rnew'){rAsk='code';if(remoteOn){rStop=true;rLost('This phone is not linked any more.');return;}if(ready)ready();}
  else if(d.t==='rch'&&m){sign(m.key,'host'+rNonce).then(h=>{if(h!==d.m){rAsk='code';if(ready&&!remoteOn)ready();return;}sign(m.key,'phone'+String(d.n)).then(x=>{try{c.send({t:'rau',m:x});}catch(e){}});rAsk='key';});} // the laptop proved that it is really yours
@@ -73,4 +73,4 @@ const rDo=m=>{if(rc&&rc.open)try{rc.send(Object.assign({t:'rdo'},m));if(navigato
  const L=b.closest('[data-l]');if(L){const l=(L.dataset.ok==='1'?okL:wait).find(x=>x.i===L.dataset.l);if(l){rDo({k:'lv',a:b.dataset.k,i:l.i,s:lvSig(l)});b.disabled=true;setTimeout(()=>b.disabled=false,1500);}return;}
  if(b.id==='tqadd'){rDo({k:'set',id:'tq',v:$('tq').value});rDo({k:'click',id:'tqadd'});$('tq').value='';return;}if(b.id)rDo({k:'click',id:b.id});},true));
 // the phone may sleep or change network: connect again by itself
-if(TEACH){let tryT=0;steady(()=>{if(!remoteOn||rStop)return;const now=Date.now();if(rc&&rc.open&&now-rSeen<9000)return;if(now-rSeen>4000)rLost();if(now>tryT){tryT=now+7000;rOpen(null,null);}},1500);}
+if(TEACH){let tryT=0;steady(()=>{if(!remoteOn||rStop)return;const now=Date.now();if(rc&&rc.open&&now-rSeen<9000)return;if(now-rSeen>4000)rLost();if(now>tryT){tryT=now+(wsLast()?9000:12000);rOpen(null,null);}},1500);}

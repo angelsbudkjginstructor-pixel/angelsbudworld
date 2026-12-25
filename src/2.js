@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v19.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v20.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -69,6 +69,8 @@
          form with a new attack for each boss, team combo in class.
          net.js: a free relay for Wi-Fi that blocks the class room, and a
          connection check that says what is wrong.
+   v20.0 Our own helper server (relay/ and net.js) for Wi-Fi that blocks the
+         class room. dial() tries the direct path first, then the helper.
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).
@@ -87,7 +89,7 @@
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
 const TEACH=new URLSearchParams(location.search).has('teacher'); // true on the teacher link
-const CFG={version:19,pinHash:'03f28ee0e60c12f75aa8c488d44a7170a2dcaaee1f5e1dd645bd97e49c0dc41b',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:20,pinHash:'03f28ee0e60c12f75aa8c488d44a7170a2dcaaee1f5e1dd645bd97e49c0dc41b',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}, calm:{x:22.4,z:76.8,r:19,name:'Calm Island'}};

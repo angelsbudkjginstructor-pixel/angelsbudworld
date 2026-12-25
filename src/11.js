@@ -21,7 +21,8 @@ function startTeacher(){if(noNet())return;S.mode='teacher';const A='ABCDEFGHJKLM
  try{peer=new Peer(PREFIX+S.code,PEER_OPTS);}catch(e){toast('Could not open a room.',4000);return;}
  peer.on('open',()=>$('tcode').textContent=S.code);peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy();}catch(x){}startTeacher();}else{toast('Network problem: '+e.type,5000);if($('tcode').textContent==='…')$('tcode').textContent='No link';}});
  peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect();}catch(e){}});
- peer.on('connection',c=>{if(Object.keys(conns).length>=40){c.close();return;}conns[c.peer]=c;c.on('data',d=>hostData(c,d));const bye=()=>{if(conns[c.peer]===c)byeRoom(c.peer);};c.on('close',bye);c.on('error',bye);});}
+ peer.on('connection',classConn);if(classWs)classWs();classWs=wsHost(PREFIX+S.code,classConn);}
+let classWs=null;const classConn=c=>{if(Object.keys(conns).length>=40){c.close();return;}conns[c.peer]=c;c.on('data',d=>hostData(c,d));const bye=()=>{if(conns[c.peer]===c)byeRoom(c.peer);};c.on('close',bye);c.on('error',bye);}; // the same for both paths: direct and through the helper
 function sendQs(c){try{if(c.open)c.send({t:'q',list:customQ});}catch(e){}}
 function hostData(c,d){if(conns[c.peer]!==c)return; // a message from someone who already left
  if(d&&d.t==='hello'&&d.old&&d.old!==c.peer){const o=String(d.old),q=hostPlayers[o];if(q&&conns[o]&&Array.isArray(d.l)&&q.name===(clean(d.l[0],14)||'Player')){const oc=conns[o];byeRoom(o);try{oc.close();}catch(e){}}} // same student coming back: remove the old copy
@@ -51,17 +52,19 @@ function downloadCSV(){const safe=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;
 function joinRoom(code){if(noNet())return;code=code.toUpperCase().trim();if(code.length!==4){$('menuMsg').textContent='Please type the 4-letter room code.';return;}$('menuMsg').textContent='Joining…';connectRoom(code,null);}
 // ----- connect to the class. back = {old id, stop time} when the connection was lost and the game is trying to return by itself -----
 let backT=0;const BACK_MS=300000; // keep trying for 5 minutes
-function connectRoom(code,back){clearTimeout(backT);if(peer)try{peer.destroy();}catch(e){}
- const pr=peer=new Peer(undefined,PEER_OPTS);let opened=false,over=false,srv=false;
- const again=()=>{if(!back||over||opened||peer!==pr)return;over=true;clearTimeout(giveUp);try{pr.destroy();}catch(e){}if(S.mode!=='solo')return;if(Date.now()>back.until){S.back=false;netBadge();toast('Could not get back to the class. Ask your teacher for the room code.',5000);return;}backT=setTimeout(()=>connectRoom(code,back),3000);};
- const giveUp=setTimeout(()=>{if(back)again();else if(S.mode==='menu'&&peer===pr){try{pr.destroy();}catch(e){}joinFail(srv,code);}},back?14000:18000),slowT=setTimeout(()=>{if(!back&&!opened&&S.mode==='menu'&&peer===pr)$('menuMsg').textContent='Still trying another way… please wait.';},6000);
- pr.on('open',id=>{if(peer!==pr)return;srv=true;S.id=id;const cn=conn=pr.connect(PREFIX+code);let stop=null,heard=0,closed=false;
-  cn.on('open',()=>{if(peer!==pr)return;opened=true;clearTimeout(giveUp);S.mode='student';S.code=code;S.back=false;hqStop();classGate();if(S.paused){S.paused=false;$('pause').classList.add('hide');}if(back)toast('You are back in the class!',2500);else enter();sendMe('hello',back&&back.old);shareHome();netBadge();keepAwake();heard=Date.now();stop=steady(()=>{sendMe('u');if(Date.now()-heard>9000)gone();},100);});
+function connectRoom(code,back){clearTimeout(backT);killPeer(peer);if(conn&&conn.ws)conn.close();
+ const pr=peer=new Peer(undefined,PEER_OPTS);let opened=false,over=false,srv=false;const st={};
+ const again=()=>{if(!back||over||opened||peer!==pr)return;over=true;clearTimeout(giveUp);killPeer(pr);if(S.mode!=='solo')return;if(Date.now()>back.until){S.back=false;netBadge();toast('Could not get back to the class. Ask your teacher for the room code.',5000);return;}backT=setTimeout(()=>connectRoom(code,back),3000);};
+ const giveUp=setTimeout(()=>{if(back)again();else if(S.mode==='menu'&&peer===pr){killPeer(pr);joinFail(srv,code);}},back?20000:75000),slowT=setTimeout(()=>{if(!back&&!opened&&S.mode==='menu'&&peer===pr)$('menuMsg').textContent='Trying another way… this can take up to one minute.';},6000);
+ // cn = the first link that works: direct, or through the helper
+ const use=cn=>{if(peer!==pr||opened){cn.close();return;}conn=cn;S.id=cn.ws?cn.peer:pr.id;let stop=null,heard=0,closed=false;
+  {opened=true;clearTimeout(slowT);clearTimeout(giveUp);S.mode='student';S.code=code;S.back=false;hqStop();classGate();if(S.paused){S.paused=false;$('pause').classList.add('hide');}if(back)toast('You are back in the class!',2500);else enter();sendMe('hello',back&&back.old);shareHome();netBadge();keepAwake();heard=Date.now();stop=steady(()=>{sendMe('u');if(Date.now()-heard>9000)gone();},100);}
   cn.on('data',d=>{heard=Date.now();if(!d||closed)return;if(d.t==='kick'){kicked=true;gone();return;}if(d.t==='lvs')gotLevels(d);else if(d.t==='s')applySnap(d);else if(['vh','liked','got'].includes(d.t))playMsg(d);else if(d.t==='q'&&Array.isArray(d.list))customQ=d.list.filter(validQ).slice(0,100);});
   const gone=()=>{if(closed)return;closed=true;if(stop)stop();try{cn.close();}catch(e){}if(S.mode!=='student'||peer!==pr)return;S.mode='solo';S.roundOn=false;S.focus='all';S.tGrade=0;S.tCalm=false;S.tSnd=0;setVol();S.paused=false;customQ=[];$('pause').classList.add('hide');hsClean();S.list=[];S.rc=undefined;S.cm=undefined;S.hsSeen=undefined;S.ballN=undefined;playOk=true;if(run&&run.race)endRun();$('lb').classList.add('hide');if(raid&&raid.online)stopRaid();lastB={id:-1,h:0,f:0};updateRemotes([],'');hud();
    if(kicked){netBadge();toast('Your teacher took you out of the class room. You can play alone.',6000);return;}S.back=true;netBadge();toast('Connection lost. Going back to your class…',4000);const old=S.id;backT=setTimeout(()=>connectRoom(code,{old,until:Date.now()+BACK_MS}),1000);};
-  cn.on('close',()=>{if(opened)gone();else again();});});
- pr.on('error',e=>{if(back){again();return;}if(opened||peer!==pr)return;clearTimeout(giveUp);clearTimeout(slowT);if(e.type==='peer-unavailable')$('menuMsg').textContent='Room not found. Check the code.';else joinFail(srv,code);});}
+  cn.on('close',gone);};
+ pr.on('open',()=>{if(peer!==pr||srv)return;srv=true;dial(pr,PREFIX+code,use,st);});
+ pr.on('error',e=>{if(back){again();return;}if(opened||peer!==pr)return;if(e.type==='peer-unavailable'){clearTimeout(giveUp);clearTimeout(slowT);killPeer(pr);$('menuMsg').textContent='Room not found. Check the code.';}else if(!srv){srv=null;dial(pr,PREFIX+code,use,st);st.now();}});}
 // small sign at the top: is this student in the class or alone?
 function netBadge(){const n=$('net');n.className='pill '+(S.mode==='student'?'on':S.back?'wait':'solo');n.textContent=S.mode==='student'?'🟢 Class '+S.code:S.back?'🟠 Reconnecting…':inv&&!kicked?'📣 Join your class':'Playing alone';if(S.mode==='solo'&&!S.back&&inv&&!kicked)n.className='pill inv';}
 // keep the screen on: a sleeping teacher screen closes the room
@@ -192,7 +195,7 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
  sw(COLORS,'swatches','color');sw(SKINS,'skins','skin');sw(HAIRC,'hairc','hairc');HAIRS.forEach((h,i)=>{const b=document.createElement('button');b.className='ch '+(S.hair===i?'on':'plain');b.textContent=h;b.onclick=()=>{S.hair=i;[...$('hairs').children].forEach(x=>x.className='ch '+(x===b?'on':'plain'));remake();};$('hairs').appendChild(b);});
  EMOTES.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label','Emote '+(i+1));b.onclick=()=>emote(i);$('emotes').appendChild(b);});
  const read=()=>{S.name=clean($('iName').value.trim(),14)||'Player';S.grade=+$('iGrade').value;save();};
- $('bSolo').onclick=()=>{read();if(peer)try{peer.destroy();}catch(e){}S.mode='solo';enter();hqTry=0;hqCall();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};
+ $('bSolo').onclick=()=>{read();killPeer(peer);S.mode='solo';enter();hqTry=0;hqCall();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};
  // teacher link (?teacher): hide the student card and ask for the PIN. Only the scrambled PIN (hash) is in this public code.
  if(TEACH){$('stuOnly').classList.add('hide');$('teachOnly').classList.remove('hide');}
  let bad=0,waitTo=0;$('teachOnly').onsubmit=async e=>{e.preventDefault();if(!TEACH||S.mode!=='menu')return;const now=Date.now(),say=t=>$('menuMsg').textContent=t;if(now<waitTo){say('Too many tries. Please wait '+Math.ceil((waitTo-now)/1000)+' seconds.');return;}

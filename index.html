@@ -220,7 +220,7 @@ body.fincut #sk,body.fincut #pots,body.fincut #fb{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =====================================================================
-   ANGELS BUD WORLD  v19.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v20.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -290,6 +290,8 @@ body.fincut #sk,body.fincut #pots,body.fincut #fb{display:none!important}
          form with a new attack for each boss, team combo in class.
          net.js: a free relay for Wi-Fi that blocks the class room, and a
          connection check that says what is wrong.
+   v20.0 Our own helper server (relay/ and net.js) for Wi-Fi that blocks the
+         class room. dial() tries the direct path first, then the helper.
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).
@@ -308,7 +310,7 @@ body.fincut #sk,body.fincut #pots,body.fincut #fb{display:none!important}
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
 const TEACH=new URLSearchParams(location.search).has('teacher'); // true on the teacher link
-const CFG={version:19,pinHash:'03f28ee0e60c12f75aa8c488d44a7170a2dcaaee1f5e1dd645bd97e49c0dc41b',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:20,pinHash:'03f28ee0e60c12f75aa8c488d44a7170a2dcaaee1f5e1dd645bd97e49c0dc41b',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}, calm:{x:22.4,z:76.8,r:19,name:'Calm Island'}};
@@ -635,9 +637,37 @@ relayKey();setInterval(relayKey,216e5);
 // CONNECTION CHECK: which paths work on this internet? direct = device to device, relay = through the helper server
 function netCheck(done){const r={direct:false,relay:false};let pc,over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);try{pc.close();}catch(e){}done(r);},t=setTimeout(end,9000);
  try{pc=new RTCPeerConnection({iceServers:ICE.iceServers});pc.createDataChannel('x');pc.onicecandidate=e=>{if(!e.candidate){end();return;}const c=e.candidate.candidate;if(/ typ srflx/.test(c))r.direct=true;if(/ typ relay/.test(c))r.relay=true;if(r.direct&&r.relay)end();};pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(end);}catch(e){end();}}
+
+// ----- OUR OWN HELPER SERVER (v20, folder relay/): used only when the direct path is blocked. It works like opening a normal website, so nearly every Wi-Fi allows it. -----
+const HELP=window.ABW_HELP||'wss://angelsbud-helper.onrender.com';
+// WsLink looks the same as a PeerJS connection: on(), send(), close(), open, peer
+class WsLink{constructor(id,out,bye){this.peer=id;this.open=false;this.ws=true;this.f={};this.out=out;this.bye=bye;this.lt={};}
+ on(e,f){(this.f[e]=this.f[e]||[]).push(f);return this;}emit(e,v){(this.f[e]||[]).slice().forEach(f=>f(v));}
+ send(m){if(!this.open)return;const k=m&&m.t;if(k==='s'||k==='u'){const n=performance.now();if(n-(this.lt[k]||-999)<190)return;this.lt[k]=n;}this.out(m);} // positions go 5 times a second here, to save data
+ end(){if(this.dead)return;this.dead=true;this.open=false;this.emit('close');}close(){if(this.dead)return;this.bye();this.end();}}
+// student: open a link to a room. no() is called when it did not work
+function wsJoin(room,ok,no){let ws,l=null;try{ws=new WebSocket(HELP+'/?join='+encodeURIComponent(room));}catch(e){no();return ()=>{};}
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.e==='o'&&!l){l=new WsLink(String(m.i),d=>{if(ws.readyState===1)ws.send(JSON.stringify({d}));},()=>ws.close());l.open=true;ok(l);}else if(m.e==='m'&&l)l.emit('data',m.d);};
+ ws.onclose=()=>{if(l)l.end();else no();};return ()=>{if(!l){ws.onclose=null;try{ws.close();}catch(e){}}};}
+// teacher: keep a room open on the helper. conn(link) is called for every student. Returns a function that stops it
+function wsHost(room,conn){const key=[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,'0')).join('');let ws=null,stop=false,L={};
+ const go=()=>{if(stop)return;L={};try{ws=new WebSocket(HELP+'/?host='+encodeURIComponent(room)+'&key='+key);}catch(e){return;}const w=ws;
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}const i=String(m.i);if(m.e==='o'){const l=L[i]=new WsLink(i,d=>{if(w.readyState===1&&w.bufferedAmount<1e6)w.send(JSON.stringify({i,d}));},()=>{delete L[i];if(w.readyState===1)w.send(JSON.stringify({i,e:'c'}));});l.open=true;conn(l);l.emit('open');}else if(m.e==='m'&&L[i])L[i].emit('data',m.d);else if(m.e==='c'&&L[i]){const l=L[i];delete L[i];l.end();}};
+  w.onclose=()=>{Object.values(L).forEach(l=>l.end());L={};if(!stop)setTimeout(go,8000);};};go();return ()=>{stop=true;try{ws.close();}catch(e){}};}
+// DIAL: call a room on both paths. Direct first; the helper after some seconds. cb(link) gets the first path that works.
+const wsLast=()=>{try{return Date.now()-(+localStorage.getItem('abw_ws')||0)<6048e5;}catch(e){return false;}}; // this device needed the helper in the last 7 days: start it sooner
+function dial(p,id,cb,st){st=st||{};if(p.dialStop)p.dialStop();let won=false,over=false,cut=null,t=0,t0=Date.now();
+ const stop=p.dialStop=()=>{over=true;clearTimeout(t);if(cut)cut();cut=null;};
+ const got=l=>{if(won||over||p.abwStop){try{l.close();}catch(e){}return;}won=true;stop();if(l.ws)try{localStorage.setItem('abw_ws',Date.now());}catch(e){}cb(l);};
+ const help=()=>{if(won||over||p.abwStop)return;st.help=st.help||'try';cut=wsJoin(id,l=>{st.help='ok';got(l);},()=>{cut=null;if(!won&&!over&&Date.now()-t0<9e4)t=setTimeout(help,3000);});};
+ t=setTimeout(help,wsLast()?1500:5000);st.now=()=>{if(!st.help){clearTimeout(t);help();}};
+ if(!p.destroyed){const c=p.connect(id);if(c){c.on('open',()=>got(c));}}return stop;}
+const killPeer=p=>{if(!p)return;p.abwStop=true;if(p.dialStop)p.dialStop();try{p.destroy();}catch(e){}};
+// is the helper awake? (free servers sleep; the first call wakes them in about a minute)
+function helpCheck(done){let over=false;const end=v=>{if(!over){over=true;done(v);}};setTimeout(()=>end(false),8000);fetch(HELP.replace(/^ws/,'http')+'/',{cache:'no-store'}).then(r=>end(r.ok)).catch(()=>end(false));}
 // the words a student sees when joining did not work. srv = the game server answered
-function joinFail(srv,code){const m=$('menuMsg');m.textContent='Checking your internet…';netCheck(r=>{if(S.mode!=='menu')return;const w=!srv?'This internet cannot reach the game server. Please try another Wi-Fi or a hotspot.':r.relay?'Could not reach room '+code+'. Ask your teacher to refresh the teacher page, then try the new code.':'This Wi-Fi blocks the class room. Please try another Wi-Fi or a hotspot.';
- m.innerHTML=esc(w)+'<br><small>You can still tap Play and play alone. For your teacher: server '+(srv?'✔':'✘')+' · direct '+(r.direct?'✔':'✘')+' · relay '+(r.relay?'✔':'✘')+'</small>';});}
+function joinFail(srv,code){const m=$('menuMsg');m.textContent='Checking your internet…';netCheck(r=>helpCheck(h=>{if(S.mode!=='menu')return;const w=!srv&&!h?'This internet cannot reach the game server. Please try another Wi-Fi or a hotspot.':h?'Could not reach room '+code+'. Ask your teacher to refresh the teacher page, then try the new code.':'This Wi-Fi blocks the class room. Please try again in one minute, or use another Wi-Fi or a hotspot.',y=v=>v?'✔':'✘';
+ m.innerHTML=esc(w)+'<br><small>You can still tap Play and play alone. For your teacher: server '+y(srv)+' · direct '+y(r.direct)+' · helper '+y(h)+'</small>';}));}
 const band=g=>g<=2?0:g<=4?1:2;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean=(s,n)=>String(s==null?'':s).replace(/[<>&"]/g,'').slice(0,n);
@@ -1879,7 +1909,7 @@ function stepMore(r,dt){const p=me.position,dx=p.x-BB.x,dz=p.z-BB.z,d=Math.hypot
  if(r.pull>0){r.pull-=dt;p.x-=dx/d*dt*5.6;p.z-=dz/d*dt*5.6;for(let i=0;i<2;i++){const a=Math.random()*TAU,q=10+Math.random()*12;puff(BB.x+Math.cos(a)*q,.6+Math.random()*2,BB.z+Math.sin(a)*q,r.B.col,{vx:-Math.cos(a)*12,vz:-Math.sin(a)*12,g:0,life:.8,s:.28});}if(d<6.6)hurt('Too close!');}}
 
 /* ---------- 15E. DAILY GIFT + "NEW UPDATE" MESSAGES ---------- */
-const NEWS=['⚡ Fill your power bar and use a FINISHER on the boss','😵 4 right answers in a row make the boss dizzy. Tap fast!','😡 At half health every boss gets an angry form and a new attack','🤝 In class: answer right together for a TEAM COMBO'];
+const NEWS=['📶 Joining your class now works on more Wi-Fi','⚡ Fill your power bar and use a FINISHER on the boss','😵 4 right answers in a row make the boss dizzy. Tap fast!','😡 At half health every boss gets an angry form and a new attack','🤝 In class: answer right together for a TEAM COMBO'];
 const DAILY=[60,100,150,200,300,400,800];
 function showNews(after){openModal('🎉 New update! Version '+CFG.version,'#c2410c');$('mBody').innerHTML='<div style="font-size:20px;font-weight:500;line-height:1.7">'+NEWS.map(n=>'⭐ '+n).join('<br>')+'</div><button class="big green" id="ok">Get my update gift: 🪙 300</button>';$('ok').onclick=()=>{S.seen=CFG.version;addCoins(300);SND.win();burst(me.position.x,me.position.y+3,me.position.z,PARTY,60,10);closeModal();if(after)after();};$('mClose').onclick=()=>$('ok')&&$('ok').click();}
 function dailyGift(){if(S.day.d===today())return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=S.day.d===ys?S.day.n%7+1:1;
@@ -2441,10 +2471,11 @@ let soloPause=false,shutT=TEACH?store('abw_tshut'):0,hqBusy=false,hqPeer=null;
 const shutNow=()=>shutT>Date.now()?shutT:0;
 // ----- teacher side -----
 function hqHost(){if(hqPeer)try{hqPeer.destroy();}catch(e){}let p;try{p=hqPeer=new Peer(HQ,PEER_OPTS);}catch(e){return;}
- p.on('open',()=>hqBusy=false);p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}});
+ p.on('open',()=>{hqBusy=false;if(!hqWs)hqWs=wsHost(HQ,hqConn);});p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}});
  p.on('error',e=>{if(p!==hqPeer)return;if(e.type==='unavailable-id')hqBusy=true;if(e.type==='unavailable-id'||p.destroyed)setTimeout(hqHost,8000);});
- p.on('connection',c=>{if(Object.keys(SOLO).length>=60){c.close();return;}const bye=()=>{if(SOLO[c.peer]&&SOLO[c.peer].c===c)delete SOLO[c.peer];};
-  c.on('data',d=>{if(hostRemote(c,d))return;if(d&&SOLO[c.peer]&&hostLevel(d,SOLO[c.peer].name))return;if(!d||d.t!=='solo')return;if(!SOLO[c.peer])setTimeout(()=>sendLv(c),400);SOLO[c.peer]={c,inv:SOLO[c.peer]?SOLO[c.peer].inv:0,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);});}
+ p.on('connection',hqConn);}
+let hqWs=null;const hqConn=c=>{if(Object.keys(SOLO).length>=60){c.close();return;}const bye=()=>{if(SOLO[c.peer]&&SOLO[c.peer].c===c)delete SOLO[c.peer];};
+  c.on('data',d=>{if(hostRemote(c,d))return;if(d&&SOLO[c.peer]&&hostLevel(d,SOLO[c.peer].name))return;if(!d||d.t!=='solo')return;if(!SOLO[c.peer])setTimeout(()=>sendLv(c),400);SOLO[c.peer]={c,inv:SOLO[c.peer]?SOLO[c.peer].inv:0,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);};
 function hqSend(q,id){try{if(q.c.open)q.c.send({t:'ctl',pa:soloPause||held.has(holdKey(q.name,id)),sh:shutNow(),bk:tBrk,iv:Date.now()<(q.inv||0)&&S.code?S.code:0,vn:q.inv||0});}catch(e){}}
 function hqTick(){for(const i in SOLO){if(Date.now()-SOLO[i].t>12000){try{SOLO[i].c.close();}catch(e){}delete SOLO[i];}else hqSend(SOLO[i],i);}}
 const holdBtn=(name,id)=>{const k=holdKey(name,id),on=held.has(k);return `<button class="hold ${on?'green':'plain'}" data-h="${esc(k)}" aria-label="${on?'Resume':'Pause'} ${esc(name)}">${on?'▶':'⏸'}</button>`;};
@@ -2468,15 +2499,15 @@ $('tshut').onclick=()=>{shutT=shutNow()?0:midnight();store('abw_tshut',shutT);hq
 let hqS=null,hqC=null,hqHeard=0,hqPa=false,hqTry=0;
 const shutS=()=>{const t=store('abw_shut');return t>Date.now()&&t<Date.now()+864e5;};
 function saveShut(v){v=num(v);if(v!==store('abw_shut'))store('abw_shut',v);}
-function hqStop(){inv='';const p=hqS;hqS=hqC=null;hqPa=false;if(p)try{p.destroy();}catch(e){}}
+function hqStop(){inv='';const p=hqS;const c=hqC;hqS=hqC=null;hqPa=false;if(c&&c.ws)c.close();killPeer(p);}
 function hqCall(){ // runs every 2 seconds in the student's game
  if(TEACH||typeof Peer==='undefined')return;if(S.mode!=='solo'){if(hqS)hqStop();return;}const now=Date.now();
  if(hqC&&hqC.open){if(now-hqHeard>10000){try{hqC.close();}catch(e){}hqC=null;}else try{hqC.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}}
- else if(now>hqTry){hqTry=now+12000;if(!hqS||hqS.destroyed||hqS.disconnected){if(hqS)try{hqS.destroy();}catch(e){}const p=hqS=new Peer(undefined,PEER_OPTS);p.on('open',()=>{if(p===hqS)hqLink();});p.on('error',()=>{});}else hqLink();}
+ else if(now>hqTry){hqTry=now+(wsLast()?15000:12000);if(!hqS||hqS.destroyed||hqS.disconnected){killPeer(hqS);const p=hqS=new Peer(undefined,PEER_OPTS);p.on('open',()=>{if(p===hqS)hqLink();});p.on('error',e=>{if(e.type==='peer-unavailable'&&p.dialStop)p.dialStop();});}else hqLink();}
  if(hqPa&&now-hqHeard>60000)hqPa=false; // the teacher's page has been gone for a minute: do not leave a student stuck
  soloGate();}
-function hqLink(){const p=hqS,c=p.connect(HQ);if(!c)return;c.on('open',()=>{if(p!==hqS){c.close();return;}hqC=c;hqHeard=Date.now();try{c.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}});
- c.on('data',d=>{if(p===hqS&&d&&d.t==='lvs'){hqHeard=Date.now();gotLevels(d);return;}if(p!==hqS||!d||d.t!=='ctl')return;hqHeard=Date.now();hqPa=!!d.pa;saveShut(d.sh);setBrk(d.bk);soloGate();hqInv(typeof d.iv==='string'&&/^[A-Z0-9]{4}$/.test(d.iv)?d.iv:'',num(d.vn));});c.on('close',()=>{if(hqC===c)hqC=null;});}
+function hqLink(){const p=hqS;dial(p,HQ,c=>{if(p!==hqS){c.close();return;}hqC=c;hqHeard=Date.now();try{c.send({t:'solo',n:S.name,g:S.grade,zn:me?zoneNow():'hub'});}catch(e){}
+ c.on('data',d=>{if(p===hqS&&d&&d.t==='lvs'){hqHeard=Date.now();gotLevels(d);return;}if(p!==hqS||!d||d.t!=='ctl')return;hqHeard=Date.now();hqPa=!!d.pa;saveShut(d.sh);setBrk(d.bk);soloGate();hqInv(typeof d.iv==='string'&&/^[A-Z0-9]{4}$/.test(d.iv)?d.iv:'',num(d.vn));});c.on('close',()=>{if(hqC===c)hqC=null;});});}
 let inv='',kicked=false,invN=0;function hqInv(c,n){if(c===inv&&n===invN)return;const again=!c&&!inv;inv=c;invN=n;if(again)return;$('pJoin').textContent='Join my class';if(!c){netBadge();return;}kicked=false;SND.win();if(S.paused||modalOpen||run||raid||cine||dun)toast('📣 Your teacher is inviting you! Tap the Join button at the top.',5000);else askInv();netBadge();} // the invitation does not interrupt a fight
 function askInv(){openModal('📣 Your teacher is inviting you!','#0f9d58');$('mBody').innerHTML='<div class="q">Your class is playing together now.</div><button class="big green" id="jy">Join my class</button><button class="big plain" id="jn">Not now</button>';$('jy').onclick=joinInv;$('jn').onclick=closeModal;}
 function joinInv(){const c=inv;closeModal();if(!c)return;toast('Joining…',2500);if(run)endRun();connectRoom(c,null);}
@@ -3126,11 +3157,11 @@ if(TEACH)steady(()=>{if(remoteOn)return;remoteTick();if(S.mode==='teacher'&&++re
 let rp=null,rc=null,rSeen=0,rNonce='',rToast='',rStop=false,rState='';
 const rMsg=t=>$('menuMsg').textContent=t;
 // after the right PIN: is a class already open on another device?
-function askRemote(start){if(typeof Peer==='undefined'||!window.crypto||!crypto.subtle){start();return;}rMsg('Checking your other devices…');let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);rClose();rMsg('');start();},tm=setTimeout(go,7000);
+function askRemote(start){if(typeof Peer==='undefined'||!window.crypto||!crypto.subtle){start();return;}rMsg('Checking your other devices…');let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);rClose();rMsg('');start();},tm=setTimeout(go,14000);
  rOpen(()=>{if(done)return;done=true;clearTimeout(tm);rMsg('');rChoose(start);},go);}
-function rClose(){const p=rp;rp=rc=null;if(p)try{p.destroy();}catch(e){}}
-function rOpen(ready,fail){rClose();const p=rp=new Peer(undefined,PEER_OPTS);p.on('error',()=>{if(p===rp&&fail)fail();});p.on('open',()=>{if(p!==rp)return;const c=p.connect(HQ);if(!c)return;c.on('open',()=>{if(p!==rp)return;rc=c;rSeen=Date.now();rNonce=rhex(16);const m=rget('abw_rkey').slice(-1)[0];c.send({t:'rhi',id:m?m.id:'',n:rNonce});});
-  c.on('data',d=>{if(p!==rp||!d)return;rSeen=Date.now();rGot(c,d,ready);});c.on('close',()=>{if(rc===c)rc=null;});});}
+function rClose(){const p=rp,c=rc;rp=rc=null;if(c&&c.ws)c.close();killPeer(p);}
+function rOpen(ready,fail){rClose();const p=rp=new Peer(undefined,PEER_OPTS);p.on('error',e=>{if(p!==rp)return;if(e.type==='peer-unavailable'&&p.dialStop)p.dialStop();if(fail)fail();});p.on('open',()=>{if(p!==rp||p.dialStop)return;dial(p,HQ,c=>{if(p!==rp){c.close();return;}rc=c;rSeen=Date.now();rNonce=rhex(16);const m=rget('abw_rkey').slice(-1)[0];c.send({t:'rhi',id:m?m.id:'',n:rNonce});
+  c.on('data',d=>{if(p!==rp||!d)return;rSeen=Date.now();rGot(c,d,ready);});c.on('close',()=>{if(rc===c)rc=null;});});});}
 let rAsk='';function rGot(c,d,ready){const m=rget('abw_rkey').slice(-1)[0];
  if(d.t==='rnew'){rAsk='code';if(remoteOn){rStop=true;rLost('This phone is not linked any more.');return;}if(ready)ready();}
  else if(d.t==='rch'&&m){sign(m.key,'host'+rNonce).then(h=>{if(h!==d.m){rAsk='code';if(ready&&!remoteOn)ready();return;}sign(m.key,'phone'+String(d.n)).then(x=>{try{c.send({t:'rau',m:x});}catch(e){}});rAsk='key';});} // the laptop proved that it is really yours
@@ -3158,7 +3189,7 @@ const rDo=m=>{if(rc&&rc.open)try{rc.send(Object.assign({t:'rdo'},m));if(navigato
  const L=b.closest('[data-l]');if(L){const l=(L.dataset.ok==='1'?okL:wait).find(x=>x.i===L.dataset.l);if(l){rDo({k:'lv',a:b.dataset.k,i:l.i,s:lvSig(l)});b.disabled=true;setTimeout(()=>b.disabled=false,1500);}return;}
  if(b.id==='tqadd'){rDo({k:'set',id:'tq',v:$('tq').value});rDo({k:'click',id:'tqadd'});$('tq').value='';return;}if(b.id)rDo({k:'click',id:b.id});},true));
 // the phone may sleep or change network: connect again by itself
-if(TEACH){let tryT=0;steady(()=>{if(!remoteOn||rStop)return;const now=Date.now();if(rc&&rc.open&&now-rSeen<9000)return;if(now-rSeen>4000)rLost();if(now>tryT){tryT=now+7000;rOpen(null,null);}},1500);}
+if(TEACH){let tryT=0;steady(()=>{if(!remoteOn||rStop)return;const now=Date.now();if(rc&&rc.open&&now-rSeen<9000)return;if(now-rSeen>4000)rLost();if(now>tryT){tryT=now+(wsLast()?9000:12000);rOpen(null,null);}},1500);}
 
 /* ---------- 15N. PET POWERS AND ITEM FUNCTIONS (v13): every pet has its own power button, and items do something ---------- */
 // ----- TIMED EFFECTS (buffs): a bonus that lasts for some seconds. pow() in legend.js adds them to the other bonuses. -----
@@ -3362,7 +3393,8 @@ function startTeacher(){if(noNet())return;S.mode='teacher';const A='ABCDEFGHJKLM
  try{peer=new Peer(PREFIX+S.code,PEER_OPTS);}catch(e){toast('Could not open a room.',4000);return;}
  peer.on('open',()=>$('tcode').textContent=S.code);peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy();}catch(x){}startTeacher();}else{toast('Network problem: '+e.type,5000);if($('tcode').textContent==='…')$('tcode').textContent='No link';}});
  peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect();}catch(e){}});
- peer.on('connection',c=>{if(Object.keys(conns).length>=40){c.close();return;}conns[c.peer]=c;c.on('data',d=>hostData(c,d));const bye=()=>{if(conns[c.peer]===c)byeRoom(c.peer);};c.on('close',bye);c.on('error',bye);});}
+ peer.on('connection',classConn);if(classWs)classWs();classWs=wsHost(PREFIX+S.code,classConn);}
+let classWs=null;const classConn=c=>{if(Object.keys(conns).length>=40){c.close();return;}conns[c.peer]=c;c.on('data',d=>hostData(c,d));const bye=()=>{if(conns[c.peer]===c)byeRoom(c.peer);};c.on('close',bye);c.on('error',bye);}; // the same for both paths: direct and through the helper
 function sendQs(c){try{if(c.open)c.send({t:'q',list:customQ});}catch(e){}}
 function hostData(c,d){if(conns[c.peer]!==c)return; // a message from someone who already left
  if(d&&d.t==='hello'&&d.old&&d.old!==c.peer){const o=String(d.old),q=hostPlayers[o];if(q&&conns[o]&&Array.isArray(d.l)&&q.name===(clean(d.l[0],14)||'Player')){const oc=conns[o];byeRoom(o);try{oc.close();}catch(e){}}} // same student coming back: remove the old copy
@@ -3392,17 +3424,19 @@ function downloadCSV(){const safe=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;
 function joinRoom(code){if(noNet())return;code=code.toUpperCase().trim();if(code.length!==4){$('menuMsg').textContent='Please type the 4-letter room code.';return;}$('menuMsg').textContent='Joining…';connectRoom(code,null);}
 // ----- connect to the class. back = {old id, stop time} when the connection was lost and the game is trying to return by itself -----
 let backT=0;const BACK_MS=300000; // keep trying for 5 minutes
-function connectRoom(code,back){clearTimeout(backT);if(peer)try{peer.destroy();}catch(e){}
- const pr=peer=new Peer(undefined,PEER_OPTS);let opened=false,over=false,srv=false;
- const again=()=>{if(!back||over||opened||peer!==pr)return;over=true;clearTimeout(giveUp);try{pr.destroy();}catch(e){}if(S.mode!=='solo')return;if(Date.now()>back.until){S.back=false;netBadge();toast('Could not get back to the class. Ask your teacher for the room code.',5000);return;}backT=setTimeout(()=>connectRoom(code,back),3000);};
- const giveUp=setTimeout(()=>{if(back)again();else if(S.mode==='menu'&&peer===pr){try{pr.destroy();}catch(e){}joinFail(srv,code);}},back?14000:18000),slowT=setTimeout(()=>{if(!back&&!opened&&S.mode==='menu'&&peer===pr)$('menuMsg').textContent='Still trying another way… please wait.';},6000);
- pr.on('open',id=>{if(peer!==pr)return;srv=true;S.id=id;const cn=conn=pr.connect(PREFIX+code);let stop=null,heard=0,closed=false;
-  cn.on('open',()=>{if(peer!==pr)return;opened=true;clearTimeout(giveUp);S.mode='student';S.code=code;S.back=false;hqStop();classGate();if(S.paused){S.paused=false;$('pause').classList.add('hide');}if(back)toast('You are back in the class!',2500);else enter();sendMe('hello',back&&back.old);shareHome();netBadge();keepAwake();heard=Date.now();stop=steady(()=>{sendMe('u');if(Date.now()-heard>9000)gone();},100);});
+function connectRoom(code,back){clearTimeout(backT);killPeer(peer);if(conn&&conn.ws)conn.close();
+ const pr=peer=new Peer(undefined,PEER_OPTS);let opened=false,over=false,srv=false;const st={};
+ const again=()=>{if(!back||over||opened||peer!==pr)return;over=true;clearTimeout(giveUp);killPeer(pr);if(S.mode!=='solo')return;if(Date.now()>back.until){S.back=false;netBadge();toast('Could not get back to the class. Ask your teacher for the room code.',5000);return;}backT=setTimeout(()=>connectRoom(code,back),3000);};
+ const giveUp=setTimeout(()=>{if(back)again();else if(S.mode==='menu'&&peer===pr){killPeer(pr);joinFail(srv,code);}},back?20000:75000),slowT=setTimeout(()=>{if(!back&&!opened&&S.mode==='menu'&&peer===pr)$('menuMsg').textContent='Trying another way… this can take up to one minute.';},6000);
+ // cn = the first link that works: direct, or through the helper
+ const use=cn=>{if(peer!==pr||opened){cn.close();return;}conn=cn;S.id=cn.ws?cn.peer:pr.id;let stop=null,heard=0,closed=false;
+  {opened=true;clearTimeout(slowT);clearTimeout(giveUp);S.mode='student';S.code=code;S.back=false;hqStop();classGate();if(S.paused){S.paused=false;$('pause').classList.add('hide');}if(back)toast('You are back in the class!',2500);else enter();sendMe('hello',back&&back.old);shareHome();netBadge();keepAwake();heard=Date.now();stop=steady(()=>{sendMe('u');if(Date.now()-heard>9000)gone();},100);}
   cn.on('data',d=>{heard=Date.now();if(!d||closed)return;if(d.t==='kick'){kicked=true;gone();return;}if(d.t==='lvs')gotLevels(d);else if(d.t==='s')applySnap(d);else if(['vh','liked','got'].includes(d.t))playMsg(d);else if(d.t==='q'&&Array.isArray(d.list))customQ=d.list.filter(validQ).slice(0,100);});
   const gone=()=>{if(closed)return;closed=true;if(stop)stop();try{cn.close();}catch(e){}if(S.mode!=='student'||peer!==pr)return;S.mode='solo';S.roundOn=false;S.focus='all';S.tGrade=0;S.tCalm=false;S.tSnd=0;setVol();S.paused=false;customQ=[];$('pause').classList.add('hide');hsClean();S.list=[];S.rc=undefined;S.cm=undefined;S.hsSeen=undefined;S.ballN=undefined;playOk=true;if(run&&run.race)endRun();$('lb').classList.add('hide');if(raid&&raid.online)stopRaid();lastB={id:-1,h:0,f:0};updateRemotes([],'');hud();
    if(kicked){netBadge();toast('Your teacher took you out of the class room. You can play alone.',6000);return;}S.back=true;netBadge();toast('Connection lost. Going back to your class…',4000);const old=S.id;backT=setTimeout(()=>connectRoom(code,{old,until:Date.now()+BACK_MS}),1000);};
-  cn.on('close',()=>{if(opened)gone();else again();});});
- pr.on('error',e=>{if(back){again();return;}if(opened||peer!==pr)return;clearTimeout(giveUp);clearTimeout(slowT);if(e.type==='peer-unavailable')$('menuMsg').textContent='Room not found. Check the code.';else joinFail(srv,code);});}
+  cn.on('close',gone);};
+ pr.on('open',()=>{if(peer!==pr||srv)return;srv=true;dial(pr,PREFIX+code,use,st);});
+ pr.on('error',e=>{if(back){again();return;}if(opened||peer!==pr)return;if(e.type==='peer-unavailable'){clearTimeout(giveUp);clearTimeout(slowT);killPeer(pr);$('menuMsg').textContent='Room not found. Check the code.';}else if(!srv){srv=null;dial(pr,PREFIX+code,use,st);st.now();}});}
 // small sign at the top: is this student in the class or alone?
 function netBadge(){const n=$('net');n.className='pill '+(S.mode==='student'?'on':S.back?'wait':'solo');n.textContent=S.mode==='student'?'🟢 Class '+S.code:S.back?'🟠 Reconnecting…':inv&&!kicked?'📣 Join your class':'Playing alone';if(S.mode==='solo'&&!S.back&&inv&&!kicked)n.className='pill inv';}
 // keep the screen on: a sleeping teacher screen closes the room
@@ -3533,7 +3567,7 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
  sw(COLORS,'swatches','color');sw(SKINS,'skins','skin');sw(HAIRC,'hairc','hairc');HAIRS.forEach((h,i)=>{const b=document.createElement('button');b.className='ch '+(S.hair===i?'on':'plain');b.textContent=h;b.onclick=()=>{S.hair=i;[...$('hairs').children].forEach(x=>x.className='ch '+(x===b?'on':'plain'));remake();};$('hairs').appendChild(b);});
  EMOTES.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label','Emote '+(i+1));b.onclick=()=>emote(i);$('emotes').appendChild(b);});
  const read=()=>{S.name=clean($('iName').value.trim(),14)||'Player';S.grade=+$('iGrade').value;save();};
- $('bSolo').onclick=()=>{read();if(peer)try{peer.destroy();}catch(e){}S.mode='solo';enter();hqTry=0;hqCall();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};
+ $('bSolo').onclick=()=>{read();killPeer(peer);S.mode='solo';enter();hqTry=0;hqCall();};$('bJoin').onclick=()=>{read();joinRoom($('iCode').value);};$('iCode').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click();};
  // teacher link (?teacher): hide the student card and ask for the PIN. Only the scrambled PIN (hash) is in this public code.
  if(TEACH){$('stuOnly').classList.add('hide');$('teachOnly').classList.remove('hide');}
  let bad=0,waitTo=0;$('teachOnly').onsubmit=async e=>{e.preventDefault();if(!TEACH||S.mode!=='menu')return;const now=Date.now(),say=t=>$('menuMsg').textContent=t;if(now<waitTo){say('Too many tries. Please wait '+Math.ceil((waitTo-now)/1000)+' seconds.');return;}
