@@ -10,7 +10,8 @@
 <div id="pause" class="hide"><div><div id="pTxt">⏸ Your teacher paused the game.<br>Please look at your teacher.</div><button class="big green hide" id="pJoin">Join my class</button></div></div>
 <div id="modal" class="hide"><div id="mbox"></div></div>
 <div id="tpanel" class="hide">
-  <h3>Teacher panel</h3><div>Room code</div><div class="code" id="tcode">…</div>
+  <h3>Teacher panel</h3><div id="rlink"></div><div>Room code</div><div class="code" id="tcode">…</div>
+  <details><summary id="tremN">📱 Use my phone too</summary><div id="trem"></div><div class="row" style="margin-top:8px"><button id="tlink" class="blue">Show a link code</button><button id="tunlink" class="plain hide">Remove linked phones</button></div></details>
   <details open><summary>Class controls</summary>
     <label>Subject</label><select id="tfocus"><option value="all">All subjects</option><option value="math">Math</option><option value="english">English</option><option value="bm">Bahasa Malaysia</option><option value="sej">Sejarah / Science</option></select>
     <label>Grade</label><select id="tgrade"><option value="0">Each student's own grade</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
@@ -41,5 +42,5 @@
   <label for="iCode">Join your class</label><div class="row" style="flex-wrap:nowrap"><input id="iCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase" autocomplete="off"><button class="blue" id="bJoin">Join</button></div>
   <button class="big plain" id="bCarry" style="font-size:16px">💾 I have a saved game</button>
   </div>
-  <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><p id="menuMsg"></p>
+  <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><div id="rcard" class="hide"></div><p id="menuMsg"></p>
 </div></div>

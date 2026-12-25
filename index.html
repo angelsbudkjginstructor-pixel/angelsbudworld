@@ -161,6 +161,9 @@ body.calmz #side,body.calmz #lb,body.calmz #bSnow,body.calmz #pCombo{display:non
 body.calmz #br:not(.hide)~#emotes,body.calmz #br:not(.hide)~#act{display:none!important}@media (max-height:500px){#br{left:auto;right:12px;transform:none;padding:8px 18px;min-width:200px}#brC{width:64px;height:64px;line-height:64px;font-size:32px}}
 #sd{width:100%;border-radius:16px;touch-action:none;display:block;cursor:crosshair;border:6px solid #a0744a}.pz{display:grid;gap:5px}.pz canvas{width:100%;display:block;border-radius:9px;cursor:pointer;border:4px solid transparent}.pz canvas.sel{border-color:#ffc21a}.pz.ok{gap:0}.pz.ok canvas{border:0;border-radius:0}
 .th{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.th button{background:#ffe6cc;box-shadow:0 4px 0 #dba878;color:#5a2f12;font-size:20px;padding:16px 10px}.calmc button{background:#dff0ee;box-shadow:0 5px 0 #a5ccc8}
+/* v18 phone as remote control */
+body.rem{background:#dfe8ff}body.rem canvas:not(.lvc canvas),body.rem #hud,body.rem #tools{display:none}body.rem #tpanel{left:0;right:0;top:0;bottom:0;width:auto;max-width:640px;margin:0 auto;border-radius:0;font-size:17px;padding-bottom:40px}body.rem #tpanel button{font-size:17px;padding:12px 14px}body.rem #tpanel select,body.rem #tpanel input:not([type=checkbox]){font-size:17px;padding:10px}body.rem #tpanel .hold{font-size:17px;padding:8px 13px}body.rem #tlist table,body.rem #tsolo table{width:100%;font-size:15px}body.rem .lvc.t canvas{display:block}
+#rlink{border-radius:12px;font-weight:600}#rlink.on,#rlink.off{padding:9px 12px;margin:4px 0 8px}#rlink.on{background:#d3f9e0;color:#0a5c32}#rlink.off{background:#ffe8cc;color:#7a3a00}body.rem #rlink{position:sticky;top:-14px;z-index:3}
 </style></head><body>
 <canvas id="c"></canvas><div id="flash"></div>
 <div id="hud" class="hide"><span class="pill" id="pCoins">🪙 0</span><span class="pill" id="pXp"><i></i><b>Lv 1</b></span><span class="pill hide" id="net"></span><span class="pill hide" id="pCombo"></span><span class="pill hide" id="pBuff"></span><span class="pill hide" id="pScore"></span><span class="pill hide" id="pTime"></span></div>
@@ -174,7 +177,8 @@ body.calmz #br:not(.hide)~#emotes,body.calmz #br:not(.hide)~#act{display:none!im
 <div id="pause" class="hide"><div><div id="pTxt">⏸ Your teacher paused the game.<br>Please look at your teacher.</div><button class="big green hide" id="pJoin">Join my class</button></div></div>
 <div id="modal" class="hide"><div id="mbox"></div></div>
 <div id="tpanel" class="hide">
-  <h3>Teacher panel</h3><div>Room code</div><div class="code" id="tcode">…</div>
+  <h3>Teacher panel</h3><div id="rlink"></div><div>Room code</div><div class="code" id="tcode">…</div>
+  <details><summary id="tremN">📱 Use my phone too</summary><div id="trem"></div><div class="row" style="margin-top:8px"><button id="tlink" class="blue">Show a link code</button><button id="tunlink" class="plain hide">Remove linked phones</button></div></details>
   <details open><summary>Class controls</summary>
     <label>Subject</label><select id="tfocus"><option value="all">All subjects</option><option value="math">Math</option><option value="english">English</option><option value="bm">Bahasa Malaysia</option><option value="sej">Sejarah / Science</option></select>
     <label>Grade</label><select id="tgrade"><option value="0">Each student's own grade</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
@@ -205,13 +209,13 @@ body.calmz #br:not(.hide)~#emotes,body.calmz #br:not(.hide)~#act{display:none!im
   <label for="iCode">Join your class</label><div class="row" style="flex-wrap:nowrap"><input id="iCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase" autocomplete="off"><button class="blue" id="bJoin">Join</button></div>
   <button class="big plain" id="bCarry" style="font-size:16px">💾 I have a saved game</button>
   </div>
-  <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><p id="menuMsg"></p>
+  <form id="teachOnly" class="hide"><div class="q" style="margin-top:0">Teacher page</div><label for="iPin">Your PIN</label><input id="iPin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="big green" id="bTeacher">Open a room</button></form><div id="rcard" class="hide"></div><p id="menuMsg"></p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =====================================================================
-   ANGELS BUD WORLD  v17.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v18.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -275,6 +279,8 @@ body.calmz #br:not(.hide)~#emotes,body.calmz #br:not(.hide)~#act{display:none!im
    v17.0 Calm Island (calm.js): breathing flower, sand garden, music stones,
          picture puzzle, koi, lanterns, listening hut, feelings tree. Teacher
          button: Calm time.
+   v18.0 Two devices, one class (remote.js): the phone controls the class
+         that runs on the laptop, after a link code.
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).
@@ -293,7 +299,7 @@ body.calmz #br:not(.hide)~#emotes,body.calmz #br:not(.hide)~#act{display:none!im
 'use strict';
 /* ---------- 1. CONFIG (easy numbers to change) ---------- */
 const TEACH=new URLSearchParams(location.search).has('teacher'); // true on the teacher link
-const CFG={version:17,pinHash:'03f28ee0e60c12f75aa8c488d44a7170a2dcaaee1f5e1dd645bd97e49c0dc41b',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
+const CFG={version:18,pinHash:'03f28ee0e60c12f75aa8c488d44a7170a2dcaaee1f5e1dd645bd97e49c0dc41b',petCap:3,potMax:5,speed:9.5,jump:12.5,jump2:11,gravity:32,runGates:8,towerLevels:8,startCoins:60};
 const PLACES={ // name, position and size of every island
  hub:{x:0,z:0,r:27,name:'Town'}, boss:{x:0,z:-84,r:25,name:'Boss Arena'}, garden:{x:80,z:0,r:19,name:'Garden'},
  eggs:{x:-80,z:0,r:19,name:'Egg Island'}, tower:{x:64,z:-64,r:21,name:'Sky Tower'}, temple:{x:-64,z:-64,r:20,name:'Lost Temple'}, calm:{x:22.4,z:76.8,r:19,name:'Calm Island'}};
@@ -1846,7 +1852,7 @@ function stepMore(r,dt){const p=me.position,dx=p.x-BB.x,dz=p.z-BB.z,d=Math.hypot
  if(r.pull>0){r.pull-=dt;p.x-=dx/d*dt*5.6;p.z-=dz/d*dt*5.6;for(let i=0;i<2;i++){const a=Math.random()*TAU,q=10+Math.random()*12;puff(BB.x+Math.cos(a)*q,.6+Math.random()*2,BB.z+Math.sin(a)*q,r.B.col,{vx:-Math.cos(a)*12,vz:-Math.sin(a)*12,g:0,life:.8,s:.28});}if(d<6.6)hurt('Too close!');}}
 
 /* ---------- 15E. DAILY GIFT + "NEW UPDATE" MESSAGES ---------- */
-const NEWS=['🌿 New place: Calm Island. No timers, no enemies, no hurry','🌸 Breathe slowly with the flower','🏖️ Draw in the sand, make pictures and play the music stones','🏮 Send up a lantern with a kind thought','🎧 Listen to rain, waves or a warm fire'];
+const NEWS=['📱 Your teacher can now help the class from a phone too','🌿 Calm Island is open: breathe, draw in the sand and send up a lantern','🧱 Build your own level and send it to your teacher','📖 Story Chapters 1, 2 and 3 are waiting for you'];
 const DAILY=[60,100,150,200,300,400,800];
 function showNews(after){openModal('🎉 New update! Version '+CFG.version,'#c2410c');$('mBody').innerHTML='<div style="font-size:20px;font-weight:500;line-height:1.7">'+NEWS.map(n=>'⭐ '+n).join('<br>')+'</div><button class="big green" id="ok">Get my update gift: 🪙 300</button>';$('ok').onclick=()=>{S.seen=CFG.version;addCoins(300);SND.win();burst(me.position.x,me.position.y+3,me.position.z,PARTY,60,10);closeModal();if(after)after();};$('mClose').onclick=()=>$('ok')&&$('ok').click();}
 function dailyGift(){if(S.day.d===today())return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=S.day.d===ys?S.day.n%7+1:1;
@@ -2411,13 +2417,13 @@ function hqHost(){if(hqPeer)try{hqPeer.destroy();}catch(e){}let p;try{p=hqPeer=n
  p.on('open',()=>hqBusy=false);p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect();}catch(e){}});
  p.on('error',e=>{if(p!==hqPeer)return;if(e.type==='unavailable-id')hqBusy=true;if(e.type==='unavailable-id'||p.destroyed)setTimeout(hqHost,8000);});
  p.on('connection',c=>{if(Object.keys(SOLO).length>=60){c.close();return;}const bye=()=>{if(SOLO[c.peer]&&SOLO[c.peer].c===c)delete SOLO[c.peer];};
-  c.on('data',d=>{if(d&&SOLO[c.peer]&&hostLevel(d,SOLO[c.peer].name))return;if(!d||d.t!=='solo')return;if(!SOLO[c.peer])setTimeout(()=>sendLv(c),400);SOLO[c.peer]={c,inv:SOLO[c.peer]?SOLO[c.peer].inv:0,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);});}
+  c.on('data',d=>{if(hostRemote(c,d))return;if(d&&SOLO[c.peer]&&hostLevel(d,SOLO[c.peer].name))return;if(!d||d.t!=='solo')return;if(!SOLO[c.peer])setTimeout(()=>sendLv(c),400);SOLO[c.peer]={c,inv:SOLO[c.peer]?SOLO[c.peer].inv:0,name:clean(d.n,14)||'Player',grade:clamp(num(d.g)|0,1,7),zone:ZN[d.zn]?d.zn:'hub',t:Date.now()};hqSend(SOLO[c.peer],c.peer);});c.on('close',bye);c.on('error',bye);});}
 function hqSend(q,id){try{if(q.c.open)q.c.send({t:'ctl',pa:soloPause||held.has(holdKey(q.name,id)),sh:shutNow(),bk:tBrk,iv:Date.now()<(q.inv||0)&&S.code?S.code:0,vn:q.inv||0});}catch(e){}}
 function hqTick(){for(const i in SOLO){if(Date.now()-SOLO[i].t>12000){try{SOLO[i].c.close();}catch(e){}delete SOLO[i];}else hqSend(SOLO[i],i);}}
 const holdBtn=(name,id)=>{const k=holdKey(name,id),on=held.has(k);return `<button class="hold ${on?'green':'plain'}" data-h="${esc(k)}" aria-label="${on?'Resume':'Pause'} ${esc(name)}">${on?'▶':'⏸'}</button>`;};
 function setHtml(e,h){if(e.lastH!==h){e.lastH=h;e.innerHTML=h;}} // redraw only when something changed, so buttons are easy to tap
 function drawSolo(){const L=Object.keys(SOLO),sh=shutNow();$('tsoloN').textContent='Playing alone ('+L.length+')';$('tspause').textContent=soloPause?'▶ Resume all':'⏸ Pause all';$('tspause').className=soloPause?'green':'red';$('tshut').textContent=sh?'🔓 Open the game':'🔒 Close the game';$('tshut').className=sh?'green':'red';
- setHtml($('tsolo'),(sh?'<div class="shut">🔒 Closed until you open it, or until midnight.</div>':'')+(hqBusy?'<small>Another teacher page is open. Use that page, or close it and wait a few seconds.</small>':L.length?'<table>'+L.map(i=>{const q=SOLO[i];return `<tr><td>${esc(q.name)} (G${q.grade})</td><td>${ZN[q.zone]}</td><td><button class="hold ${Date.now()<(q.inv||0)?'green':'blue'}" data-v="${esc(i)}" aria-label="Invite ${esc(q.name)}">📣</button> ${holdBtn(q.name,i)}</td></tr>`;}).join('')+'</table>':'<small>Nobody is playing alone now.</small>'));}
+ setHtml($('tsolo'),(sh?'<div class="shut">🔒 Closed until you open it, or until midnight.</div>':'')+(hqBusy?'<small>Another teacher page is open. Refresh this page, type your PIN and tap Control this class.</small>':L.length?'<table>'+L.map(i=>{const q=SOLO[i];return `<tr><td>${esc(q.name)} (G${q.grade})</td><td>${ZN[q.zone]}</td><td><button class="hold ${Date.now()<(q.inv||0)?'green':'blue'}" data-v="${esc(i)}" aria-label="Invite ${esc(q.name)}">📣</button> ${holdBtn(q.name,i)}</td></tr>`;}).join('')+'</table>':'<small>Nobody is playing alone now.</small>'));}
 // ----- invite a student who plays alone, or remove someone from the class room -----
 let tBrk=30;if(TEACH){const v=store('abw_tbrk');tBrk=v===1?0:[20,30,45,60].includes(v)?v:30;}$('tbrk').value=tBrk;$('tbrk').onchange=e=>{tBrk=+e.target.value;store('abw_tbrk',tBrk||1);hqTick();toast(tBrk?'Break reminder after '+tBrk+' minutes.':'Break reminder is off.');};
 const gone=new Set();let xArm='',xT=0; // removed names
@@ -3046,10 +3052,86 @@ const lvMsg=()=>({t:'lvs',L:okL,no:noL}),sendLv=c=>{try{if(c&&c.open)c.send(lvMs
 function shareLv(){saveL('abw_lvw',wait);saveL('abw_lva',okL);try{localStorage.setItem('abw_lvn',JSON.stringify(noL));}catch(e){}Object.values(conns).forEach(sendLv);Object.values(SOLO).forEach(q=>sendLv(q.c));drawLv();}
 function hostLevel(d,name){if(d.t==='lvl'){const l=fixLevel(d.l);if(!l)return true;l.by=name;l.p=0;const k=wait.findIndex(x=>x.i===l.i);if(k>=0)wait[k]=l;else{if(wait.filter(x=>x.by===name).length>=LMAX||wait.length>=40)return true;wait.push(l);}noL=noL.filter(x=>x!==l.i);saveL('abw_lvw',wait);drawLv();toast('🛠️ '+name+' sent you a level to check.',3500);SND.pop();return true;}
  if(d.t==='lvp'){const l=okL.find(x=>x.i===String(d.i));if(l&&l.by!==name){l.p++;saveL('abw_lva',okL);clearTimeout(hostLevel.t);hostLevel.t=setTimeout(shareLv,3000);}return true;}return false;}
-function drawLv(){const E=$('tstl');if(!E||!TEACH)return;$('tstlN').textContent='Student levels'+(wait.length?' ('+wait.length+' to check)':'');E.innerHTML='';const row=(l,ok)=>{const d=document.createElement('div');d.className='lvc t';d.innerHTML=`<canvas></canvas><div class="li"><b>${lName(l)}</b><small>by ${esc(l.by)}${ok?' · played '+l.p:''}</small>${l.q.length?'<small class="qq">Own questions:<br>'+l.q.map(q=>'❓ '+esc(q.q)+'<br>✔ '+esc(q.o[0])+' · ✘ '+esc(q.o[1])+' · ✘ '+esc(q.o[2])).join('<br>')+'</small>':'<small>No own questions</small>'}<div class="row">${ok?'<button class="plain" data-k="x">Take down</button>':'<button class="green" data-k="y">✔ Approve</button><button class="red" data-k="n">Not yet</button>'}</div></div>`;drawMap(d.firstChild,l,16);E.appendChild(d);
+function drawLv(){const E=$('tstl');if(!E||!TEACH)return;$('tstlN').textContent='Student levels'+(wait.length?' ('+wait.length+' to check)':'');E.innerHTML='';const row=(l,ok)=>{const d=document.createElement('div');d.className='lvc t';d.dataset.l=l.i;d.dataset.ok=ok?1:0;d.innerHTML=`<canvas></canvas><div class="li"><b>${lName(l)}</b><small>by ${esc(l.by)}${ok?' · played '+l.p:''}</small>${l.q.length?'<small class="qq">Own questions:<br>'+l.q.map(q=>'❓ '+esc(q.q)+'<br>✔ '+esc(q.o[0])+' · ✘ '+esc(q.o[1])+' · ✘ '+esc(q.o[2])).join('<br>')+'</small>':'<small>No own questions</small>'}<div class="row">${ok?'<button class="plain" data-k="x">Take down</button>':'<button class="green" data-k="y">✔ Approve</button><button class="red" data-k="n">Not yet</button>'}</div></div>`;drawMap(d.firstChild,l,16);E.appendChild(d);
    d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='y'){wait=wait.filter(x=>x!==l);const o=okL.find(x=>x.i===l.i);if(o)l.p=o.p;okL=[l].concat(okL.filter(x=>x.i!==l.i)).slice(0,40);toast('Approved. Everyone can play it now.');}if(k==='n'){wait=wait.filter(x=>x!==l);noL.push(l.i);noL=noL.slice(-60);toast(l.by+' will be asked to change it.');}if(k==='x')okL=okL.filter(x=>x!==l);shareLv();});};
  if(!wait.length&&!okL.length)E.innerHTML='<small>When a student sends a level, it comes here. Nobody else can see it until you approve it.</small>';wait.forEach(l=>row(l,false));if(okL.length){const h=document.createElement('small');h.innerHTML='<b>Approved levels</b>';E.appendChild(h);okL.forEach(l=>row(l,true));}}
 drawLv();
+
+/* ---------- 15X. TWO DEVICES, ONE CLASS (v18): the phone can control the class that runs on the laptop ----------
+   The LAPTOP (host) runs the class room. The PHONE (remote) shows a copy of the teacher panel. A tap on the phone is sent to the laptop, and the laptop does it.
+   Safety: 1) the phone needs the teacher PIN, 2) the first time it also needs a link code that is shown on the laptop for 5 minutes,
+   3) after that both devices keep a secret key and check each other every time (the key itself is never sent again),
+   4) the laptop only accepts buttons and choices of the teacher panel, and the phone removes everything except simple text and buttons. */
+const RMAXTRY=5,REM={}; // REM = linked phones that are connected now (laptop side)
+const rget=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return (Array.isArray(a)?a:[]).filter(x=>x&&/^[a-f0-9]{16}$/.test(x.id)&&/^[a-f0-9]{64}$/.test(x.key)).slice(-6);}catch(e){return [];}},rput=(k,a)=>{try{localStorage.setItem(k,JSON.stringify(a.slice(-6)));}catch(e){}};
+const rhex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>v.toString(16).padStart(2,'0')).join('');
+async function sign(key,msg){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return [...new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(msg)))].map(v=>v.toString(16).padStart(2,'0')).join('');}
+let remoteOn=false; // true on the phone while it works as a remote control
+// ----- LAPTOP SIDE -----
+let lk=null; // the link code now: {c: code, t: end time, n: wrong tries}
+function drawLink(){const E=$('trem');if(!E||!TEACH||remoteOn)return;const n=Object.values(REM).filter(r=>r.ok).length,on=lk&&lk.t>Date.now();if(lk&&!on)lk=null;$('tremN').textContent='📱 Use my phone too'+(n?' ('+n+' connected)':'');
+ setHtml(E,on?`<small>On your phone, open the teacher link, type your PIN, tap <b>Control this class</b>, then type this code:</small><div class="code">${lk.c}</div><small>It works for ${Math.max(1,Math.ceil((lk.t-Date.now())/60000))} more minute(s). Keep it away from students.</small>`:`<small>${rget('abw_pair').length?'Phones that you linked before connect again without a code.':'Control this same class from your phone or another laptop.'}</small>`);$('tlink').textContent=on?'Stop the code':'Show a link code';$('tunlink').classList.toggle('hide',!rget('abw_pair').length);}
+$('tlink').onclick=()=>{if(remoteOn)return;lk=lk?null:{c:String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000),t:Date.now()+300000,n:0};drawLink();};
+$('tunlink').onclick=()=>{if(remoteOn)return;rput('abw_pair',[]);Object.values(REM).forEach(r=>{try{r.c.close();}catch(e){}});lk=null;drawLink();toast('All linked phones were removed.');};
+// returns true when the message was for the remote control
+function hostRemote(c,d){if(!d||typeof d.t!=='string'||d.t[0]!=='r')return false;const r=REM[c.peer],say=m=>{try{c.send(m);}catch(e){}};
+ if(d.t==='rhi'){if(Object.keys(REM).length>=12&&!r)return true;const q=REM[c.peer]={c,ok:false,nh:rhex(16),np:String(d.n).slice(0,64),id:'',last:'',t:Date.now()};const p=rget('abw_pair').find(x=>x.id===String(d.id));
+  if(p){q.id=p.id;sign(p.key,'host'+q.np).then(m=>say({t:'rch',n:q.nh,m}));}else say({t:'rnew'});c.on('close',()=>{if(REM[c.peer]===q){delete REM[c.peer];drawLink();}});return true;}
+ if(!r)return true;r.t=Date.now();
+ if(d.t==='rau'){const p=rget('abw_pair').find(x=>x.id===r.id);if(!p){say({t:'rnew'});return true;}sign(p.key,'phone'+r.nh).then(m=>{if(m===d.m)linkOk(r,say);else say({t:'rnew'});});return true;}
+ if(d.t==='rcode'){if(!lk||lk.t<Date.now()){say({t:'rbad',m:'There is no link code now. Tap "Show a link code" on the laptop.'});return true;}if(String(d.c)!==lk.c){if(++lk.n>=RMAXTRY){lk=null;drawLink();}say({t:'rbad',m:lk?'That code is not right. Look at the laptop again.':'Too many tries. Make a new code on the laptop.'});return true;}
+  const p={id:rhex(8),key:rhex(32)};rput('abw_pair',rget('abw_pair').concat(p));lk=null;r.id=p.id;say({t:'rkey',id:p.id,key:p.key});linkOk(r,say);return true;}
+ if(r.ok&&d.t==='rdo')doRemote(d);return true;}
+function linkOk(r,say){r.ok=true;r.last='';say({t:'rok'});drawLink();toast('📱 Your phone is connected.',3000);remoteTick();}
+const RNO=['tcsv','tlink','tunlink'],rEl=id=>{const e=typeof id==='string'&&/^[a-z0-9]{2,12}$/.test(id)&&$(id);return e&&$('tpanel').contains(e)&&!RNO.includes(id)?e:null;};
+const lvSig=l=>JSON.stringify([l.g,l.q,l.n]);
+function doRemote(d){if(d.k==='click'){const e=rEl(d.id);if(e&&e.tagName==='BUTTON')e.click();}
+ else if(d.k==='set'){const e=rEl(d.id);if(!e||!/^(SELECT|INPUT|TEXTAREA)$/.test(e.tagName))return;if(e.type==='checkbox')e.checked=!!d.v;else{const v=String(d.v).slice(0,6000);if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v))return;e.value=v;}e.dispatchEvent(new Event('change',{bubbles:true}));}
+ else if(d.k==='row'&&['tlist','tsolo'].includes(d.c)&&['h','x','v','b'].includes(d.a)){const b=[...$(d.c).querySelectorAll('[data-'+d.a+']')].find(x=>x.dataset[d.a]===String(d.v));if(b)b.dispatchEvent(new Event('pointerdown',{bubbles:true,cancelable:true}));}
+ else if(d.k==='lv'&&['y','n','x'].includes(d.a)){const l=(d.a==='x'?okL:wait).find(x=>x.i===String(d.i));if(!l||lvSig(l)!==String(d.s)){toast('That level changed. Please look at it again.');return;} // never approve something that was not seen on the phone
+  const b=$('tstl').querySelector(`[data-l="${l.i}"][data-ok="${d.a==='x'?1:0}"] [data-k="${d.a}"]`);if(b)b.click();}
+ drawTeacher();setTimeout(remoteTick,60);}
+function panelState(){const v={},b={};$('tpanel').querySelectorAll('select[id],input[id]').forEach(e=>v[e.id]=e.type==='checkbox'?e.checked:e.value);$('tpanel').querySelectorAll('button[id]').forEach(e=>{if(!RNO.includes(e.id))b[e.id]=[e.textContent,e.className];});const T=$('toast');
+ return {t:'rst',v,b,code:$('tcode').textContent,list:$('tlist').innerHTML,solo:$('tsolo').innerHTML,sn:$('tsoloN').textContent,qi:$('tqinfo').textContent,w:wait,k:okL,m:T.classList.contains('hide')?'':T.textContent};}
+function remoteTick(){if(S.mode!=='teacher')return;const L=Object.values(REM);L.forEach(r=>{if(!r.ok&&Date.now()-r.t>120000){try{r.c.close();}catch(e){}delete REM[r.c.peer];}});const A=L.filter(r=>r.ok&&r.c.open);if(!A.length)return;const s=panelState(),j=JSON.stringify(s),now=Date.now();A.forEach(r=>{try{if(r.last!==j){r.last=j;r.at=now;r.c.send(s);}else if(now-r.at>2500){r.at=now;r.c.send({t:'rpi'});}}catch(e){}});}
+if(TEACH)steady(()=>{if(remoteOn)return;remoteTick();if(S.mode==='teacher'&&++remoteTick.n%8===0)drawLink();},500);remoteTick.n=0;drawLink();
+// ----- PHONE SIDE -----
+let rp=null,rc=null,rSeen=0,rNonce='',rToast='',rStop=false,rState='';
+const rMsg=t=>$('menuMsg').textContent=t;
+// after the right PIN: is a class already open on another device?
+function askRemote(start){if(typeof Peer==='undefined'||!window.crypto||!crypto.subtle){start();return;}rMsg('Checking your other devices…');let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);rClose();rMsg('');start();},tm=setTimeout(go,7000);
+ rOpen(()=>{if(done)return;done=true;clearTimeout(tm);rMsg('');rChoose(start);},go);}
+function rClose(){const p=rp;rp=rc=null;if(p)try{p.destroy();}catch(e){}}
+function rOpen(ready,fail){rClose();const p=rp=new Peer(undefined,PEER_OPTS);p.on('error',()=>{if(p===rp&&fail)fail();});p.on('open',()=>{if(p!==rp)return;const c=p.connect(HQ);if(!c)return;c.on('open',()=>{if(p!==rp)return;rc=c;rSeen=Date.now();rNonce=rhex(16);const m=rget('abw_rkey').slice(-1)[0];c.send({t:'rhi',id:m?m.id:'',n:rNonce});});
+  c.on('data',d=>{if(p!==rp||!d)return;rSeen=Date.now();rGot(c,d,ready);});c.on('close',()=>{if(rc===c)rc=null;});});}
+let rAsk='';function rGot(c,d,ready){const m=rget('abw_rkey').slice(-1)[0];
+ if(d.t==='rnew'){rAsk='code';if(remoteOn){rStop=true;rLost('This phone is not linked any more.');return;}if(ready)ready();}
+ else if(d.t==='rch'&&m){sign(m.key,'host'+rNonce).then(h=>{if(h!==d.m){rAsk='code';if(ready&&!remoteOn)ready();return;}sign(m.key,'phone'+String(d.n)).then(x=>{try{c.send({t:'rau',m:x});}catch(e){}});rAsk='key';});} // the laptop proved that it is really yours
+ else if(d.t==='rkey'&&/^[a-f0-9]{16}$/.test(d.id)&&/^[a-f0-9]{64}$/.test(d.key)){rput('abw_rkey',[{id:d.id,key:d.key}]);}
+ else if(d.t==='rok'){rAsk='ok';if(remoteOn)rBack();else if(ready&&$('rcard').classList.contains('hide'))ready();else if(!$('rcard').classList.contains('hide')&&$('rCodeBox'))rEnter();}
+ else if(d.t==='rbad'){const e=$('rErr');if(e)e.textContent=String(d.m).slice(0,120);}
+ else if(d.t==='rst'){rState=d;if(remoteOn)rShow(d);}}
+function rChoose(start){const E=$('rcard'),code=rAsk!=='ok';$('teachOnly').classList.add('hide');E.classList.remove('hide');E.innerHTML='<div class="q" style="margin-top:0">Your class is open on another device</div><button class="big green" id="rGo">📱 Control this class</button><button class="big plain" id="rNew">Start a new class here</button>';
+ $('rNew').onclick=()=>{rClose();E.classList.add('hide');start();};$('rGo').onclick=()=>{if(rAsk==='ok'){rEnter();return;}E.innerHTML='<div class="q" style="margin-top:0">Type the link code</div><p>On the other device, open <b>📱 Use my phone too</b> and tap <b>Show a link code</b>.</p><input id="rCodeBox" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Link code" style="text-align:center;font-size:34px;letter-spacing:8px"><div class="msg" id="rErr"></div><button class="big green" id="rSend">Link</button><button class="big plain" id="rNo">Back</button>';
+  $('rSend').onclick=()=>{const v=$('rCodeBox').value.replace(/\D/g,'');if(v.length!==6){$('rErr').textContent='The code has 6 numbers.';return;}if(!rc||!rc.open){$('rErr').textContent='Lost the connection. Refresh and try again.';return;}$('rErr').textContent='Linking…';rc.send({t:'rcode',c:v});};$('rCodeBox').onkeydown=e=>{if(e.key==='Enter')$('rSend').click();};$('rNo').onclick=()=>rChoose(start);$('rCodeBox').focus();};}
+function rEnter(){remoteOn=true;rStop=false;S.mode='remote';keepAwake();document.body.classList.add('rem');$('rcard').classList.add('hide');['menu','logo'].forEach(k=>$(k).classList.add('hide'));$('tpanel').classList.remove('hide');$('trem').parentElement.classList.add('hide');$('tcsv').classList.add('hide');$('twatch').previousElementSibling.classList.add('hide');$('twatch').classList.add('hide');$('tbossk').innerHTML=BOSSES.map((b,k)=>`<option value="${k}">${b.e} ${b.n} ${'⭐'.repeat(k+1)}</option>`).join('');rBack();if(rState)rShow(rState);toast('📱 This phone controls the class now.',3000);}
+function rBack(){$('rlink').className='on';$('rlink').innerHTML='🟢 Connected to your class';}
+function rLost(t){$('rlink').className='off';$('rlink').innerHTML='🟠 '+(t||'Looking for your class… Is the page still open on the other device?')+' <button class="plain" id="rRe">Start page</button>';$('rRe').onclick=()=>location.reload();}
+// keep only simple tags and our own button data, so nothing strange can run on the phone
+function safeHtml(h){const D=new DOMParser().parseFromString('<div>'+String(h).slice(0,60000)+'</div>','text/html'),ok=['TABLE','TBODY','TR','TD','TH','B','SMALL','BR','DIV','BUTTON'],walk=e=>[...e.children].forEach(c=>{if(!ok.includes(c.tagName)){c.remove();return;}[...c.attributes].forEach(a=>{if(!/^(class|data-[hxvb]|aria-label)$/.test(a.name))c.removeAttribute(a.name);});walk(c);});walk(D.body.firstChild);return D.body.firstChild.innerHTML;}
+let rLv='';function rShow(s){const busyEl=document.activeElement;$('tcode').textContent=String(s.code).slice(0,8);for(const id in s.v||{}){const e=rEl(id);if(!e||e===busyEl||id==='tq')continue;if(e.type==='checkbox')e.checked=!!s.v[id];else if(e.value!==s.v[id])e.value=String(s.v[id]).slice(0,60);}
+ for(const id in s.b||{}){const e=rEl(id);if(e&&e.tagName==='BUTTON'){const t=String(s.b[id][0]).slice(0,80);if(e.textContent!==t)e.textContent=t;const c=String(s.b[id][1]).replace(/[^a-z ]/g,'');if(e.className!==c)e.className=c;}}
+ setHtml($('tlist'),safeHtml(s.list));setHtml($('tsolo'),safeHtml(s.solo));$('tsoloN').textContent=String(s.sn).slice(0,40);$('tqinfo').textContent=String(s.qi).slice(0,80);
+ const j=JSON.stringify([s.w,s.k]);if(j!==rLv){rLv=j;wait=(Array.isArray(s.w)?s.w:[]).slice(0,40).map(fixLevel).filter(Boolean);okL=(Array.isArray(s.k)?s.k:[]).slice(0,40).map(fixLevel).filter(Boolean);drawLv();}
+ const m=String(s.m||'').slice(0,120);if(m!==rToast){rToast=m;if(m)toast(m,2600);}}
+const rDo=m=>{if(rc&&rc.open)try{rc.send(Object.assign({t:'rdo'},m));if(navigator.vibrate)navigator.vibrate(15);}catch(e){}else toast('Not connected. Please wait a moment.');};
+['click','pointerdown','change'].forEach(ty=>$('tpanel').addEventListener(ty,e=>{if(!remoteOn)return;const T=e.target,b=T.closest('button'),f=T.closest('select,input,textarea');if(!b&&!f)return;e.stopImmediatePropagation();
+ if(ty==='change'&&f&&f.id){if(f.id!=='tq'){rDo({k:'set',id:f.id,v:f.type==='checkbox'?f.checked:f.value});f.blur();}return;}if(!b||ty!=='click')return;const box=b.closest('#tlist,#tsolo');
+ if(box){const a=['x','b','v','h'].find(k=>b.dataset[k]!==undefined);if(a)rDo({k:'row',c:box.id,a,v:b.dataset[a]});return;}
+ const L=b.closest('[data-l]');if(L){const l=(L.dataset.ok==='1'?okL:wait).find(x=>x.i===L.dataset.l);if(l){rDo({k:'lv',a:b.dataset.k,i:l.i,s:lvSig(l)});b.disabled=true;setTimeout(()=>b.disabled=false,1500);}return;}
+ if(b.id==='tqadd'){rDo({k:'set',id:'tq',v:$('tq').value});rDo({k:'click',id:'tqadd'});$('tq').value='';return;}if(b.id)rDo({k:'click',id:b.id});},true));
+// the phone may sleep or change network: connect again by itself
+if(TEACH){let tryT=0;steady(()=>{if(!remoteOn||rStop)return;const now=Date.now();if(rc&&rc.open&&now-rSeen<9000)return;if(now-rSeen>4000)rLost();if(now>tryT){tryT=now+7000;rOpen(null,null);}},1500);}
 
 /* ---------- 15N. PET POWERS AND ITEM FUNCTIONS (v13): every pet has its own power button, and items do something ---------- */
 // ----- TIMED EFFECTS (buffs): a bonus that lasts for some seconds. pow() in legend.js adds them to the other bonuses. -----
@@ -3306,7 +3388,7 @@ function step(dt){clock+=dt;stepLock();const t=clock;swayU.value=t;
 function frame(n){const dt=Math.min(.05,(n-last)/1000||.016);
  // if the laptop is slow, lower the picture quality by itself
  if(!document.hidden&&n-last<1000){fpsT+=n-last;fpsN++;if(fpsN>=90){const f=1000*fpsN/fpsT;if(f<32&&quality>0)setQ(quality-1);fpsT=fpsN=0;}}else fpsT=fpsN=0;
- last=n;step(dt);renderer.render(scene,cam);requestAnimationFrame(frame);}
+ last=n;if(!remoteOn){step(dt);renderer.render(scene,cam);}requestAnimationFrame(frame);}
 addEventListener('keydown',e=>{const T=e.target.tagName;if(T==='INPUT'||T==='TEXTAREA'||T==='SELECT')return;const k=e.key.toLowerCase();if(k==='escape'&&modalOpen&&$('mClose')){closeModal();return;}if(modalOpen||S.mode==='menu'||S.mode==='teacher')return;
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;keys[k]=true;audio();if(run){if(k==='arrowleft'||k==='a')runKey('l');if(k==='arrowright'||k==='d')runKey('r');if(k===' '||k==='arrowup'||k==='w')runKey('j');return;}if(k===' ')jump();if(k==='e'||k==='enter')useAct();if(raid&&raid.sig){if(k>='1'&&k<='3')sigAnswer(+k-1);if(k==='4')usePotion('time');if(k==='5')usePotion('hint');return;}if(raid&&raid.on&&k>='1'&&k<='5'){usePotion(POTS[+k-1][0]);return;}if(home&&home.edit&&['e','r','f','z','x'].includes(k)){decoKey({z:'p',x:'n'}[k]||k);return;}if(k>='1'&&k<='5')emote(+k-1);if(k==='m')openMap();if(k==='r')toggleRide();if(k==='q')throwNow();if(k==='g')danceNow();if(k==='f')hsKey();if(k==='z'||k==='x'||k==='c')petPower('zxc'.indexOf(k));});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
@@ -3345,7 +3427,7 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
   if(!window.crypto||!crypto.subtle){say('Please open the normal https website link.');return;}
   const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('abw-teacher-'+$('iPin').value.trim())))].map(v=>v.toString(16).padStart(2,'0')).join('');
   if(h!==CFG.pinHash){$('iPin').value='';if(++bad>=5){bad=0;waitTo=Date.now()+30000;}say('Wrong PIN. Try again.');return;}
-  if(S.mode!=='menu')return;$('iPin').value='';say('');read();startTeacher();};
+  if(S.mode!=='menu')return;$('iPin').value='';say('');read();if(askRemote.b)return;askRemote.b=true;askRemote(()=>{askRemote.b=false;startTeacher();});};
  const ok=f=>()=>{if(hs&&hs.on){toast('Finish hide and seek first!');return;}if(!modalOpen&&!S.paused&&!cine&&!run)f();else if(run)toast('Finish your run first!');};$('bMap').onclick=ok(openMap);$('bPets').onclick=ok(openPets);$('bSet').onclick=ok(openSettings);$('act').onclick=useAct;$('bRide').onclick=toggleRide;addEventListener('pagehide',saveNow);}
 load();setQ(2);menuInit();
 steady(hqCall,2000);steady(()=>{if(S.mode==='solo'&&restLeft())soloGate();},1000);checkLink();

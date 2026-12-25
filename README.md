@@ -13,6 +13,7 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 3. Keep your tab open. Closing it closes the room.
 
 4. **Student levels:** when a student sends a level, check the map and the questions, then tap **Approve** or **Not yet**. Nobody else sees it before that. Approved levels are kept in the browser you use, so always open the teacher link on the same computer.
+5. **Laptop and phone together:** on the laptop open **📱 Use my phone too** and tap **Show a link code**. On the phone open the teacher link, type the PIN, tap **Control this class** and type the code. Next time no code is needed. The laptop page must stay open, because the class runs there.
 
 ## Handover notes
 - `index.html` is the whole game. This is the file students play.

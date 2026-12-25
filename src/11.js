@@ -159,7 +159,7 @@ function step(dt){clock+=dt;stepLock();const t=clock;swayU.value=t;
 function frame(n){const dt=Math.min(.05,(n-last)/1000||.016);
  // if the laptop is slow, lower the picture quality by itself
  if(!document.hidden&&n-last<1000){fpsT+=n-last;fpsN++;if(fpsN>=90){const f=1000*fpsN/fpsT;if(f<32&&quality>0)setQ(quality-1);fpsT=fpsN=0;}}else fpsT=fpsN=0;
- last=n;step(dt);renderer.render(scene,cam);requestAnimationFrame(frame);}
+ last=n;if(!remoteOn){step(dt);renderer.render(scene,cam);}requestAnimationFrame(frame);}
 addEventListener('keydown',e=>{const T=e.target.tagName;if(T==='INPUT'||T==='TEXTAREA'||T==='SELECT')return;const k=e.key.toLowerCase();if(k==='escape'&&modalOpen&&$('mClose')){closeModal();return;}if(modalOpen||S.mode==='menu'||S.mode==='teacher')return;
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;keys[k]=true;audio();if(run){if(k==='arrowleft'||k==='a')runKey('l');if(k==='arrowright'||k==='d')runKey('r');if(k===' '||k==='arrowup'||k==='w')runKey('j');return;}if(k===' ')jump();if(k==='e'||k==='enter')useAct();if(raid&&raid.sig){if(k>='1'&&k<='3')sigAnswer(+k-1);if(k==='4')usePotion('time');if(k==='5')usePotion('hint');return;}if(raid&&raid.on&&k>='1'&&k<='5'){usePotion(POTS[+k-1][0]);return;}if(home&&home.edit&&['e','r','f','z','x'].includes(k)){decoKey({z:'p',x:'n'}[k]||k);return;}if(k>='1'&&k<='5')emote(+k-1);if(k==='m')openMap();if(k==='r')toggleRide();if(k==='q')throwNow();if(k==='g')danceNow();if(k==='f')hsKey();if(k==='z'||k==='x'||k==='c')petPower('zxc'.indexOf(k));});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
@@ -198,7 +198,7 @@ function menuInit(){me=null;remake();me.position.set(0,0,14);$('iName').value=S.
   if(!window.crypto||!crypto.subtle){say('Please open the normal https website link.');return;}
   const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('abw-teacher-'+$('iPin').value.trim())))].map(v=>v.toString(16).padStart(2,'0')).join('');
   if(h!==CFG.pinHash){$('iPin').value='';if(++bad>=5){bad=0;waitTo=Date.now()+30000;}say('Wrong PIN. Try again.');return;}
-  if(S.mode!=='menu')return;$('iPin').value='';say('');read();startTeacher();};
+  if(S.mode!=='menu')return;$('iPin').value='';say('');read();if(askRemote.b)return;askRemote.b=true;askRemote(()=>{askRemote.b=false;startTeacher();});};
  const ok=f=>()=>{if(hs&&hs.on){toast('Finish hide and seek first!');return;}if(!modalOpen&&!S.paused&&!cine&&!run)f();else if(run)toast('Finish your run first!');};$('bMap').onclick=ok(openMap);$('bPets').onclick=ok(openPets);$('bSet').onclick=ok(openSettings);$('act').onclick=useAct;$('bRide').onclick=toggleRide;addEventListener('pagehide',saveNow);}
 load();setQ(2);menuInit();
 steady(hqCall,2000);steady(()=>{if(S.mode==='solo'&&restLeft())soloGate();},1000);checkLink();
