@@ -63,7 +63,7 @@ function winDun(){const miss=RELICS.filter(r=>!S.relics.includes(r[0])),r=miss.l
 
 /* ---------- 15C. RIDES, HIDDEN CHESTS, SURPRISE EVENTS ---------- */
 const RIDES=[['none','Walk',0,1],['scooter','Scooter',120,1.35],['hover','Hoverboard',300,1.55],['cloud','Magic Cloud',600,1.65],['dragon','Baby Dragon',1200,1.8],['car','Race Car',3500,2],['ufo','UFO',9000,2.2],['phoenixr','Fire Phoenix',30000,2.5]];
-function makeRide(id){const g=new THREE.Group();g.userData={w:[]};
+function makeRide(id){if(id==='kart')return makeKart(kartC);const g=new THREE.Group();g.userData={w:[]};
  if(id==='scooter'){mesh(rbox(.7,.16,1.9,.07),0xff4f6d,0,.32,0,g);mesh(cyl(.07,.07,1.5,8),0xdfe5f5,0,1.05,.85,g).rotation.x=-.12;mesh(rbox(1,.13,.13,.05),0x2b2b45,0,1.8,.77,g);[-.75,.8].forEach(z=>{const w=mesh(cyl(.24,.24,.16,16),0x2b2b45,0,.22,z,g);w.rotation.z=Math.PI/2;});}
  if(id==='hover'){mesh(rbox(1,.18,2.3,.09),0x5b34c9,0,.5,0,g);mesh(rbox(.7,.06,1.8,.03),M(0x30e0ff,{glow:.8}),0,.38,0,g,false);const h=halo(0x30e0ff,3,.6);h.position.y=.2;g.add(h);}
  if(id==='cloud')[[0,0,0,.8],[.75,-.05,.2,.6],[-.75,-.05,.1,.6],[.1,-.05,.8,.62],[-.1,-.05,-.8,.62]].forEach(q=>mesh(sph(q[3],14),M(0xffffff,{glow:.25}),q[0],.55+q[1],q[2],g).scale.y=.6);

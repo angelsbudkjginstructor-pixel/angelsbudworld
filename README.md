@@ -15,6 +15,7 @@ Math, English, Bahasa Malaysia and Sejarah / Science questions (Grades 1 to 7).
 4. **Student levels:** when a student sends a level, check the map and the questions, then tap **Approve** or **Not yet**. Nobody else sees it before that. Approved levels are kept in the browser you use, so always open the teacher link on the same computer.
 5. **Laptop and phone together:** on the laptop open **📱 Use my phone too** and tap **Show a link code**. On the phone open the teacher link, type the PIN, tap **Control this class** and type the code. Next time no code is needed. The laptop page must stay open, because the class runs there.
 6. **A student cannot join:** the message on the student's screen says why (wrong code, no game server, or a Wi-Fi that blocks the class room). On a blocking Wi-Fi the game uses our helper server by itself after about 5 seconds. If the message shows `helper ✘`, wait one minute (it may be waking up) and try again.
+7. **Explorer Station (v21):** Malaysia Island with the sticker album, Class Town and Kart Racing. **🏎️ Kart race** on the teacher panel starts a race for everyone. The panel also shows how many bricks the Class Town has. The bricks are kept in the browser of the teacher's device, so use the same device and browser when you can.
 
 ## Handover notes
 - `index.html` is the whole game. This is the file students play.
