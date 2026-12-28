@@ -32,3 +32,5 @@ Prepared by Hafifi-115 KJG, Angels Bud Academy
 - Runs on Render (free plan) as **angelsbud-helper**: https://angelsbud-helper.onrender.com . Opening that page shows if it is awake and how much data it sent.
 - Only students whose Wi-Fi blocks the class room use it. It saves nothing and only accepts our game's website (`ORIGINS` in `relay/server.js`).
 - Free limits are shared with the other Render projects in the same account.
+- The helper does **not** update by itself when the code changes: open it on Render and choose **Manual Deploy**.
+- The teacher page sends it a small sign of life every 4 minutes, so it stays awake during class.
