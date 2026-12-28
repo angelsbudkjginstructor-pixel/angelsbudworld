@@ -29,7 +29,8 @@ function wsJoin(room,ok,no){let ws,l=null;try{ws=new WebSocket(HELP+'/?join='+en
 function wsHost(room,conn){const key=[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,'0')).join('');let ws=null,stop=false,L={};
  const go=()=>{if(stop)return;L={};try{ws=new WebSocket(HELP+'/?host='+encodeURIComponent(room)+'&key='+key);}catch(e){return;}const w=ws;
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}const i=String(m.i);if(m.e==='o'){const l=L[i]=new WsLink(i,d=>{if(w.readyState===1&&w.bufferedAmount<1e6)w.send(JSON.stringify({i,d}));},()=>{delete L[i];if(w.readyState===1)w.send(JSON.stringify({i,e:'c'}));});l.open=true;conn(l);l.emit('open');}else if(m.e==='m'&&L[i])L[i].emit('data',m.d);else if(m.e==='c'&&L[i]){const l=L[i];delete L[i];l.end();}};
-  w.onclose=()=>{Object.values(L).forEach(l=>l.end());L={};if(!stop)setTimeout(go,8000);};};go();return ()=>{stop=true;try{ws.close();}catch(e){}};}
+  const beat=setInterval(()=>{if(w.readyState===1)w.send('{"i":"-","e":"p"}');},window.ABW_BEAT||240000); // a small sign of life every 4 minutes: a free server falls asleep after 15 quiet minutes
+  w.onclose=()=>{clearInterval(beat);Object.values(L).forEach(l=>l.end());L={};if(!stop)setTimeout(go,8000);};};go();return ()=>{stop=true;try{ws.close();}catch(e){}};}
 // DIAL: call a room on both paths. Direct first; the helper after some seconds. cb(link) gets the first path that works.
 const wsLast=()=>{try{return Date.now()-(+localStorage.getItem('abw_ws')||0)<6048e5;}catch(e){return false;}}; // this device needed the helper in the last 7 days: start it sooner
 function dial(p,id,cb,st){st=st||{};if(p.dialStop)p.dialStop();let won=false,over=false,cut=null,t=0,t0=Date.now();

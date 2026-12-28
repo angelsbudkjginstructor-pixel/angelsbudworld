@@ -231,7 +231,7 @@ body.kart #boss{bottom:8px;width:min(380px,60vw)}body.kart #bossC{display:none}@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =====================================================================
-   ANGELS BUD WORLD  v21.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v21.1   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -307,6 +307,8 @@ body.kart #boss{bottom:8px;width:min(380px,60vw)}body.kart #bossC{display:none}@
          (malaysia.js) with a sticker album (sticker.js: change STK there),
          Class Town (ctown.js: change TB for the bricks) and Kart Racing
          (kart.js: change KT for the tracks).
+   v21.1 Core check-up: lighter town for tablets, the helper server stays
+         awake while a teacher page is open.
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).
@@ -668,7 +670,8 @@ function wsJoin(room,ok,no){let ws,l=null;try{ws=new WebSocket(HELP+'/?join='+en
 function wsHost(room,conn){const key=[...crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,'0')).join('');let ws=null,stop=false,L={};
  const go=()=>{if(stop)return;L={};try{ws=new WebSocket(HELP+'/?host='+encodeURIComponent(room)+'&key='+key);}catch(e){return;}const w=ws;
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}const i=String(m.i);if(m.e==='o'){const l=L[i]=new WsLink(i,d=>{if(w.readyState===1&&w.bufferedAmount<1e6)w.send(JSON.stringify({i,d}));},()=>{delete L[i];if(w.readyState===1)w.send(JSON.stringify({i,e:'c'}));});l.open=true;conn(l);l.emit('open');}else if(m.e==='m'&&L[i])L[i].emit('data',m.d);else if(m.e==='c'&&L[i]){const l=L[i];delete L[i];l.end();}};
-  w.onclose=()=>{Object.values(L).forEach(l=>l.end());L={};if(!stop)setTimeout(go,8000);};};go();return ()=>{stop=true;try{ws.close();}catch(e){}};}
+  const beat=setInterval(()=>{if(w.readyState===1)w.send('{"i":"-","e":"p"}');},window.ABW_BEAT||240000); // a small sign of life every 4 minutes: a free server falls asleep after 15 quiet minutes
+  w.onclose=()=>{clearInterval(beat);Object.values(L).forEach(l=>l.end());L={};if(!stop)setTimeout(go,8000);};};go();return ()=>{stop=true;try{ws.close();}catch(e){}};}
 // DIAL: call a room on both paths. Direct first; the helper after some seconds. cb(link) gets the first path that works.
 const wsLast=()=>{try{return Date.now()-(+localStorage.getItem('abw_ws')||0)<6048e5;}catch(e){return false;}}; // this device needed the helper in the last 7 days: start it sooner
 function dial(p,id,cb,st){st=st||{};if(p.dialStop)p.dialStop();let won=false,over=false,cut=null,t=0,t0=Date.now();
@@ -1336,10 +1339,10 @@ scatter('hub',15,20,25,(x,z)=>tree(x,z,.9+Math.random()*.5,GR));scatter('garden'
 [['hub',110,10.5,26],['garden',50,12,18],['eggs',70,9,18],['calm',46,7,18]].forEach(q=>scatter(q[0],q[1],q[2],q[3],(x,z)=>{const c=pick([0xffffff,0xffd43b,0xff6b9d,0xb197fc,0x74c0fc]);for(let i=0;i<5;i++){const a=i/5*TAU;blooms.push([x+Math.cos(a)*.15,.36,z+Math.sin(a)*.15,.13,c]);}blooms.push([x,.4,z,.1,0xffc21a]);tufts.push([x,0,z,[.35,.65,.35],0x3fa84a,0]);}));
 inst(cyl(.28,.42,2.4,9),M(0x9c6644),trunks,true);// leaves close to the camera become see-through, so trees never block the view
 const leafM=M(0xffffff,{two:1});leafM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n float cd=length(vViewPosition); if(cd<13.&&fract(sin(dot(floor(gl_FragCoord.xy/2.),vec2(12.9,78.2)))*43758.5)>(cd-7.)/6.)discard;');};
-inst(sph(1,20),leafM,leaves,true);inst(G('tuft',()=>{const g=new THREE.ConeGeometry(.13,.55,3);g.translate(0,.27,0);return g;}),grassMat(),tufts);inst(sph(1,8),M(0xffffff,{a:.999}),blooms);
+inst(sph(1,13),leafM,leaves,true);inst(G('tuft',()=>{const g=new THREE.ConeGeometry(.13,.55,3);g.translate(0,.27,0);return g;}),grassMat(),tufts);inst(G("blm",()=>new THREE.SphereGeometry(1,5,3)),M(0xffffff,{a:.999}),blooms);
 // clouds below and around, plus tiny far islands and balloons
 {const cl=[];for(let i=0;i<46;i++){const a=Math.random()*TAU,r=60+Math.random()*230,x=Math.cos(a)*r,z=Math.sin(a)*r,y=-26-Math.random()*22,s=7+Math.random()*10;for(let j=0;j<4;j++)cl.push([x+(j-1.5)*s*.85,y+Math.random()*2,z+Math.random()*s*.6,[s*(.8+Math.random()*.4),s*.5,s*.8],pick([0xffffff,0xf3f8ff,0xe6f1ff])]);}
- for(let i=0;i<12;i++){const a=Math.random()*TAU,r=150+Math.random()*120,x=Math.cos(a)*r,z=Math.sin(a)*r,y=45+Math.random()*45;for(let j=0;j<4;j++)cl.push([x+(j-1.5)*8,y+Math.random()*2,z,[9,4.5,6],0xffffff]);}inst(sph(1,14),M(0xffffff,{glow:.18}),cl);}
+ for(let i=0;i<12;i++){const a=Math.random()*TAU,r=150+Math.random()*120,x=Math.cos(a)*r,z=Math.sin(a)*r,y=45+Math.random()*45;for(let j=0;j<4;j++)cl.push([x+(j-1.5)*8,y+Math.random()*2,z,[9,4.5,6],0xffffff]);}inst(sph(1,9),M(0xffffff,{glow:.18}),cl);}
 const ball=[];[[48,16,38,0xff4f6d],[-50,24,46,0xffb300],[-112,30,-60,0x1e9bff],[118,26,-30,0xa855f7]].forEach((q,i)=>{const g=new THREE.Group();mesh(sph(5,24),q[3],0,0,0,g,false).scale.y=1.1;for(let k=0;k<4;k++){const s=mesh(tor(5.02,.32),0xffffff,0,0,0,g,false);s.rotation.y=k*Math.PI/4;s.scale.y=1.1;}mesh(rbox(1.9,1.4,1.9,.3),0xc98a4b,0,-8.2,0,g,false);[-1,1].forEach(a=>[-1,1].forEach(b=>mesh(cyl(.05,.05,3.4,5),0x7a5230,a*.8,-6.2,b*.8,g,false)));g.position.set(q[0],q[1],q[2]);world.add(g);ball.push([g,q[1],i]);});
 ticks.push((dt,t)=>ball.forEach(b=>{b[0].position.y=b[1]+Math.sin(t*.5+b[2]*2)*2;b[0].rotation.y+=dt*.08;}));
 // climbable toy blocks

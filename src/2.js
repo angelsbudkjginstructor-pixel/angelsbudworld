@@ -1,5 +1,5 @@
 /* =====================================================================
-   ANGELS BUD WORLD  v21.0   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
+   ANGELS BUD WORLD  v21.1   (Prepared by Hafifi-115 KJG, Angels Bud Academy)
    ---------------------------------------------------------------------
    CHANGE LOG
    v1.0  First version: small 3D hub, quiz gates, 3 mini-games, teacher room.
@@ -75,6 +75,8 @@
          (malaysia.js) with a sticker album (sticker.js: change STK there),
          Class Town (ctown.js: change TB for the bricks) and Kart Racing
          (kart.js: change KT for the tracks).
+   v21.1 Core check-up: lighter town for tablets, the helper server stays
+         awake while a teacher page is open.
    HANDOVER NOTES
    - New teacher PIN: make the SHA-256 of 'abw-teacher-' + PIN, put it in
      CFG.pinHash. Never write the real PIN in these files (they are public).

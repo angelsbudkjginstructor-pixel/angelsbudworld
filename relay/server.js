@@ -1,4 +1,4 @@
-/* ANGELS BUD WORLD - HELPER SERVER (v1.0)
+/* ANGELS BUD WORLD - HELPER SERVER (v1.0.1)
    Prepared by Hafifi-115 KJG, Angels Bud Academy
 
    WHY:  some Wi-Fi does not let a student's device talk directly to the teacher's device.
@@ -7,7 +7,8 @@
          The students still cannot chat: it only carries the same game messages as before.
    HOW:  teacher  -> wss://server/?host=ROOM&key=SECRET     (one teacher page for each room)
          student  -> wss://server/?join=ROOM
-   CHANGE LOG: 1.0 first version (25 Dec 2026) */
+   CHANGE LOG: 1.0 first version (25 Dec 2026)
+               1.0.1 newer, safer version of the ws library (28 Dec 2026) */
 
 /* ---------- 1. SETTINGS ---------- */
 const PORT = process.env.PORT || 10000;
