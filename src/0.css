@@ -185,3 +185,4 @@ body.kart #boss{bottom:8px;width:min(380px,60vw)}body.kart #bossC{display:none}@
 .slip{margin-top:10px}@media (max-width:640px){.menu{grid-template-columns:repeat(2,1fr)!important}.npcl img{width:70px;height:70px}}@media (max-height:500px){.npcl img{width:60px;height:60px}}
 @media (min-aspect-ratio:1/1){body.croom #mhud{top:auto;bottom:12px;max-width:min(620px,calc(100vw - 380px))}body.croom #act{bottom:116px}body.croom #toast{bottom:190px}}
 #ban:not(.hide)~#mhud{top:auto;bottom:12px;max-width:min(620px,calc(100vw - 380px))}@media (max-aspect-ratio:1/1){#ban:not(.hide)~#mhud{bottom:172px;max-width:94vw}}
+.tbar.ex{height:14px;margin-bottom:8px}.learn>div{background:var(--soft);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:500;color:#0f7a4c}.learn b{display:block;color:var(--ink);font-weight:600}
