@@ -33,7 +33,7 @@ const pc=v=>Math.round(v*100)+'%';
 const PTXT={jump:v=>'Jump '+pc(v)+' higher',speed:v=>'Walk '+pc(v)+' faster',power:v=>pc(v)+' more boss power',heart:v=>'+'+v+' heart'+(v>1?'s':'')+' in boss fights',magnet:()=>'Pulls gold coins to you',green:v=>'Plants grow '+pc(v)+' faster',luck:v=>pc(v)+' better chance of rare pets',xp:v=>'Level up '+pc(v)+' faster',time:v=>'+'+v+' seconds for final powers',bubble:()=>'Start boss fights with a shield',glide:()=>'Glide: fall slowly',triple:()=>'Triple jump',moon:()=>'Moon jumps: float high',rain:()=>'Coin rain every 5 right answers in a row',gift:()=>'Home gifts are doubled'};
 const petTxt=id=>(PETS[id].k||[]).map(q=>PTXT[q[0]](q[1])).join('<br>');
 // add up one power from the pets that follow you
-const pow=k=>{let t=0;for(const id of S.eq)for(const q of PETS[id].k||[])if(q[0]===k)t+=q[1];t+=extraPow(k);return (PMAX[k]?Math.min(PMAX[k],t):t)+buffPow(k);}; // items and timed effects: see skills.js
+const pow=k=>{let t=0;for(const id of S.eq)for(const q of PETS[id].k||[])if(q[0]===k)t+=q[1];t+=extraPow(k);return (PMAX[k]?Math.min(PMAX[k],t):t)+buffPow(k)+needPow(k);}; // needs.js: energy; items and timed effects: see skills.js
 const oddsNow=lucky=>{const w=(lucky?LUCKY:ODDS).slice(),l=1+pow('luck');w[2]*=l;w[3]*=l;const s=w.reduce((a,b)=>a+b,0);return w.map(v=>v/s*100);};
 // MYTHICAL pets are never for sale. Each one is earned in a different way. [pet, what to do, progress, goal]
 const NAGA=80,MYTH=[['garuda','Answer 500 questions right',()=>S.tot.r,500],['kirin','Get 20 right answers in a row, first try',()=>S.tot.cb,20],['titan','Beat all 10 bosses on Nightmare',()=>S.med.filter(v=>v>2).length,10],

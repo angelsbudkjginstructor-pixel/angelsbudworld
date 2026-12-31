@@ -7,6 +7,7 @@ const tapOk=()=>S.tapw&&me&&(S.mode==='solo'||S.mode==='student')&&!modalOpen&&!
 function tapWalk(sx,sy){if(area&&area.tap&&!modalOpen&&!S.paused){area.tap(sx,sy);return;}if(!tapOk())return;let T=null,b=70;
  orbs.forEach(o=>{const y=(o.g.position.y||0);[1.2,3].forEach(h=>{const d=scrD(o.x,y+h,o.z,sx,sy);if(d<b){b=d;T={x:o.x,z:o.z,y:0,stop:.2};}});});
  if(!T){b=55;inter.forEach(n=>{const q=me.position;if(Math.hypot(n.x-q.x,n.z-q.z)>70||!n.label())return;const d=scrD(n.x,1.4,n.z,sx,sy);if(d<b){b=d;T={x:n.x,z:n.z,stop:Math.max(.5,n.r*.6)};}});}
+ if(!T&&area&&area.tp){b=48;area.tp.forEach(o=>{const d=scrD(o.x,o.y,o.z,sx,sy);if(d<b){b=d;T={x:o.x+(o.dx||0),z:o.z+(o.dz||0),y:0,stop:.4};}});} // stands, tables and doors in a job
  if(!T){ray.setFromCamera({x:sx/innerWidth*2-1,y:1-sy/innerHeight*2},cam);const o=ray.ray.origin,d=ray.ray.direction;for(let t=2;t<95;t+=.35){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t,g=groundAt(x,z,y+.35);if(g&&g.y>=y-.35){T={x,z,y:g.y,stop:.35};break;}}}
  if(!T)return;const g=groundAt(T.x,T.z,(T.y||me.position.y)+1);T.y=g?g.y:me.position.y;T.best=1e9;T.t=0;T.tries=0;T.way=T.y-me.position.y<3&&!P.air?findWay(me.position,T):null;goal=T;tapRing.position.set(T.x,T.y+.12,T.z);tapRing.visible=true;}
 // ----- FIND THE WAY: looks for a path around houses and over bridges, on a grid of 1-metre squares (A* search) -----

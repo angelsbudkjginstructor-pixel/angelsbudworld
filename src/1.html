@@ -1,5 +1,5 @@
 <canvas id="c"></canvas><div id="flash"></div>
-<div id="hud" class="hide"><span class="pill" id="pCoins">🪙 0</span><span class="pill" id="pXp"><i></i><b>Lv 1</b></span><span class="pill hide" id="net"></span><span class="pill hide" id="pCombo"></span><span class="pill hide" id="pBuff"></span><span class="pill hide" id="pScore"></span><span class="pill hide" id="pTime"></span></div>
+<div id="hud" class="hide"><span class="pill" id="pCoins">🪙 0</span><span class="pill hide" id="pEn">⚡</span><span class="pill" id="pXp"><i></i><b>Lv 1</b></span><span class="pill hide" id="net"></span><span class="pill hide" id="pCombo"></span><span class="pill hide" id="pBuff"></span><span class="pill hide" id="pScore"></span><span class="pill hide" id="pTime"></span></div>
 <div id="tools" class="hide"><button id="bDeco" class="hide green">🛋 Decorate</button><button id="bRide" class="hide">🛹 Ride</button><button id="bMap">🗺 Map</button><button id="bPets">🐾 Pets</button><button id="bSet" class="plain" aria-label="Settings">⚙</button></div>
 <div id="side" class="hide"></div><div id="lb" class="hide"></div>
 <div id="ban" class="hide"></div><div id="pops"></div><button id="upd" class="hide">🎉 New update! Tap to refresh</button><div id="toast" class="hide"></div>
@@ -17,7 +17,7 @@
     <label>Grade</label><select id="tgrade"><option value="0">Each student's own grade</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
     <label>Round length (minutes)</label><input id="tmin" type="number" min="1" max="30" value="5">
     <div class="row" style="margin-top:9px"><button id="tstart" class="green">▶ Start round</button><button id="tstop">■ Stop</button><button id="tpause" class="red">⏸ Pause class</button><button id="tgather" class="blue">Gather everyone</button><button id="tcalmgo" class="green">🌿 Calm time</button><select id="tbossk" aria-label="Class boss"></select><select id="tlv" aria-label="Boss level"><option value="0">🟢 Normal</option><option value="1">🟠 Hard</option><option value="2">🔴 Nightmare</option></select><button id="tboss" style="flex:1 0 100%">🤖 Start class boss raid</button></div>
-    <div class="row" style="margin-top:7px"><button id="trace" class="blue">🏁 Class race</button><button id="tkart" class="red">🏎️ Kart race</button><button id="ths" class="green">🙈 Hide and seek</button></div>
+    <div class="row" style="margin-top:7px"><button id="trace" class="blue">🏁 Class race</button><button id="tkart" class="red">🏎️ Kart race</button><button id="ths" class="green">🙈 Hide and seek</button><button id="temg" class="red">🚨 City emergency</button></div>
     <small id="ttown" style="display:block;margin-top:8px"></small>
     <label><input type="checkbox" id="tplay" checked>Allow football and snowballs</label>
     <label for="tbrk">Break reminder at home</label><select id="tbrk"><option value="0">Off</option><option value="20">After 20 minutes</option><option value="30">After 30 minutes</option><option value="45">After 45 minutes</option><option value="60">After 60 minutes</option></select>
